@@ -3,7 +3,7 @@ import {
   TBPage, TBSection, TBHeader, TBButton, TBIconButton, TBHero, TBImage,
   TBCategoryTile, TBProductCard, TBProductGrid, TBCouponCard, TBAdBanner,
   TBStatCard, TBStatusBadge, TBOrderCard, TBDashboard, TBFormField,
-  TBEmptyState, TBBottomNav, TBPanel,
+  TBEmptyState, TBBottomNav, TBPanel, TBSearchBar, TBProfileCard, TBMenuItem, TBTrackingSteps, TBNoticeCard, TBDialog, TBCartSummary, TBDashboardSidebar,
 } from './ToorBeDesignSystem'
 import { TBHomePageTemplate, TBListingPageTemplate, TBAccountPageTemplate, TBCartPageTemplate, TBRoleDashboardTemplate } from './ToorBePageTemplates'
 
@@ -144,6 +144,40 @@ export function registerToorBeComponents(loader: Loader) {
   loader.registerComponent(TBRoleDashboardTemplate, {
     name: 'TOORBERoleDashboardTemplate',
     props: { header: pageSlot, intro: pageSlot, filters: pageSlot, content: pageSlot, bottomNav: pageSlot, role: { type: 'choice', options: ['admin', 'merchant', 'courier'], defaultValue: 'admin' } },
+  })
+
+
+  loader.registerComponent(TBSearchBar, {
+    name: 'TOORBESearchBar',
+    props: { placeholder: { type: 'string', defaultValue: 'ابحث عن منتج أو متجر' }, buttonLabel: { type: 'string', defaultValue: 'بحث' }, onSearch: { type: 'eventHandler', argTypes: [{ name: 'value', type: 'string' }] } },
+  })
+  loader.registerComponent(TBProfileCard, {
+    name: 'TOORBEProfileCard',
+    props: { imageUrl: 'imageUrl', title: { type: 'string', defaultValue: 'اسم المستخدم' }, subtitle: 'string', detail: 'string', actionLabel: 'string', onAction: click },
+  })
+  loader.registerComponent(TBMenuItem, {
+    name: 'TOORBEMenuItem',
+    props: { title: { type: 'string', defaultValue: 'عنصر القائمة' }, subtitle: 'string', badge: 'string', onClick: click },
+  })
+  loader.registerComponent(TBTrackingSteps, {
+    name: 'TOORBETrackingSteps',
+    props: { steps: { type: 'array', defaultValue: ['تم استلام الطلب', 'قيد التجهيز', 'خرج للتوصيل', 'تم التسليم'] }, activeStep: { type: 'number', defaultValue: 1 } },
+  })
+  loader.registerComponent(TBNoticeCard, {
+    name: 'TOORBENoticeCard',
+    props: { title: { type: 'string', defaultValue: 'تنبيه' }, message: 'string', tone: { type: 'choice', options: ['info', 'success', 'warning', 'danger'], defaultValue: 'info' } },
+  })
+  loader.registerComponent(TBDialog, {
+    name: 'TOORBEDialog',
+    props: { title: { type: 'string', defaultValue: 'عنوان النافذة' }, description: 'string', actionLabel: 'string', onAction: click, children: textSlot },
+  })
+  loader.registerComponent(TBCartSummary, {
+    name: 'TOORBECartSummary',
+    props: { subtotal: 'string', delivery: 'string', total: 'string', buttonLabel: 'string', onCheckout: click },
+  })
+  loader.registerComponent(TBDashboardSidebar, {
+    name: 'TOORBEDashboardSidebar',
+    props: { items: { type: 'array', defaultValue: ['الرئيسية', 'الطلبات', 'المنتجات', 'التقارير', 'الإعدادات'] } },
   })
 
 }
