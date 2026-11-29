@@ -1,4 +1,5 @@
 import { initPlasmicLoader } from '@plasmicapp/loader-react'
+import { registerToorBeComponents } from './plasmic/register'
 
 const projectId = import.meta.env.VITE_PLASMIC_PROJECT_ID
 const token = import.meta.env.VITE_PLASMIC_TOKEN
@@ -16,3 +17,5 @@ export const PLASMIC = initPlasmicLoader({
   ],
   preview: import.meta.env.DEV,
 })
+
+registerToorBeComponents(PLASMIC)
