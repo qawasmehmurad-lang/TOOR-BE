@@ -95,3 +95,37 @@ export function TBBottomNav({ className, children }: SlotProps) {
 export function TBPanel({ children, className, title = 'عنوان اللوحة', background = '#fff' }: SlotProps & { title?: string; background?: string }) {
   return <section className={className} style={{ ...card, background }}><h3 style={{ margin: '0 0 14px' }}>{title}</h3>{slotFallback(children)}</section>
 }
+
+export function TBSearchBar({ className, placeholder = 'ابحث عن منتج أو متجر', buttonLabel = 'بحث', onSearch }: SlotProps & { placeholder?: string; buttonLabel?: string; onSearch?: (value: string) => void }) {
+  const [value, setValue] = React.useState('')
+  return <form className={className} onSubmit={e => { e.preventDefault(); onSearch?.(value) }} style={{ display: 'flex', gap: 8, background: '#fff', border: '1px solid #e5e1d8', borderRadius: 10, padding: 6 }}><input value={value} onChange={e => setValue(e.target.value)} placeholder={placeholder} style={{ flex: 1, minWidth: 0, border: 0, outline: 0, padding: 10, background: 'transparent' }}/><TBButton label={buttonLabel} /></form>
+}
+
+export function TBProfileCard({ className, imageUrl = '', title = 'اسم المستخدم', subtitle = 'نوع الحساب', detail = '', actionLabel = 'تعديل الملف', onAction }: ImageProps & { detail?: string; actionLabel?: string; onAction?: () => void }) {
+  return <article className={className} style={{ ...card, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}><div style={{ width: 68, height: 68, borderRadius: '50%', overflow: 'hidden', background: '#eee', flexShrink: 0 }}>{imageUrl ? <img src={imageUrl} alt={title} style={{ width: '100%', height: '100%', objectFit: 'cover' }}/> : <div style={{ display: 'grid', placeItems: 'center', height: '100%', color: gold, fontSize: 28 }}>◉</div>}</div><div style={{ flex: 1, minWidth: 120 }}><strong>{title}</strong><div style={{ color: muted, fontSize: 13, marginTop: 4 }}>{subtitle}</div>{detail && <small style={{ color: muted }}>{detail}</small>}</div><TBButton label={actionLabel} onClick={onAction}/></article>
+}
+
+export function TBMenuItem({ className, title = 'عنصر القائمة', subtitle = '', onClick, badge = '' }: SlotProps & { title?: string; subtitle?: string; badge?: string; onClick?: () => void }) {
+  return <button className={className} type="button" onClick={onClick} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 12px', background: '#fff', border: 0, borderBottom: '1px solid #eeeae1', color: ink, textAlign: 'right', cursor: 'pointer' }}><span><b>{title}</b>{subtitle && <small style={{ display: 'block', color: muted, marginTop: 4 }}>{subtitle}</small>}</span><span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>{badge && <TBStatusBadge label={badge}/>}<span style={{ color: gold, fontSize: 20 }}>‹</span></span></button>
+}
+
+export function TBTrackingSteps({ className, steps = ['تم استلام الطلب', 'قيد التجهيز', 'خرج للتوصيل', 'تم التسليم'], activeStep = 1 }: SlotProps & { steps?: string[]; activeStep?: number }) {
+  return <ol className={className} style={{ listStyle: 'none', margin: 0, padding: 14, display: 'grid', gap: 12, background: '#fff', border: '1px solid #eee', borderRadius: 12, direction: 'rtl' }}>{steps.map((step, i) => <li key={step} style={{ display: 'flex', gap: 10, alignItems: 'center', color: i <= activeStep ? ink : muted }}><span style={{ width: 26, height: 26, borderRadius: 50, display: 'grid', placeItems: 'center', background: i <= activeStep ? gold : '#eee', fontWeight: 900 }}>{i < activeStep ? '✓' : i + 1}</span><b>{step}</b></li>)}</ol>
+}
+
+export function TBNoticeCard({ className, title = 'تنبيه', message = 'اكتب تفاصيل التنبيه هنا', tone = 'info' }: SlotProps & { title?: string; message?: string; tone?: 'info' | 'success' | 'warning' | 'danger' }) {
+  const bg = tone === 'success' ? '#e5f4e8' : tone === 'warning' ? '#fff3d5' : tone === 'danger' ? '#fbe5e5' : '#e7eff9'
+  return <aside className={className} style={{ padding: 14, borderRadius: 10, background: bg, borderRight: `4px solid ${tone === 'warning' ? gold : '#777'}` }}><strong>{title}</strong><p style={{ margin: '5px 0 0' }}>{message}</p></aside>
+}
+
+export function TBDialog({ className, title = 'عنوان النافذة', description = 'تفاصيل النافذة', children, actionLabel = 'تأكيد', onAction }: SlotProps & { title?: string; description?: string; actionLabel?: string; onAction?: () => void }) {
+  return <section className={className} style={{ ...card, maxWidth: 520, width: '100%', margin: '0 auto', boxShadow: '0 18px 60px #0002' }}><header style={{ borderBottom: '1px solid #eee', paddingBottom: 12, marginBottom: 12 }}><h3 style={{ margin: 0 }}>{title}</h3><p style={{ margin: '5px 0 0', color: muted }}>{description}</p></header>{slotFallback(children)}<div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}><TBButton label={actionLabel} onClick={onAction}/></div></section>
+}
+
+export function TBCartSummary({ className, subtotal = '0.00 د.أ', delivery = '0.00 د.أ', total = '0.00 د.أ', buttonLabel = 'تأكيد الطلب', onCheckout }: SlotProps & { subtotal?: string; delivery?: string; total?: string; buttonLabel?: string; onCheckout?: () => void }) {
+  return <section className={className} style={{ ...card, display: 'grid', gap: 12 }}><h3 style={{ margin: 0 }}>ملخص الطلب</h3><div style={{ display: 'flex', justifyContent: 'space-between' }}><span>المجموع الفرعي</span><b>{subtotal}</b></div><div style={{ display: 'flex', justifyContent: 'space-between' }}><span>التوصيل</span><b>{delivery}</b></div><hr style={{ width: '100%', border: 0, borderTop: '1px solid #eee' }}/><div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 18 }}><strong>الإجمالي</strong><strong>{total}</strong></div><TBButton label={buttonLabel} onClick={onCheckout}/></section>
+}
+
+export function TBDashboardSidebar({ className, items = ['الرئيسية', 'الطلبات', 'المنتجات', 'التقارير', 'الإعدادات'] }: SlotProps & { items?: string[] }) {
+  return <nav className={className} style={{ ...card, padding: 6, display: 'grid', gap: 2 }}>{items.map((item, i) => <div key={item} style={{ padding: 12, borderRadius: 7, background: i === 0 ? '#f7edcf' : '#fff', fontWeight: i === 0 ? 800 : 500 }}>{item}</div>)}</nav>
+}
