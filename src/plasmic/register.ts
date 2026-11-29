@@ -5,6 +5,7 @@ import {
   TBStatCard, TBStatusBadge, TBOrderCard, TBDashboard, TBFormField,
   TBEmptyState, TBBottomNav, TBPanel,
 } from './ToorBeDesignSystem'
+import { TBHomePageTemplate, TBListingPageTemplate, TBAccountPageTemplate, TBCartPageTemplate, TBRoleDashboardTemplate } from './ToorBePageTemplates'
 
 type Loader = ReturnType<typeof initPlasmicLoader>
 
@@ -120,4 +121,29 @@ export function registerToorBeComponents(loader: Loader) {
     displayName: 'TOOR BE · لوحة محتوى',
     props: { title: { type: 'string', defaultValue: 'عنوان اللوحة' }, background: { type: 'color', defaultValue: '#ffffff' }, children: textSlot },
   })
+
+  const pageSlot = { type: 'slot' as const }
+  loader.registerComponent(TBHomePageTemplate, {
+    name: 'TOORBEHomePageTemplate',
+    props: {
+      header: pageSlot, hero: pageSlot, categories: pageSlot, promotions: pageSlot, products: pageSlot, footer: pageSlot,
+    },
+  })
+  loader.registerComponent(TBListingPageTemplate, {
+    name: 'TOORBEListingPageTemplate',
+    props: { header: pageSlot, intro: pageSlot, filters: pageSlot, content: pageSlot, bottomNav: pageSlot },
+  })
+  loader.registerComponent(TBAccountPageTemplate, {
+    name: 'TOORBEAccountPageTemplate',
+    props: { header: pageSlot, intro: pageSlot, filters: pageSlot, content: pageSlot, bottomNav: pageSlot },
+  })
+  loader.registerComponent(TBCartPageTemplate, {
+    name: 'TOORBECartPageTemplate',
+    props: { header: pageSlot, intro: pageSlot, filters: pageSlot, content: pageSlot, bottomNav: pageSlot },
+  })
+  loader.registerComponent(TBRoleDashboardTemplate, {
+    name: 'TOORBERoleDashboardTemplate',
+    props: { header: pageSlot, intro: pageSlot, filters: pageSlot, content: pageSlot, bottomNav: pageSlot, role: { type: 'choice', options: ['admin', 'merchant', 'courier'], defaultValue: 'admin' } },
+  })
+
 }
