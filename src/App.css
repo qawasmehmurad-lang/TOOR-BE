@@ -1458,3 +1458,18 @@ body{min-height:100vh;-webkit-font-smoothing:antialiased}
  .auth-account-panel{max-width:420px!important;padding:58px 0 24px!important}
  .product-modal-media .toor-product-image-box{height:clamp(250px,68vw,390px);min-height:250px}
 }
+
+/* Ensure the primary/secondary button contract also wins inside dashboard-specific rules. */
+.app-shell .dashboard-panel .gold-btn,
+.app-shell .dashboard-card .gold-btn,
+.app-shell .dashboard-section>.gold-btn{
+  background:#fff!important;background-image:none!important;color:#000!important;border:1px solid #fff!important;box-shadow:none!important
+}
+.app-shell .dashboard-panel .gold-btn svg,.app-shell .dashboard-card .gold-btn svg{color:#000!important}
+.app-shell .dashboard-panel .outline-btn,
+.app-shell .dashboard-card .outline-btn,
+.app-shell .dashboard-section .outline-btn{
+  background:#000!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:none!important
+}
+.app-shell .dashboard-panel .outline-btn svg,.app-shell .dashboard-card .outline-btn svg{color:#fff!important}
+.auth-account-panel{position:relative!important}
