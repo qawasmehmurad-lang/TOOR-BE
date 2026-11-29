@@ -326,3 +326,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Keep one localized caption per bottom-navigation item. */
+@media (max-width: 760px) {
+  .mobile-bottom button:nth-child(2) span,
+  .mobile-bottom button:nth-child(3) span { display: none !important; }
+}
