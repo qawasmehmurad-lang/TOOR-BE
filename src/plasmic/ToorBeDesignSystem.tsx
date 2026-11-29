@@ -98,7 +98,7 @@ export function TBPanel({ children, className, title = 'عنوان اللوحة'
 
 export function TBSearchBar({ className, placeholder = 'ابحث عن منتج أو متجر', buttonLabel = 'بحث', onSearch }: SlotProps & { placeholder?: string; buttonLabel?: string; onSearch?: (value: string) => void }) {
   const [value, setValue] = React.useState('')
-  return <form className={className} onSubmit={e => { e.preventDefault(); onSearch?.(value) }} style={{ display: 'flex', gap: 8, background: '#fff', border: '1px solid #e5e1d8', borderRadius: 10, padding: 6 }}><input value={value} onChange={e => setValue(e.target.value)} placeholder={placeholder} style={{ flex: 1, minWidth: 0, border: 0, outline: 0, padding: 10, background: 'transparent' }}/><TBButton label={buttonLabel} /></form>
+  return <form className={className} onSubmit={e => { e.preventDefault(); onSearch?.(value) }} style={{ display: 'flex', gap: 8, background: '#fff', border: '1px solid #e5e1d8', borderRadius: 10, padding: 6 }}><input value={value} onChange={e => setValue(e.target.value)} placeholder={placeholder} style={{ flex: 1, minWidth: 0, border: 0, outline: 0, padding: 10, background: 'transparent' }}/><button type="submit" style={{ ...buttonBase, background: gold, color: ink }}>{buttonLabel}</button></form>
 }
 
 export function TBProfileCard({ className, imageUrl = '', title = 'اسم المستخدم', subtitle = 'نوع الحساب', detail = '', actionLabel = 'تعديل الملف', onAction }: ImageProps & { detail?: string; actionLabel?: string; onAction?: () => void }) {
