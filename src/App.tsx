@@ -11,7 +11,7 @@ type CartLine={productId:number;quantity:number;variantId:string|null;variantLab
 type StorePage='home'|'categories'|'trends'|'favorites'|'search'|'account'|'cart'
 const products:Product[]=[
 {id:901,name:'قميص قطني أبيض كلاسيكي',category:'رجالي',price:12.5,rating:0,reviews:0,badge:'عينة عرض',image:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=1200&q=90&fit=crop'},
-{id:902,name:'قميص قطني أسود كلاسيكي',category:'رجالي',price:12.5,rating:0,reviews:0,badge:'عينة عرض',image:'https://images.unsplash.com/photo-1583743814966-8936f37f4678?w=1200&q=90&fit=crop'}]
+{id:902,name:'قميص قطني أسود كلاسيكي',category:'رجالي',price:12.5,rating:0,reviews:0,badge:'عينة عرض',image:'https://images.unsplash.com/photo-1543322748-33df6d3db806?auto=format&fit=crop&q=85&w=1200'}]
 const categories=['الكل','نسائي','رجالي','أطفال','أحذية','حقائب','إكسسوارات','مكياج وعناية','عطور','إلكترونيات','المنزل']
 const money=(n:number)=>n.toFixed(2)+' د.أ'
 const hasBlackColor=(value:string|null|undefined)=>Boolean(value&&/(?:\bblack\b|أسود|اسود)/i.test(value))
