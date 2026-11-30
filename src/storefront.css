@@ -5858,3 +5858,40 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 @media(prefers-reduced-motion:reduce){
  .coupon-popup-item,.coupon-popup-item:after{animation:none!important}
 }
+
+
+/* Product photography: seamless app-black image stages, without changing card layout. */
+.product-image,
+.product-modal-media{
+  position:relative!important;
+  isolation:isolate!important;
+  background:#080808!important;
+}
+.product-image>img,
+.product-modal-media .product-main-image,
+.product-modal-media>img{
+  position:relative!important;
+  z-index:1!important;
+  background:#080808!important;
+  object-fit:contain!important;
+}
+.product-image.black-product-image:before,
+.product-modal-media.black-product-image:before{
+  content:""!important;
+  position:absolute!important;
+  z-index:0!important;
+  inset:8%!important;
+  pointer-events:none!important;
+  border-radius:50%!important;
+  background:radial-gradient(ellipse at center,rgba(210,190,145,.17) 0%,rgba(160,145,115,.09) 36%,rgba(8,8,8,0) 72%)!important;
+  filter:blur(16px)!important;
+}
+.product-modal-media.black-product-image:before{
+  inset:12%!important;
+  background:radial-gradient(ellipse at center,rgba(226,205,158,.2) 0%,rgba(170,150,115,.1) 38%,rgba(8,8,8,0) 74%)!important;
+  filter:blur(24px)!important;
+}
+.product-image.black-product-image>img,
+.product-modal-media.black-product-image .product-main-image{
+  background:transparent!important;
+}
