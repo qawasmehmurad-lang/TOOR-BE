@@ -5895,3 +5895,65 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .product-modal-media.black-product-image .product-main-image{
   background:transparent!important;
 }
+
+
+/* Final product image stage: full image visibility in cards and detail view. */
+.product-image{
+  background:#080808!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.product-image>img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  padding:12px!important;
+  box-sizing:border-box!important;
+  mix-blend-mode:normal!important;
+  background:transparent!important;
+}
+.product-modal-media{
+  background:#080808!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+}
+.product-modal-media .product-main-image,
+.product-modal-media>img{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:clamp(250px,58vh,560px)!important;
+  max-height:58vh!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  padding:12px!important;
+  box-sizing:border-box!important;
+  background:transparent!important;
+  flex:0 1 auto!important;
+}
+.product-thumbnails{
+  background:#080808!important;
+}
+.product-thumbnails button,
+.product-thumbnails img{
+  background:#080808!important;
+}
+.product-thumbnails img{
+  object-fit:contain!important;
+  object-position:center!important;
+}
+@media(max-width:760px){
+  .product-image>img{padding:9px!important}
+  .product-modal-media .product-main-image,
+  .product-modal-media>img{
+    height:clamp(230px,54vh,430px)!important;
+    max-height:54vh!important;
+    padding:9px!important;
+  }
+}
