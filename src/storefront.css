@@ -6605,3 +6605,27 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
  .toor-welcome-emblem{width:66px;height:66px;flex-basis:66px}
  .toor-welcome-copy{min-height:80px!important;font-size:14px!important}
 }
+
+
+/* Restore the primary mobile page navigation above page content. */
+@media(max-width:1024px){
+  .mobile-bottom{
+    display:flex!important;
+    position:fixed!important;
+    left:max(8px,env(safe-area-inset-left,0px))!important;
+    right:max(8px,env(safe-area-inset-right,0px))!important;
+    bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
+    width:auto!important;
+    height:66px!important;
+    z-index:120!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+  .mobile-bottom button{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+}
