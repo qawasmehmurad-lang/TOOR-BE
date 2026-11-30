@@ -6446,3 +6446,63 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
  .toor-launch-pattern,.toor-launch-pattern:before,.toor-launch-pattern i,.toor-launch-emblem:after,.toor-launch-emblem i,
  .drawer-backdrop:has(.auth-account-panel):before{animation:none!important}
 }
+
+
+/* Smooth, low-cost gold motion: animate transforms instead of repainting gradients/filters. */
+.toor-launch-pattern{
+  filter:none!important;
+  animation:toor-pattern-float 18s cubic-bezier(.45,0,.55,1) infinite alternate!important;
+  will-change:transform;
+}
+.toor-launch-pattern:before{
+  animation:toor-pattern-sweep 14s cubic-bezier(.45,0,.55,1) infinite alternate!important;
+  will-change:transform,opacity;
+}
+.toor-launch-pattern i{
+  filter:none!important;
+  animation:toor-line-glow 7s ease-in-out infinite alternate!important;
+  will-change:opacity;
+}
+.toor-launch-emblem:after,.toor-launch-emblem i{
+  animation-duration:24s!important;
+  will-change:transform;
+}
+.drawer-backdrop:has(.auth-account-panel):before{
+  filter:none!important;
+  animation:toor-auth-pattern-float 22s cubic-bezier(.45,0,.55,1) infinite alternate!important;
+  will-change:transform;
+}
+@keyframes toor-pattern-float{
+  from{transform:translate3d(-1.2%,-.6%,0) scale(1)}
+  to{transform:translate3d(1.2%,.6%,0) scale(1.025)}
+}
+@keyframes toor-pattern-sweep{
+  from{transform:translate3d(-3%,0,0) rotate(-8deg);opacity:.38}
+  to{transform:translate3d(3%,1%,0) rotate(-5deg);opacity:.72}
+}
+@keyframes toor-auth-pattern-float{
+  from{transform:translate3d(-1%,-.5%,0)}
+  to{transform:translate3d(1%,.5%,0)}
+}
+@keyframes toor-line-glow{from{opacity:.32}to{opacity:.82}}
+/* Registration roles match the app's black-and-royal-gold button language. */
+.drawer:has(.auth-account-panel) .auth-role-picker button{
+  background:linear-gradient(145deg,#171717,#080808)!important;
+  color:#e4d7b7!important;
+  border:1px solid #62502b!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.045),0 3px 10px #0008!important;
+}
+.drawer:has(.auth-account-panel) .auth-role-picker button.active{
+  background:linear-gradient(115deg,#98701d 0%,#f1d780 48%,#b58a2b 100%)!important;
+  color:#090806!important;
+  border:1px solid #f1d47b!important;
+  box-shadow:0 5px 18px #d4af3738,inset 0 1px #fff8!important;
+}
+.drawer:has(.auth-account-panel) .auth-role-picker button:active{
+  transform:translateY(1px) scale(.985)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .toor-launch-pattern,.toor-launch-pattern:before,.toor-launch-pattern i,
+  .toor-launch-emblem:after,.toor-launch-emblem i,
+  .drawer-backdrop:has(.auth-account-panel):before{animation:none!important;will-change:auto!important}
+}
