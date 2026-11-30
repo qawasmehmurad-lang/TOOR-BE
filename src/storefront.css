@@ -6629,3 +6629,38 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
     pointer-events:auto!important;
   }
 }
+
+
+/* Welcome glass message: always legible, medium-bold white type. */
+.toor-welcome-glass .toor-welcome-copy{
+  display:block!important;
+  width:100%!important;
+  min-height:110px!important;
+  margin:0!important;
+  padding:8px 4px!important;
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+  font-family:inherit!important;
+  font-size:clamp(16px,4.2vw,19px)!important;
+  font-weight:700!important;
+  line-height:1.9!important;
+  opacity:1!important;
+  visibility:visible!important;
+  position:relative!important;
+  z-index:5!important;
+  text-align:center!important;
+  white-space:pre-wrap!important;
+  overflow:visible!important;
+  overflow-wrap:anywhere!important;
+  text-shadow:0 1px 8px rgba(0,0,0,.55)!important;
+}
+.toor-welcome-glass .toor-welcome-copy i{
+  display:inline-block!important;
+  width:2px!important;
+  height:1.1em!important;
+  margin-inline-start:3px!important;
+  vertical-align:middle!important;
+  background:#ffffff!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
