@@ -5957,3 +5957,34 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
     padding:9px!important;
   }
 }
+
+
+/* Product card action controls: always visible, correctly layered and tappable. */
+.product-image{isolation:isolate}
+.product-image .favorite,
+.product-image .quick-add{
+ position:absolute!important;z-index:5!important;display:grid!important;place-items:center!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;cursor:pointer!important;
+ flex:0 0 auto!important;transform:none!important;
+}
+.product-image .favorite{
+ top:9px!important;left:9px!important;width:36px!important;height:36px!important;
+ min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;
+ background:rgba(8,8,8,.88)!important;color:#f1e7cf!important;
+ border:1px solid rgba(212,175,55,.55)!important;box-shadow:0 2px 12px #0009!important;
+}
+.product-image .favorite.active{color:#e8bd4e!important}
+.product-image .favorite svg{width:18px!important;height:18px!important;display:block!important}
+.product-image .quick-add{
+ bottom:9px!important;left:9px!important;width:38px!important;height:38px!important;
+ min-width:38px!important;min-height:38px!important;padding:0!important;border-radius:50%!important;
+ background:#d4af37!important;color:#080808!important;border:1px solid #f5df9b!important;
+ box-shadow:0 3px 14px #000b!important;
+}
+.product-image .quick-add svg{width:20px!important;height:20px!important;stroke-width:2.5!important;display:block!important}
+@media(max-width:760px){
+ .product-image .favorite{top:7px!important;left:7px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
+ .product-image .favorite svg{width:16px!important;height:16px!important}
+ .product-image .quick-add{bottom:7px!important;left:7px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}
+ .product-image .quick-add svg{width:18px!important;height:18px!important}
+}
