@@ -1843,13 +1843,13 @@ body{padding-bottom:0!important}
  display:block!important;flex:0 0 auto!important;margin:0!important
 }
 .review-modal-close,.policy-close,.modal-close{
- width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+ width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
  padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important
 }
 @media(max-width:760px){
  .trust-row-lowered{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:38px auto 18px!important;padding:12px 3px 6px!important}
  .trust-row-lowered>div{gap:4px!important;padding:0 1px!important}
- .trust-row-lowered>div svg{width:16px!important;height:16px!important}
+ .trust-row-lowered>div svg{width:15px!important;height:15px!important}
  .trust-row-lowered>div b{font-size:8px!important;line-height:1.45!important}
  .trust-row-lowered>div small{font-size:7px!important;line-height:1.4!important}
  .home-category-scroll{gap:14px!important;padding:8px 12px!important}
@@ -4719,7 +4719,7 @@ body{padding-bottom:0!important}
   color:#e9e4d8!important
 }
 .auth-account-panel .auth-social-actions button svg{width:19px!important;height:19px!important;display:block!important}
-.auth-account-panel .auth-social-actions button:first-child svg{width:18px!important;height:18px!important}
+.auth-account-panel .auth-social-actions button:first-child svg{width:16px!important;height:16px!important}
 .auth-account-panel .auth-social-actions button b{display:none!important}
 .auth-account-panel .auth-note{font-size:8px!important;line-height:1.35!important;margin:0!important;text-align:center!important}
 .auth-account-panel .account-help{
@@ -5968,22 +5968,22 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
  flex:0 0 auto!important;transform:none!important;
 }
 .product-image .favorite{
- top:9px!important;left:9px!important;width:36px!important;height:36px!important;
- min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;
+ top:9px!important;left:9px!important;width:34px!important;height:34px!important;
+ min-width:34px!important;min-height:34px!important;padding:0!important;border-radius:50%!important;
  background:rgba(8,8,8,.88)!important;color:#f1e7cf!important;
  border:1px solid rgba(212,175,55,.55)!important;box-shadow:0 2px 12px #0009!important;
 }
 .product-image .favorite.active{color:#e8bd4e!important}
-.product-image .favorite svg{width:18px!important;height:18px!important;display:block!important}
+.product-image .favorite svg{width:16px!important;height:16px!important;display:block!important}
 .product-image .quick-add{
- bottom:9px!important;left:9px!important;width:38px!important;height:38px!important;
- min-width:38px!important;min-height:38px!important;padding:0!important;border-radius:50%!important;
+ bottom:9px!important;left:9px!important;width:36px!important;height:36px!important;
+ min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;
  background:#d4af37!important;color:#080808!important;border:1px solid #f5df9b!important;
  box-shadow:0 3px 14px #000b!important;
 }
-.product-image .quick-add svg{width:20px!important;height:20px!important;stroke-width:2.5!important;display:block!important}
+.product-image .quick-add svg{width:18px!important;height:18px!important;stroke-width:2.5!important;display:block!important}
 @media(max-width:760px){
- .product-image .favorite{top:7px!important;left:7px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
+ .product-image .favorite{top:7px!important;left:7px!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important}
  .product-image .favorite svg{width:16px!important;height:16px!important}
  .product-image .quick-add{bottom:7px!important;left:7px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}
  .product-image .quick-add svg{width:18px!important;height:18px!important}
