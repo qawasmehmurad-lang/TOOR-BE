@@ -39,7 +39,7 @@ useEffect(()=>{if(!supabase)return;void supabase.auth.getSession().then(async({d
 useEffect(()=>{if(!supabase)setAuthReady(true)},[])
 useEffect(()=>{if(!postAuthWelcome){setWelcomeTyped(0);return}const full=welcomeCopy(postAuthWelcome,typeof navigator!=='undefined'&&navigator.language.toLowerCase().startsWith('ar'));if(welcomeTyped>=full.length)return;const timer=window.setTimeout(()=>setWelcomeTyped(value=>Math.min(full.length,value+1)),32);return()=>window.clearTimeout(timer)},[postAuthWelcome,welcomeTyped])
 
-useEffect(()=>{if(authReady&&!authUser&&!recoveryMode)setDrawer('account')},[authReady,authUser,recoveryMode])
+// Keep the storefront and bottom navigation visible after sign-out; open account only when the user selects it.
 useEffect(()=>{window.scrollTo({top:0,behavior:'smooth'})},[page])
 useEffect(()=>{const updateGlass=()=>{const scrolled=window.scrollY>8;document.querySelector('.site-header.new-store-header')?.classList.toggle('is-scrolled',scrolled);document.querySelector('.mobile-bottom')?.classList.toggle('is-scrolled',scrolled)};window.addEventListener('scroll',updateGlass,{passive:true});updateGlass();return()=>window.removeEventListener('scroll',updateGlass)},[page])
 useEffect(()=>{if(!selected||!selected.images||selected.images.length<2)return;const timer=window.setInterval(()=>setSelectedImageIndex(index=>(index+1)%selected.images!.length),2800);return()=>window.clearInterval(timer)},[selected])
