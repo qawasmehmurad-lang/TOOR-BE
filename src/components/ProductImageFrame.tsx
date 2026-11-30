@@ -63,6 +63,10 @@ export default function ProductImageFrame({
 
   useEffect(() => {
     let cancelled = false
+    if (!src) {
+      setDetectedDark(false)
+      return
+    }
     if (typeof isDarkProduct === 'boolean') {
       setDetectedDark(isDarkProduct)
       return
@@ -89,13 +93,19 @@ export default function ProductImageFrame({
 
   return (
     <div className={`toor-product-image-box${detectedDark ? ' is-dark-product' : ''}`}>
-      <img
-        className={`toor-product-img ${imageClassName}`.trim()}
-        src={src}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-      />
+      {src ? (
+        <img
+          className={`toor-product-img ${imageClassName}`.trim()}
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <div className="toor-product-image-placeholder" aria-hidden="true">
+          <span>TOOR BE</span>
+        </div>
+      )}
     </div>
   )
 }
