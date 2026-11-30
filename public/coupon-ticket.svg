@@ -10,6 +10,6 @@
       <stop offset="1" stop-color="#d4af37" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <path d="M112 8 H888 C888 55 922 90 992 90 V270 C922 270 888 305 888 352 H112 C112 305 78 270 8 270 V90 C78 90 112 55 112 8 Z" fill="url(#ticketFace)"/>
+  <path d="M112 8 H888 C888 55 922 90 992 90 V270 C922 270 888 305 888 352 H112 C112 305 78 270 8 270 V90 C78 90 112 55 112 8 Z" fill="url(#ticketFace)" stroke="#d4af37" stroke-width="8" stroke-linejoin="round"/>
   <path d="M112 8 H888 C888 55 922 90 992 90 V270 C922 270 888 305 888 352 H112 C112 305 78 270 8 270 V90 C78 90 112 55 112 8 Z" fill="url(#goldGlow)"/>
 </svg>
