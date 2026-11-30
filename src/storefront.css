@@ -6292,3 +6292,17 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
   .product-image .quick-add{bottom:7px!important;left:7px!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important}
   .product-image .quick-add svg{width:15px!important;height:15px!important}
 }
+
+
+/* Dark studio treatment for the black showcase shirt */
+.product-image:has(img[src*="photo-1618354691438"]) {
+  background:
+    radial-gradient(ellipse at 50% 43%, rgba(112,112,112,.34) 0%, rgba(55,55,55,.22) 38%, rgba(12,12,12,.98) 78%),
+    #090909 !important;
+  box-shadow: inset 0 0 42px rgba(0,0,0,.72);
+}
+.product-image:has(img[src*="photo-1618354691438"]) > img {
+  mix-blend-mode: multiply;
+  filter: contrast(1.12) brightness(1.08);
+  padding: 12px;
+}
