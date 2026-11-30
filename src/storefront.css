@@ -6383,7 +6383,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar{display:n
   border:0!important;
   outline:0!important;
   border-radius:0!important;
-  background:transparent url('/beee-ticket-transparent.svg') center/100% 100% no-repeat!important;
+  background:transparent url('/coupon-ticket.svg') center/100% 100% no-repeat!important;
   box-shadow:none!important;
   color:#fff4d5!important;
   text-align:right!important;
@@ -6444,7 +6444,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar{display:n
   pointer-events:none!important;opacity:.95!important;
   background:linear-gradient(135deg,transparent 34%,rgba(255,255,255,.08) 43%,rgba(255,235,174,.75) 50%,rgba(212,175,55,.2) 56%,transparent 65%)!important;
   transform:translate(-120%,120%)!important;
-  -webkit-mask-image:url('/beee-ticket-transparent.svg')!important;mask-image:url('/beee-ticket-transparent.svg')!important;
+  -webkit-mask-image:url('/coupon-ticket.svg')!important;mask-image:url('/coupon-ticket.svg')!important;
   -webkit-mask-mode:alpha!important;mask-mode:alpha!important;
   -webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;
   animation:toor-approved-coupon-shine 6.4s cubic-bezier(.22,.61,.36,1) infinite!important;
@@ -7134,3 +7134,53 @@ to{opacity:1}
  .toor-welcome-glass .toor-welcome-copy{font-size:14px!important;line-height:1.65!important}
 }
 @media(prefers-reduced-motion:reduce){.toor-launch-screen,.toor-welcome-overlay,.toor-welcome-glass,.toor-welcome-continue{animation:none!important}.toor-welcome-copy i{animation:none!important}}
+
+
+/* TOOR BE cinematic startup and empty-product image fallback */
+.toor-launch-screen{
+  isolation:isolate!important;overflow:hidden!important;
+  background:
+    radial-gradient(ellipse at 50% 43%,rgba(212,175,55,.12),transparent 35%),
+    radial-gradient(ellipse at 50% 100%,rgba(212,175,55,.08),transparent 48%),
+    #030303!important;
+}
+.toor-launch-screen:before{
+  inset:7%!important;border:1px solid rgba(212,175,55,.28)!important;
+  border-radius:30px!important;animation:toor-launch-frame 3.8s ease-in-out infinite!important;
+}
+.toor-launch-screen:after{
+  content:""!important;position:absolute!important;inset:13%!important;
+  border:1px solid rgba(232,201,111,.09)!important;border-radius:24px!important;
+  pointer-events:none!important;animation:toor-launch-frame 5.2s ease-in-out infinite reverse!important;
+}
+.toor-launch-mark{
+  position:relative!important;z-index:1!important;
+  animation:toor-launch-float 3.2s ease-in-out infinite!important;
+}
+.toor-launch-mark:after{
+  content:""!important;position:absolute!important;inset:-12px!important;
+  border:1px solid rgba(232,201,111,.45)!important;border-radius:50%!important;
+  border-left-color:transparent!important;border-right-color:transparent!important;
+  animation:toor-launch-orbit 7s linear infinite!important;pointer-events:none!important;
+}
+.toor-launch-mark img{animation:toor-launch-glow 2.8s ease-in-out infinite!important}
+.toor-launch-screen>strong{position:relative!important;z-index:1!important;animation:toor-launch-word 1.1s ease both!important}
+.toor-launch-screen>span{position:relative!important;z-index:1!important;animation:toor-launch-caption 1.4s ease both!important}
+@keyframes toor-launch-frame{0%,100%{opacity:.42;transform:scale(1)}50%{opacity:1;transform:scale(1.012)}}
+@keyframes toor-launch-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes toor-launch-orbit{to{transform:rotate(360deg)}}
+@keyframes toor-launch-glow{0%,100%{filter:drop-shadow(0 0 9px #d4af3744)}50%{filter:drop-shadow(0 0 20px #d4af37aa)}}
+@keyframes toor-launch-word{from{opacity:0;letter-spacing:12px;transform:translateY(8px)}to{opacity:1;letter-spacing:5px;transform:translateY(0)}}
+@keyframes toor-launch-caption{from{opacity:0}to{opacity:1}}
+.toor-product-image-placeholder{
+  display:grid!important;place-items:center!important;width:100%!important;height:100%!important;
+  min-height:120px!important;background:
+    radial-gradient(circle at 50% 45%,rgba(212,175,55,.12),transparent 55%),
+    linear-gradient(145deg,#17140d,#080808)!important;
+  color:#d8bd70!important;font-size:11px!important;font-weight:900!important;letter-spacing:3px!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .toor-launch-screen:before,.toor-launch-screen:after,.toor-launch-mark,
+  .toor-launch-mark:after,.toor-launch-mark img,.toor-launch-screen>strong,
+  .toor-launch-screen>span{animation:none!important}
+}
