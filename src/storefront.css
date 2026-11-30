@@ -6268,3 +6268,27 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 @media(prefers-reduced-motion:reduce){
   .benefit-coupon-card:after,.coupon-popup-item:after,.home-coupon-card:after{animation:none!important;display:none!important}
 }
+
+/* Approved main storefront: compact, always-visible product card actions. */
+.product-image .favorite,
+.product-image .quick-add{
+  position:absolute!important;z-index:5!important;display:grid!important;place-items:center!important;
+  visibility:visible!important;opacity:1!important;pointer-events:auto!important;cursor:pointer!important;
+  flex:0 0 auto!important;transform:none!important;
+}
+.product-image .favorite{
+  top:7px!important;left:7px!important;width:27px!important;height:27px!important;
+  min-width:27px!important;min-height:27px!important;padding:0!important;border-radius:50%!important;
+}
+.product-image .favorite svg{width:15px!important;height:15px!important;display:block!important}
+.product-image .quick-add{
+  bottom:8px!important;left:8px!important;width:29px!important;height:29px!important;
+  min-width:29px!important;min-height:29px!important;padding:0!important;border-radius:50%!important;
+}
+.product-image .quick-add svg{width:16px!important;height:16px!important;display:block!important}
+@media(max-width:760px){
+  .product-image .favorite{top:7px!important;left:7px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important}
+  .product-image .favorite svg{width:14px!important;height:14px!important}
+  .product-image .quick-add{bottom:7px!important;left:7px!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important}
+  .product-image .quick-add svg{width:15px!important;height:15px!important}
+}
