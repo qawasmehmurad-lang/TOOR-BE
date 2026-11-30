@@ -6306,3 +6306,143 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
   filter: contrast(1.12) brightness(1.08);
   padding: 12px;
 }
+
+
+/* TOOR BE — full-screen black & molten-gold tiger-stripe launch and authentication */
+@property --toor-auth-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.toor-launch-splash{
+  position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  overflow:hidden!important;display:grid!important;place-items:center!important;background:#030303!important;color:#f7e7b2!important;
+  isolation:isolate!important;font-family:'DM Sans','Tajawal',Arial,sans-serif!important;
+}
+.toor-launch-pattern,.toor-launch-pattern:before,.toor-launch-pattern:after{
+  position:absolute;inset:-24%!important;content:"";pointer-events:none!important;
+}
+.toor-launch-pattern{
+  opacity:.82!important;filter:drop-shadow(0 0 11px #d4af3760)!important;
+  background:
+    repeating-linear-gradient(132deg,transparent 0 18px,rgba(212,175,55,.12) 19px 21px,rgba(255,224,126,.78) 22px 24px,rgba(131,87,15,.35) 25px 28px,transparent 30px 54px),
+    repeating-linear-gradient(47deg,transparent 0 42px,rgba(212,175,55,.08) 44px 46px,rgba(241,204,98,.46) 47px 49px,transparent 51px 83px)!important;
+  mask-image:radial-gradient(ellipse at center,#000 10%,#000b 54%,transparent 83%)!important;
+  animation:toor-tiger-drift 10s linear infinite!important;
+}
+.toor-launch-pattern:before{
+  background:repeating-linear-gradient(153deg,transparent 0 31px,rgba(255,221,112,.65) 32px 34px,transparent 35px 67px)!important;
+  transform:translateX(-18%) rotate(-8deg)!important;animation:toor-tiger-sweep 7s ease-in-out infinite alternate!important;
+}
+.toor-launch-pattern:after{
+  background:radial-gradient(ellipse at 50% 48%,#d4af3720 0,transparent 48%),radial-gradient(ellipse at 50% 50%,transparent 25%,#000 78%)!important;
+}
+.toor-launch-pattern i{position:absolute;display:block;width:42vw;height:3px;border-radius:50%;background:linear-gradient(90deg,transparent,#8e681c,#fff0a6,#c89b2c,transparent);filter:blur(1px);box-shadow:0 0 13px #e6bd50a8;transform:rotate(-31deg);animation:toor-stripe-pulse 3.6s ease-in-out infinite alternate}
+.toor-launch-pattern i:nth-child(1){top:18%;left:4%;width:43vw}.toor-launch-pattern i:nth-child(2){top:32%;right:2%;width:32vw;animation-delay:-1.2s}
+.toor-launch-pattern i:nth-child(3){top:68%;left:8%;width:39vw;animation-delay:-2s}.toor-launch-pattern i:nth-child(4){top:82%;right:4%;width:47vw;animation-delay:-.7s}
+.toor-launch-pattern i:nth-child(5){top:47%;left:-5%;width:25vw;animation-delay:-2.6s}.toor-launch-pattern i:nth-child(6){top:56%;right:-6%;width:30vw;animation-delay:-1.8s}
+.toor-launch-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:28px 22px;animation:toor-launch-rise 1.2s cubic-bezier(.2,.8,.2,1) both}
+.toor-launch-emblem{width:100px;height:100px;border:1px solid #d4af37;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:0 0 22px #d4af3730,inset 0 0 25px #d4af3718;background:linear-gradient(145deg,#17130a,#050505)}
+.toor-launch-emblem:before,.toor-launch-emblem:after{content:"";position:absolute;inset:7px;border:1px solid #b48b2b65;border-radius:50%}
+.toor-launch-emblem:after{inset:-6px;border-color:#e9c45a38;animation:toor-emblem-orbit 9s linear infinite}
+.toor-launch-emblem span{font:800 37px Georgia,serif;letter-spacing:-4px;color:#f5d77d;text-shadow:0 0 14px #e8c35b88}
+.toor-launch-emblem i{position:absolute;inset:-11px;border:1px dashed #d4af3760;border-radius:50%;animation:toor-emblem-orbit 18s linear infinite reverse}
+.toor-launch-wordmark{font:800 clamp(35px,9vw,54px) 'DM Sans',sans-serif;letter-spacing:5px;color:#fff9e9;text-shadow:0 0 20px #d4af3740}
+.toor-launch-wordmark b{color:#e4c15d}
+.toor-launch-caption{font-size:9px;letter-spacing:4px;color:#bba36b}
+.toor-launch-rule{width:116px;height:1px;background:linear-gradient(90deg,transparent,#c49a39,transparent);margin:8px 0}
+.toor-launch-rule i{display:block;width:25px;height:2px;margin:auto;background:#fff0a6;box-shadow:0 0 12px #f0d77b;animation:toor-rule-glide 2s ease-in-out infinite}
+.toor-launch-content p{font-size:13px;color:#d9c48b;margin:0 0 12px;letter-spacing:1px}
+.toor-launch-content button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:0 23px;border:1px solid #d4af37;border-radius:7px;background:linear-gradient(110deg,#8e681d,#f1d780 52%,#b58a2b);color:#090806;font-weight:800;font-size:12px;box-shadow:0 0 22px #d4af3735;transition:transform .2s,box-shadow .2s}
+.toor-launch-content button:active{transform:scale(.97)}
+.toor-launch-corner{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:8px;letter-spacing:2px;color:#8e7a4e}
+@keyframes toor-tiger-drift{0%{background-position:0 0,0 0}100%{background-position:210px 140px,-150px 190px}}
+@keyframes toor-tiger-sweep{0%{transform:translate3d(-12%,0,0) rotate(-8deg);opacity:.3}100%{transform:translate3d(12%,2%,0) rotate(-2deg);opacity:.9}}
+@keyframes toor-stripe-pulse{0%{opacity:.18;filter:blur(2px)}100%{opacity:.95;filter:blur(.2px)}}
+@keyframes toor-launch-rise{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toor-emblem-orbit{to{transform:rotate(360deg)}}
+@keyframes toor-rule-glide{0%,100%{transform:translateX(-38px);opacity:.35}50%{transform:translateX(38px);opacity:1}}
+.drawer-backdrop:has(.auth-account-panel){
+  position:fixed!important;inset:0!important;z-index:9990!important;padding:0!important;align-items:stretch!important;justify-content:center!important;
+  background:#030303!important;overflow-y:auto!important;isolation:isolate!important;
+}
+.drawer-backdrop:has(.auth-account-panel):before{
+  content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:
+   repeating-linear-gradient(132deg,transparent 0 25px,#d4af3712 26px 28px,#f0d77b88 29px 30px,#9b741c40 31px 33px,transparent 35px 66px),
+   repeating-linear-gradient(48deg,transparent 0 48px,#d4af370c 49px 51px,#d4af3750 52px 53px,transparent 55px 88px);
+  filter:drop-shadow(0 0 12px #d4af3738);mask-image:radial-gradient(ellipse at center,#000 0%,#000a 55%,transparent 88%);
+  animation:toor-tiger-drift 13s linear infinite;
+}
+.drawer:has(.auth-account-panel){
+  position:relative!important;z-index:1!important;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:none!important;
+  min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:clamp(18px,4vh,42px) 22px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow-y:auto!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+.drawer:has(.auth-account-panel)>.drawer-head{display:none!important}
+.drawer:has(.auth-account-panel) .auth-account-panel{
+  position:relative!important;z-index:2!important;width:min(100%,430px)!important;max-width:430px!important;margin:auto!important;
+  padding:clamp(18px,4vh,34px) clamp(18px,5vw,34px)!important;gap:12px!important;border:1px solid #b48b3545!important;
+  border-radius:18px!important;background:linear-gradient(155deg,rgba(18,16,12,.97),rgba(4,4,4,.97))!important;
+  box-shadow:0 22px 90px #000b,0 0 32px #d4af3710,inset 0 1px #f4d98b14!important;
+  backdrop-filter:blur(12px)!important;
+}
+.drawer:has(.auth-account-panel) .auth-brand-title{font-size:18px!important;letter-spacing:3px!important;color:#f3d47d!important}
+.drawer:has(.auth-account-panel) .auth-brand-subtitle{color:#a99a76!important;letter-spacing:2px!important;font-size:8px!important}
+.drawer:has(.auth-account-panel) .auth-brand-logo{width:78px!important;height:78px!important;object-fit:contain!important;filter:drop-shadow(0 0 13px #d4af3740)!important}
+.drawer:has(.auth-account-panel) .auth-account-panel h3{color:#f3d47d!important;font-size:20px!important}
+.drawer:has(.auth-account-panel) .auth-account-panel>p{color:#b9b09e!important}
+.drawer:has(.auth-account-panel) .auth-switch,.drawer:has(.auth-account-panel) .auth-role-picker,
+.drawer:has(.auth-account-panel) .auth-role-picker>div{background:transparent!important;border-color:#40351e!important}
+.drawer:has(.auth-account-panel) .auth-switch{width:100%!important;border:1px solid #554321!important;border-radius:10px!important;padding:4px!important;display:grid!important;grid-template-columns:1fr 1fr!important}
+.drawer:has(.auth-account-panel) .auth-switch button{min-height:42px!important;border:1px solid transparent!important;border-radius:8px!important;background:#101010!important;color:#c6b991!important}
+.drawer:has(.auth-account-panel) .auth-switch button.active{background:linear-gradient(110deg,#8e681d,#f1d780,#b58a2b)!important;color:#090806!important;border-color:#e6c96f!important}
+.drawer:has(.auth-account-panel) .auth-form{width:100%!important;gap:11px!important}
+.drawer:has(.auth-account-panel) .auth-form input,.drawer:has(.auth-account-panel) .auth-form textarea,
+.drawer:has(.auth-account-panel) .auth-form select,.drawer:has(.auth-account-panel) .dashboard-select{
+  width:100%!important;min-height:49px!important;padding:0 15px!important;border:1px solid #51452d!important;border-radius:10px!important;
+  background:#090909!important;color:#f5edda!important;box-shadow:inset 0 1px 8px #0009!important;outline:none!important;
+  color-scheme:dark!important;transition:background .25s,border-color .25s,box-shadow .25s!important;
+}
+.drawer:has(.auth-account-panel) .auth-form textarea{padding:13px 15px!important;min-height:92px!important}
+.drawer:has(.auth-account-panel) .auth-form input::placeholder,.drawer:has(.auth-account-panel) .auth-form textarea::placeholder{color:#81775f!important}
+.drawer:has(.auth-account-panel) .auth-form input:focus,.drawer:has(.auth-account-panel) .auth-form textarea:focus,
+.drawer:has(.auth-account-panel) .auth-form select:focus,.drawer:has(.auth-account-panel) .dashboard-select:focus{
+  border:1px solid transparent!important;
+  background:linear-gradient(#090909,#090909) padding-box,conic-gradient(from var(--toor-auth-angle),#6e5015,#fff0a6,#b98b2d,#f6d879,#6e5015) border-box!important;
+  animation:toor-auth-border-rotate 2.4s linear infinite!important;
+  box-shadow:0 0 0 1px #d4af3740,0 0 19px #d4af3740,inset 0 1px 8px #0009!important;
+}
+@keyframes toor-auth-border-rotate{to{--toor-auth-angle:360deg}}
+.drawer:has(.auth-account-panel) .auth-role-picker{width:100%!important;padding:0!important;border:0!important;color:#e4d4a9!important}
+.drawer:has(.auth-account-panel) .auth-role-picker>div{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+.drawer:has(.auth-account-panel) .auth-role-picker button{
+  min-height:43px!important;border:1px solid #51452d!important;border-radius:10px!important;background:#0b0b0b!important;color:#d1c5a5!important;
+  box-shadow:inset 0 1px #fff1!important;transition:all .2s ease!important;
+}
+.drawer:has(.auth-account-panel) .auth-role-picker button.active{
+  border-color:#e2bd57!important;background:linear-gradient(145deg,#241b0b,#0d0b06)!important;color:#ffe69a!important;
+  box-shadow:0 0 15px #d4af3728,inset 0 0 12px #d4af3715!important;
+}
+.drawer:has(.auth-account-panel) .auth-form .gold-btn.full{
+  min-height:48px!important;border-radius:10px!important;background:linear-gradient(110deg,#98701d,#f4dc8b 48%,#b88a2c)!important;
+  color:#090806!important;border:1px solid #f1d47b!important;box-shadow:0 8px 24px #d4af3726!important;font-weight:800!important;
+}
+.drawer:has(.auth-account-panel) .auth-form .outline-btn{background:#101010!important;color:#f0d37c!important;border:1px solid #715a2a!important}
+.drawer:has(.auth-account-panel) .auth-social-actions button{background:#0a0a0a!important;border:1px solid #51452d!important;border-radius:10px!important;color:#f1e8d3!important}
+.drawer:has(.auth-account-panel) .account-help{width:100%!important;background:#0b0b0b!important;border:1px solid #3d321c!important;border-radius:10px!important;color:#c9b987!important}
+.drawer:has(.auth-account-panel) .auth-note{color:#9e9276!important}
+.drawer:has(.auth-account-panel) .auth-splash-overlay{display:none!important}
+.drawer:has(.auth-account-panel) .onboarding-upload{background:#0c0c0c!important;border:1px solid #51452d!important;color:#e5d7b6!important}
+.drawer:has(.auth-account-panel) .onboarding-upload input{background:transparent!important;color:#e5d7b6!important}
+@media(max-width:520px){
+ .drawer:has(.auth-account-panel){padding:max(16px,env(safe-area-inset-top)) 15px max(16px,env(safe-area-inset-bottom))!important}
+ .drawer:has(.auth-account-panel) .auth-account-panel{padding:18px 16px!important;gap:10px!important;border-radius:15px!important}
+ .drawer:has(.auth-account-panel) .auth-brand-logo{width:66px!important;height:66px!important}
+ .drawer:has(.auth-account-panel) .auth-form input,.drawer:has(.auth-account-panel) .auth-form select{min-height:45px!important;font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .toor-launch-pattern,.toor-launch-pattern:before,.toor-launch-pattern i,.toor-launch-emblem:after,.toor-launch-emblem i,
+ .drawer-backdrop:has(.auth-account-panel):before{animation:none!important}
+}
