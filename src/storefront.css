@@ -7290,3 +7290,65 @@ to{opacity:1}
   .seller-action{display:grid!important}
   .seller-action .seller-start-button{grid-column:2;grid-row:1/3}
 }
+
+
+/* TOOR BE — coordinated black/gold interface refinements */
+.toor-welcome-overlay{position:fixed!important;inset:0!important;z-index:19000!important;display:grid!important;place-items:center!important;overflow:hidden!important;overscroll-behavior:none!important;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))!important;animation:none!important;touch-action:none!important}
+.toor-welcome-glass{position:relative!important;inset:auto!important;transform:none!important;width:min(100%,420px)!important;min-height:clamp(300px,52vh,430px)!important;max-height:calc(100dvh - max(28px,env(safe-area-inset-top) + env(safe-area-inset-bottom)))!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:clamp(12px,2.5vh,20px)!important;padding:clamp(18px,4vh,30px) 22px!important;overflow:hidden!important;animation:none!important;transition:none!important}
+.toor-welcome-glass .toor-welcome-copy{display:flex!important;flex:1 1 auto!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:110px!important;margin:0!important;padding:8px 4px!important;color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;visibility:visible!important;font-size:clamp(16px,4.3vw,19px)!important;font-weight:750!important;line-height:1.9!important;text-align:center!important;white-space:normal!important;overflow:visible!important}
+.toor-welcome-glass .toor-welcome-continue{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:min(100%,250px)!important;min-height:48px!important;margin:0!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.toor-welcome-glass,.toor-welcome-glass *{animation:none!important;transition:none!important}
+.coupon-popup-backdrop{z-index:15000!important}
+.coupon-popup-item,.home-coupon-card,.benefit-coupon-card{position:relative!important;isolation:isolate!important}
+.coupon-popup-item{min-height:132px!important;padding:15px 8%!important;gap:7px 10px!important}
+.home-coupon-card,.benefit-coupon-card{min-height:128px!important;padding:14px 8%!important;gap:7px 10px!important}
+.coupon-popup-title>b,.home-coupon-card>div>b,.benefit-coupon-info>b{font-size:clamp(10px,2.8vw,12px)!important;line-height:1.5!important}
+.coupon-popup-offer-row>strong,.home-coupon-card>div>strong,.benefit-coupon-info>strong{font-size:clamp(14px,3.6vw,17px)!important;line-height:1.4!important}
+.coupon-popup-scope,.coupon-popup-expiry,.home-coupon-card>div>small,.benefit-coupon-info>small{font-size:9px!important;line-height:1.5!important}
+.coupon-popup-offer-row>button,.home-coupon-card>button,.benefit-coupon-card>.gold-btn{min-height:32px!important;height:32px!important;padding:0 13px!important;border-radius:8px!important;font-size:10px!important;font-weight:800!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important}
+.search-page{padding-top:0!important}
+.search-page-head{position:sticky!important;top:0!important;z-index:30!important;margin-top:0!important;padding-top:8px!important;background:rgba(8,8,8,.96)!important;backdrop-filter:blur(14px)!important}
+.search-page-field{margin-top:0!important}
+.drawer.seller-onboarding-drawer{height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;border-radius:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+.drawer.seller-onboarding-drawer .account-panel{max-height:none!important;overflow:visible!important;overscroll-behavior:contain!important}
+.merchant-onboarding-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;width:100%!important;align-items:start!important}
+.merchant-onboarding-group{display:grid!important;align-content:start!important;gap:7px!important;min-width:0!important;padding:10px!important;border:1px solid rgba(212,175,55,.22)!important;border-radius:10px!important;background:rgba(15,13,9,.72)!important}
+.merchant-onboarding-group>b{color:#e8c96f!important;font-size:11px!important}
+.merchant-onboarding-group input,.merchant-onboarding-group select,.merchant-onboarding-group textarea{min-width:0!important;width:100%!important;min-height:36px!important;padding:7px 9px!important;font-size:10px!important}
+.merchant-onboarding-group textarea{min-height:68px!important;resize:vertical!important}
+.merchant-onboarding-group .onboarding-upload{min-width:0!important;padding:8px!important;font-size:9px!important;line-height:1.6!important}
+.merchant-onboarding-location{grid-column:1/-1!important}
+.merchant-location-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+.merchant-location-actions button{min-width:0!important;min-height:34px!important;padding:4px!important;font-size:8px!important;line-height:1.4!important}
+.merchant-onboarding-group>small{color:#e8c96f!important;font-size:9px!important;overflow-wrap:anywhere!important}
+.merchant-onboarding-submit{min-height:44px!important;margin-top:10px!important}
+.drawer .auth-role-landing{display:grid!important;gap:18px!important;width:100%!important}
+.drawer .auth-role-landing .auth-role-picker{display:grid!important;grid-template-columns:1fr!important;gap:11px!important}
+.drawer .auth-role-landing .auth-role-picker>button{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:54px!important;padding:0 18px!important;border:1px solid rgba(212,175,55,.65)!important;border-radius:10px!important;background:linear-gradient(110deg,#17140d,#090909)!important;color:#f3e6c3!important;font-size:14px!important;font-weight:800!important;box-shadow:0 7px 20px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.06)!important}
+.drawer .auth-role-landing .auth-role-picker>button svg{width:17px!important;height:17px!important;color:#e6c36e!important}
+.drawer .auth-mode-link,.drawer .auth-role-back{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-height:42px!important;border:0!important;background:transparent!important;color:#e6c36e!important;font:inherit!important;font-size:12px!important;font-weight:800!important}
+.drawer .auth-role-back{justify-content:flex-start!important;border-bottom:1px solid rgba(212,175,55,.18)!important}
+.drawer .auth-role-landing .auth-role-picker>button{animation:toor-auth-rise .48s cubic-bezier(.2,.75,.25,1) both!important}
+.drawer .auth-role-landing .auth-role-picker>button:nth-child(2){animation-delay:.12s!important}
+.drawer .auth-role-landing .auth-role-picker>button:nth-child(3){animation-delay:.24s!important}
+@keyframes toor-auth-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.drawer .auth-account-panel{overflow-y:auto!important;overscroll-behavior:contain!important}
+.drawer .auth-account-panel .auth-form{gap:12px!important}
+.drawer .auth-account-panel .auth-form>input,.drawer .auth-account-panel .auth-password-field{min-height:46px!important}
+@media(max-width:760px){
+ .mobile-bottom{position:fixed!important;left:50%!important;bottom:max(8px,env(safe-area-inset-bottom))!important;translate:-50% 0!important;margin:0!important;z-index:80!important;transform:translate3d(0,0,0)!important;transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .22s ease!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;background:linear-gradient(145deg,rgba(25,22,15,.94),rgba(7,7,7,.96))!important}
+ .mobile-bottom.is-hidden{transform:translate3d(0,calc(100% + 18px),0)!important;opacity:0!important;pointer-events:none!important}
+ .app-shell:has(.mobile-bottom){padding-bottom:92px!important}
+ .mobile-bottom button{gap:3px!important;font-size:9px!important}
+ .mobile-bottom button span{display:block!important;white-space:nowrap!important;line-height:1.2!important}
+ .search-page-head{top:0!important;padding-top:6px!important}
+ .drawer.seller-onboarding-drawer{width:100%!important;max-width:none!important}
+}
+@media(max-width:420px){
+ .merchant-onboarding-form{gap:6px!important}
+ .merchant-onboarding-group{padding:7px!important;gap:6px!important}
+ .merchant-onboarding-group>b{font-size:9px!important}
+ .merchant-onboarding-group input,.merchant-onboarding-group select,.merchant-onboarding-group textarea{font-size:9px!important;min-height:34px!important}
+ .merchant-location-actions button{font-size:7px!important}
+}
+@media(prefers-reduced-motion:reduce){.drawer .auth-role-landing .auth-role-picker>button{animation:none!important}}
