@@ -7558,3 +7558,92 @@ to{opacity:1}
   .mobile-bottom{translate:0 0!important}
   .mobile-bottom.is-hidden{translate:0 0!important}
 }
+
+
+/* 2026-12-01: requested final gift, coupon and bottom navigation layout */
+.toor-gift-float{
+  position:fixed!important;top:104px!important;bottom:auto!important;right:18px!important;
+  width:48px!important;height:48px!important;display:grid!important;place-items:center!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;touch-action:none!important;z-index:10001!important;
+}
+.toor-gift-button{
+  display:grid!important;place-items:center!important;width:48px!important;height:48px!important;
+  min-width:48px!important;min-height:48px!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:inherit!important;box-shadow:none!important;outline:0!important;
+  cursor:grab!important;touch-action:none!important;animation:toor-gift-emoji-float 7s ease-in-out infinite!important;
+}
+.toor-gift-button .toor-gift-emoji{
+  display:block!important;font-family:system-ui,sans-serif!important;font-size:39px!important;
+  line-height:1!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.65))!important;
+}
+.toor-gift-button svg,.toor-gift-button>span:not(.toor-gift-emoji){display:none!important}
+@keyframes toor-gift-emoji-float{
+  0%,100%{transform:rotate(-7deg) translateY(0)}
+  50%{transform:rotate(7deg) translateY(-4px)}
+}
+.toor-gift-dismiss{top:-2px!important;left:-2px!important}
+.coupon-popup-backdrop{
+  position:fixed!important;inset:0!important;z-index:15000!important;
+  display:flex!important;align-items:flex-start!important;justify-content:center!important;
+  box-sizing:border-box!important;padding:calc(76px + env(safe-area-inset-top)) 12px 18px!important;
+  overflow-y:auto!important;background:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.coupon-popup-backdrop .coupon-ticket-list.toor-gift-coupon-dialog{
+  display:block!important;width:min(100%,430px)!important;max-height:calc(100dvh - 100px)!important;
+  overflow-y:auto!important;margin:0 auto!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.toor-gift-coupon-dialog .toor-gift-dialog-close{top:5px!important;left:5px!important}
+.toor-gift-coupon-dialog .coupon-popup-cards{
+  display:grid!important;gap:10px!important;width:100%!important;
+  padding:0!important;margin:0!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;
+}
+.toor-gift-coupon-dialog .coupon-popup-item{
+  position:relative!important;isolation:isolate!important;display:grid!important;
+  width:100%!important;box-sizing:border-box!important;margin:0!important;
+  border:1px dashed #d4af37!important;border-radius:10px!important;
+  background:linear-gradient(135deg,#17140d,#080808 72%)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.42)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+@media(max-width:1024px){
+  .app-shell,.app-shell:has(>.mobile-bottom){padding-bottom:0!important}
+  .mobile-bottom,.app-shell>.mobile-bottom,.cart-mode .mobile-bottom{
+    display:flex!important;position:fixed!important;left:0!important;right:0!important;
+    top:auto!important;bottom:0!important;translate:0 0!important;
+    width:100%!important;max-width:none!important;height:68px!important;min-height:68px!important;
+    margin:0!important;padding:5px max(8px,env(safe-area-inset-left)) calc(5px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))!important;
+    box-sizing:border-box!important;align-items:stretch!important;justify-content:space-around!important;
+    gap:0!important;overflow:visible!important;visibility:visible!important;opacity:1!important;
+    pointer-events:auto!important;z-index:20000!important;
+    transform:none!important;transition:none!important;will-change:auto!important;
+    border:1px solid rgba(212,175,55,.48)!important;border-bottom:0!important;
+    border-radius:15px 15px 0 0!important;
+    background:linear-gradient(145deg,#17140d,#080808)!important;
+    box-shadow:0 -5px 22px rgba(0,0,0,.38)!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  }
+  .mobile-bottom.is-hidden,.app-shell>.mobile-bottom.is-hidden{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    pointer-events:auto!important;transform:none!important;translate:0 0!important;
+  }
+  .mobile-bottom button{
+    display:flex!important;flex:1 1 0!important;min-width:0!important;max-width:none!important;
+    height:100%!important;margin:0!important;padding:3px 1px!important;gap:4px!important;
+    flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    border:0!important;background:transparent!important;color:#c9c1ae!important;
+    font-size:9px!important;line-height:1.15!important;white-space:nowrap!important;
+  }
+  .mobile-bottom button svg{display:block!important;width:20px!important;height:20px!important;flex:0 0 20px!important}
+  .mobile-bottom button span{display:block!important;max-width:100%!important;white-space:nowrap!important;line-height:1.2!important}
+  .mobile-bottom button.on,.mobile-bottom button.on svg{color:#e8c96f!important}
+}
+@media(max-width:560px){
+  .toor-gift-float{top:calc(88px + env(safe-area-inset-top))!important;right:14px!important}
+  .toor-gift-button .toor-gift-emoji{font-size:37px!important}
+}
