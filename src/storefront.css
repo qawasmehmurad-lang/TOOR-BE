@@ -7551,3 +7551,10 @@ to{opacity:1}
 
 .toor-gift-coupon-description{margin:4px 0 8px!important;color:#6f6042!important;font-size:10px!important;line-height:1.7!important;text-align:center!important}
 .toor-gift-button{-webkit-tap-highlight-color:transparent!important}
+
+
+/* Cancel the legacy independent translate offset; horizontal centering is handled by transform below. */
+@media(max-width:1024px){
+  .mobile-bottom{translate:0 0!important}
+  .mobile-bottom.is-hidden{translate:0 0!important}
+}
