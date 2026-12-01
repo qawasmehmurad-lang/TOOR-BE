@@ -7674,3 +7674,17 @@ to{opacity:1}
   }
   .mobile-bottom button span{font-size:10px!important;font-weight:700!important}
 }
+
+
+/* Final override: use only the real five labels, in requested order, and allow the account page nav. */
+@media(max-width:1024px){
+ .mobile-bottom button:after{content:none!important;display:none!important}
+ .mobile-bottom button>span{display:block!important;font-size:10px!important;font-weight:700!important}
+ .mobile-bottom{transition:transform .34s cubic-bezier(.2,.75,.25,1),opacity .28s ease,background .28s ease,border-color .28s ease!important}
+ .mobile-bottom.is-hidden{transform:translate3d(0,calc(100% + 10px),0)!important;opacity:0!important;visibility:visible!important;pointer-events:none!important}
+ .mobile-bottom.is-scrolled{background:rgba(12,11,9,.36)!important;border-color:rgba(212,175,55,.2)!important;box-shadow:0 -3px 16px rgba(0,0,0,.12)!important;-webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important}
+}
+.toor-welcome-overlay{display:grid!important;visibility:visible!important;opacity:1!important}
+.toor-welcome-popup{display:flex!important;visibility:visible!important;opacity:1!important}
+.toor-welcome-popup .toor-welcome-copy{display:block!important;visibility:visible!important;opacity:1!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.toor-welcome-popup .toor-welcome-continue{display:inline-flex!important;visibility:visible!important;opacity:1!important}
