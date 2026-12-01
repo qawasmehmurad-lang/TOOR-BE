@@ -7562,7 +7562,7 @@ to{opacity:1}
 
 /* 2026-12-01: requested final gift, coupon and bottom navigation layout */
 .toor-gift-float{
-  position:fixed!important;top:104px!important;bottom:auto!important;right:18px!important;
+  position:fixed!important;bottom:auto!important;
   width:48px!important;height:48px!important;display:grid!important;place-items:center!important;
   padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
   box-shadow:none!important;touch-action:none!important;z-index:10001!important;
@@ -7644,6 +7644,5 @@ to{opacity:1}
   .mobile-bottom button.on,.mobile-bottom button.on svg{color:#e8c96f!important}
 }
 @media(max-width:560px){
-  .toor-gift-float{top:calc(88px + env(safe-area-inset-top))!important;right:14px!important}
   .toor-gift-button .toor-gift-emoji{font-size:37px!important}
 }
