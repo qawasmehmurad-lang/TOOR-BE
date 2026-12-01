@@ -7352,3 +7352,6 @@ to{opacity:1}
  .merchant-location-actions button{font-size:7px!important}
 }
 @media(prefers-reduced-motion:reduce){.drawer .auth-role-landing .auth-role-picker>button{animation:none!important}}
+
+/* Keep search input at the top of its own page, directly below the site header. */
+.search-page-head{position:relative!important;top:auto!important;z-index:auto!important;margin-top:0!important;padding-top:0!important;background:transparent!important;backdrop-filter:none!important}
