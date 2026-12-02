@@ -771,7 +771,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-form{
   display:grid!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  grid-template-rows:auto auto auto minmax(0,1fr)!important;
+  grid-template-rows:auto auto minmax(0,1fr)!important;
   grid-auto-flow:row!important;
   align-content:space-between!important;
   align-items:stretch!important;
@@ -793,7 +793,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-location,
 .app-shell .drawer.seller-onboarding-drawer .merchant-category-section{grid-column:1/-1!important}
 .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-location{grid-row:2!important}
-.app-shell .drawer.seller-onboarding-drawer .merchant-category-section{grid-row:3!important}
+.app-shell .drawer.seller-onboarding-drawer .merchant-category-section{grid-row:3!important}\n.app-shell .drawer.seller-onboarding-drawer .merchant-category-section textarea{display:block!important;height:30px!important;min-height:30px!important;resize:none!important}
 .app-shell .drawer.seller-onboarding-drawer .merchant-main-category-grid{
   grid-template-columns:repeat(5,minmax(0,1fr))!important;
   gap:4px!important;
