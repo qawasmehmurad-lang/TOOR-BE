@@ -271,12 +271,6 @@ main{background:#fff}
  .footer-main>div>b{font-size:9px}
  .footer-main>div>a,.footer-main>div>button{font-size:8px}
  .footer-bottom{font-size:7px;gap:6px}
- .mobile-bottom{display:flex;position:fixed;bottom:0;right:0;left:0;height:61px;background:#fff;border-top:1px solid #ddd9d0;z-index:70;justify-content:space-around;padding:4px 2px env(safe-area-inset-bottom);box-shadow:0 -3px 14px #0000000a}
- .mobile-bottom a,.mobile-bottom button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;flex:1;color:#77736b;font-size:8px;position:relative;padding:0}
- .mobile-bottom svg{width:21px;height:21px;stroke-width:1.8}
- .mobile-bottom .on{color:#9b741c}
- .mobile-bottom .on svg{color:#9b741c}
- .mobile-bottom i{position:absolute;top:0;right:calc(50% - 20px);background:#d4af37;color:#080808;width:16px;height:16px;border-radius:50%;font-style:normal;font-size:8px;display:grid;place-items:center}
  .modal-backdrop,.drawer-backdrop{align-items:stretch;padding:0}
  .product-modal{width:100%;height:100%;max-height:100%;border:0;grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}
  .product-modal-media{min-height:0;padding:12px 12px 8px}
@@ -1481,20 +1475,6 @@ body{background:#0a0a0a!important}
 }
 /* Compact glass bottom navigation with clear icon labels */
 @media(max-width:760px){
- .mobile-bottom{display:flex!important;position:fixed!important;z-index:70!important;left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;height:66px!important;padding:6px 5px!important;align-items:center!important;justify-content:space-around!important;gap:3px!important;background:rgba(15,15,15,.88)!important;border:1px solid var(--tb-border)!important;border-radius:18px!important;box-shadow:0 12px 35px #0009!important;backdrop-filter:blur(20px)!important}
- .mobile-bottom button{position:relative!important;flex:1 1 20%!important;min-width:0!important;height:52px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#a9a18f!important;padding:3px 1px!important}
- .mobile-bottom button>svg{width:20px!important;height:20px!important;stroke-width:1.8!important}
- .mobile-bottom button>span{display:none!important}
- .mobile-bottom button:after{font:500 8px Alexandria,sans-serif!important;line-height:1!important;color:inherit!important}
- .mobile-bottom button:nth-child(1):after{content:"أنا"}
- .mobile-bottom button:nth-child(2):after{content:"السلة"}
- .mobile-bottom button:nth-child(3):after{content:"الرندات"}
- .mobile-bottom button:nth-child(4):after{content:"المتجر"}
- .mobile-bottom button:nth-child(5):after{content:"الرئيسية"}
- .mobile-bottom button.on{color:#f0d273!important;background:linear-gradient(180deg,#d4af371c,#d4af3708)!important;box-shadow:inset 0 0 0 1px #d4af373d,0 0 18px #d4af3718!important}
- .mobile-bottom button.on>svg{filter:drop-shadow(0 0 6px #d4af3780)!important}
- .mobile-bottom button i{position:absolute!important;top:0!important;right:calc(50% - 22px)!important;min-width:15px!important;height:15px!important;padding:0 3px!important;border-radius:10px!important;background:#d4af37!important;color:#080808!important;font-size:8px!important;font-style:normal!important}
- body{padding-bottom:82px!important}
 }
 /* Keep the landing-page header floating over the editorial artwork */
 .site-header.new-store-header.home-overlay-header{
@@ -3514,64 +3494,6 @@ to{stroke-width:4.5;filter:drop-shadow(0 0 6px #fff0a6) drop-shadow(0 0 13px #d4
 }
 /* Center the bottom navigation inside the physical viewport and remove its gold frame. */
 @media(max-width:760px){
-  .mobile-bottom,
-  .cart-mode .mobile-bottom{
-    position:fixed!important;
-    left:max(8px,env(safe-area-inset-left,0px))!important;
-    right:max(8px,env(safe-area-inset-right,0px))!important;
-    bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
-    width:auto!important;
-    max-width:620px!important;
-    margin:0 auto!important;
-    transform:none!important;
-    box-sizing:border-box!important;
-    height:66px!important;
-    padding:5px 6px!important;
-    display:flex!important;
-    align-items:center!important;
-    justify-content:center!important;
-    gap:2px!important;
-    border:0!important;
-    outline:0!important;
-    border-radius:16px!important;
-    background:rgba(15,15,15,.94)!important;
-    box-shadow:0 8px 24px rgba(0,0,0,.34)!important;
-    overflow:visible!important;
-  }
-  .mobile-bottom button,
-  .cart-mode .mobile-bottom button{
-    flex:1 1 0!important;
-    min-width:0!important;
-    max-width:none!important;
-    height:54px!important;
-    padding:3px 1px!important;
-    border:0!important;
-    outline:0!important;
-    border-radius:10px!important;
-    box-shadow:none!important;
-    background:transparent!important;
-    overflow:visible!important;
-  }
-  .mobile-bottom button.on,
-  .cart-mode .mobile-bottom button.on{
-    border:0!important;
-    outline:0!important;
-    box-shadow:none!important;
-    background:transparent!important;
-  }
-  .mobile-bottom button>svg{
-    flex:0 0 auto!important;
-    width:clamp(17px,5vw,21px)!important;
-    height:clamp(17px,5vw,21px)!important;
-  }
-  .mobile-bottom button:after{
-    max-width:100%!important;
-    white-space:nowrap!important;
-    font-size:clamp(7px,2vw,8px)!important;
-  }
-  .mobile-bottom button i{
-    right:calc(50% - 20px)!important;
-  }
   .trust-row-lowered{
     width:calc(100% - 20px)!important;
     margin-top:clamp(72px,10vh,96px)!important;
@@ -4163,10 +4085,9 @@ to{stroke-width:4.5;filter:drop-shadow(0 0 6px #fff0a6) drop-shadow(0 0 13px #d4
 }
 /* Remove the artificial dark tail below the buyer account page. */
 .app-shell:has(.account-page){padding-bottom:0!important}
-.app-shell:has(.account-page)>main{padding-bottom:calc(61px + env(safe-area-inset-bottom))!important}
 .account-page{min-height:0!important;height:auto!important;margin-bottom:0!important;padding-bottom:12px!important}
 
-@media(min-width:761px){.app-shell:has(.account-page)>main{padding-bottom:0!important}
+@media(min-width:761px){
 
 }
 /* Rich, actionable internal notifications */
@@ -6788,25 +6709,6 @@ to{opacity:1;transform:none}
 }
 /* Restore the primary mobile page navigation above page content. */
 @media(max-width:1024px){
-  .mobile-bottom{
-    display:flex!important;
-    position:fixed!important;
-    left:max(8px,env(safe-area-inset-left,0px))!important;
-    right:max(8px,env(safe-area-inset-right,0px))!important;
-    bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
-    width:auto!important;
-    height:66px!important;
-    z-index:120!important;
-    visibility:visible!important;
-    opacity:1!important;
-    pointer-events:auto!important;
-  }
-  .mobile-bottom button{
-    display:flex!important;
-    visibility:visible!important;
-    opacity:1!important;
-    pointer-events:auto!important;
-  }
 }
 /* Welcome glass message: always legible, medium-bold white type. */
 .toor-welcome-glass .toor-welcome-copy{
@@ -6843,20 +6745,6 @@ to{opacity:1;transform:none}
 }
 /* 2026-11-30 focused fix: navigation follows document scrolling instead of floating over it. */
 @media(max-width:1024px){
-  .mobile-bottom,
-  .cart-mode .mobile-bottom{
-    position:relative!important;
-    inset:auto!important;
-    left:auto!important;
-    right:auto!important;
-    bottom:auto!important;
-    transform:none!important;
-    width:100%!important;
-    max-width:none!important;
-    margin:18px 0 0!important;
-    box-sizing:border-box!important;
-    z-index:10!important;
-  }
 }
 /* Unified startup welcome and document-flow mobile navigation. */
 .toor-launch-screen{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:#050505;color:#f4d77c;animation:toor-startup-in .45s ease both}
@@ -6905,28 +6793,6 @@ to{opacity:1}
 }
 /* Final interaction pass: bottom bar follows document scroll instead of viewport. */
 @media(max-width:1024px){
-  .app-shell>.mobile-bottom{
-    display:flex!important;position:relative!important;inset:auto!important;
-    left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
-    width:calc(100% - 24px)!important;height:68px!important;
-    margin:22px auto 12px!important;padding:0 8px!important;
-    transform:none!important;opacity:1!important;visibility:visible!important;
-    pointer-events:auto!important;z-index:5!important;
-    border:1px solid rgba(212,175,55,.42)!important;border-radius:18px!important;
-    background:linear-gradient(145deg,#14120d,#080808)!important;
-    box-shadow:0 8px 25px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04)!important;
-    transition:none!important;
-  }
-  .app-shell>.mobile-bottom.nav-hidden{
-    transform:none!important;opacity:1!important;visibility:visible!important;
-    pointer-events:auto!important;
-  }
-  .app-shell>.mobile-bottom button,.app-shell>.mobile-bottom a{
-    flex:1 1 0!important;min-width:0!important;height:100%!important;
-    color:rgba(244,239,226,.76)!important;
-  }
-  .app-shell>.mobile-bottom button.on,.app-shell>.mobile-bottom button.on svg,
-  .app-shell>.mobile-bottom a.on{color:#e6c36e!important}
   .footer{padding:14px 5% 10px!important;margin:0!important;min-height:0!important}
   .footer-main{gap:11px 14px!important;padding-bottom:10px!important;margin:0!important}
   .footer-main>div:not(:first-child){gap:7px!important}
@@ -7095,17 +6961,6 @@ to{opacity:1}
 
 /* 2026-12-01: unified black/gold interaction and responsive overrides */
 @media (max-width:760px){
-  .mobile-bottom{
-    transform:translate3d(0,0,0);
-    transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .22s ease;
-    will-change:transform;
-    backface-visibility:hidden;
-  }
-  .mobile-bottom.is-hidden{
-    transform:translate3d(0,calc(100% + env(safe-area-inset-bottom)),0)!important;
-    opacity:.98;
-    pointer-events:none;
-  }
   .app-shell{padding-bottom:0!important}
   .drawer{max-height:100dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .drawer .auth-account-panel{
@@ -7395,8 +7250,6 @@ to{opacity:1}
 
 /* Cancel the legacy independent translate offset; horizontal centering is handled by transform below. */
 @media(max-width:1024px){
-  .mobile-bottom{translate:0 0!important}
-  .mobile-bottom.is-hidden{translate:0 0!important}
 }
 
 
@@ -7461,39 +7314,11 @@ to{opacity:1}
 
 /* 2026-12-01: five-item navigation, scroll-direction motion, and translucent scrolled state */
 @media(max-width:1024px){
-  .mobile-bottom{
-    position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
-    display:flex!important;width:100%!important;height:68px!important;min-height:68px!important;
-    z-index:20000!important;box-sizing:border-box!important;
-    transform:translate3d(0,0,0)!important;translate:0 0!important;
-    opacity:1!important;visibility:visible!important;pointer-events:auto!important;
-    transition:transform .34s cubic-bezier(.2,.75,.25,1),opacity .28s ease,background .28s ease,backdrop-filter .28s ease!important;
-    will-change:transform,opacity,background!important;
-    background:rgba(18,16,11,.94)!important;
-    -webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
-  }
-  .mobile-bottom.is-scrolled{
-    background:rgba(12,11,9,.38)!important;
-    border-color:rgba(212,175,55,.22)!important;
-    box-shadow:0 -3px 16px rgba(0,0,0,.12)!important;
-    -webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important;
-  }
-  .mobile-bottom.is-hidden{
-    transform:translate3d(0,calc(100% + 8px),0)!important;
-    translate:0 0!important;opacity:.08!important;visibility:visible!important;
-    pointer-events:none!important;
-  }
-  .mobile-bottom button span{font-size:10px!important;font-weight:700!important}
 }
 
 
 /* Final override: use only the real five labels, in requested order, and allow the account page nav. */
 @media(max-width:1024px){
- .mobile-bottom button:after{content:none!important;display:none!important}
- .mobile-bottom button>span{display:block!important;font-size:10px!important;font-weight:700!important}
- .mobile-bottom{transition:transform .34s cubic-bezier(.2,.75,.25,1),opacity .28s ease,background .28s ease,border-color .28s ease!important}
- .mobile-bottom.is-hidden{transform:translate3d(0,calc(100% + 10px),0)!important;opacity:0!important;visibility:visible!important;pointer-events:none!important}
- .mobile-bottom.is-scrolled{background:rgba(12,11,9,.36)!important;border-color:rgba(212,175,55,.2)!important;box-shadow:0 -3px 16px rgba(0,0,0,.12)!important;-webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important}
 }
 .toor-welcome-overlay{display:grid!important;visibility:visible!important;opacity:1!important}
 .toor-welcome-popup{display:flex!important;visibility:visible!important;opacity:1!important}
@@ -7533,67 +7358,7 @@ to{opacity:1}
 @media(max-width:1024px){
   .app-shell{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 }
-
-
-/* TOOR BE — single source of truth: glass navigation in normal document flow */
-.mobile-bottom{display:none}
 @media(max-width:1024px){
-  .app-shell>.mobile-bottom{
-    display:flex!important;
-    position:static!important;
-    inset:auto!important;
-    top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
-    float:none!important;clear:both!important;
-    translate:none!important;transform:none!important;
-    width:calc(100% - 24px)!important;max-width:620px!important;
-    min-height:68px!important;height:68px!important;
-    margin:22px auto 14px!important;padding:5px 9px!important;
-    box-sizing:border-box!important;
-    align-items:center!important;justify-content:space-around!important;gap:3px!important;
-    overflow:visible!important;z-index:5!important;
-    border:1px solid rgba(255,255,255,.13)!important;
-    border-radius:24px!important;
-    background:rgba(255,255,255,.075)!important;
-    box-shadow:0 8px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.10)!important;
-    -webkit-backdrop-filter:blur(22px) saturate(165%)!important;
-    backdrop-filter:blur(22px) saturate(165%)!important;
-    opacity:1!important;visibility:visible!important;pointer-events:auto!important;
-    transition:background .25s ease,box-shadow .25s ease!important;
-    will-change:auto!important;
-  }
-  .app-shell>.mobile-bottom.is-scrolled{
-    background:rgba(255,255,255,.10)!important;
-    box-shadow:0 8px 28px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.14)!important;
-  }
-  .app-shell>.mobile-bottom button{
-    position:relative!important;display:flex!important;flex:1 1 0!important;
-    min-width:0!important;max-width:none!important;height:100%!important;
-    margin:0!important;padding:3px 1px!important;
-    flex-direction:column!important;align-items:center!important;justify-content:center!important;
-    gap:5px!important;border:0!important;background:transparent!important;
-    color:rgba(255,255,255,.78)!important;
-    font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;
-  }
-  .app-shell>.mobile-bottom button svg{
-    display:block!important;width:21px!important;height:21px!important;
-    flex:0 0 21px!important;transform-origin:center!important;
-    filter:none!important;
-  }
-  .app-shell>.mobile-bottom button span{
-    display:block!important;max-width:100%!important;
-    color:inherit!important;white-space:nowrap!important;line-height:1.2!important;
-  }
-  .app-shell>.mobile-bottom button.on,
-  .app-shell>.mobile-bottom button.on span{color:#e8c96f!important}
-  .app-shell>.mobile-bottom button.on svg{
-    animation:toor-nav-icon-lift .48s cubic-bezier(.2,.75,.25,1) both!important;
-  }
-  .app-shell>.mobile-bottom button:active svg{
-    animation:toor-nav-icon-lift .48s cubic-bezier(.2,.75,.25,1)!important;
-  }
-  .app-shell>.mobile-bottom button i{
-    position:absolute!important;top:0!important;right:calc(50% - 19px)!important;
-  }
 }
 @keyframes toor-nav-icon-lift{
   0%{transform:translateY(0)}
@@ -7601,6 +7366,42 @@ to{opacity:1}
   100%{transform:translateY(0)}
 }
 @media(prefers-reduced-motion:reduce){
-  .app-shell>.mobile-bottom button.on svg,
-  .app-shell>.mobile-bottom button:active svg{animation:none!important}
 }
+
+
+/* TOOR BE — glass bottom navigation, normal page flow */
+.mobile-bottom{display:none}
+@media(max-width:1024px){
+ .app-shell>.mobile-bottom{
+  display:flex!important;position:static!important;inset:auto!important;
+  top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  float:none!important;clear:both!important;translate:none!important;transform:none!important;
+  width:calc(100% - 24px)!important;max-width:620px!important;
+  height:68px!important;min-height:68px!important;margin:22px auto 14px!important;
+  padding:5px 9px!important;box-sizing:border-box!important;
+  align-items:center!important;justify-content:space-around!important;gap:3px!important;
+  overflow:visible!important;z-index:5!important;
+  border:1px solid rgba(255,255,255,.13)!important;border-radius:24px!important;
+  background:rgba(255,255,255,.075)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(165%)!important;
+  backdrop-filter:blur(22px) saturate(165%)!important;
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transition:background .25s ease,box-shadow .25s ease!important;will-change:auto!important;
+ }
+ .app-shell>.mobile-bottom.is-scrolled{background:rgba(255,255,255,.10)!important}
+ .app-shell>.mobile-bottom button{
+  position:relative!important;display:flex!important;flex:1 1 0!important;min-width:0!important;
+  max-width:none!important;height:100%!important;margin:0!important;padding:3px 1px!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;border:0!important;background:transparent!important;
+  color:rgba(255,255,255,.78)!important;font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;
+ }
+ .app-shell>.mobile-bottom button svg{display:block!important;width:21px!important;height:21px!important;flex:0 0 21px!important;transform-origin:center!important;filter:none!important}
+ .app-shell>.mobile-bottom button span{display:block!important;max-width:100%!important;color:inherit!important;white-space:nowrap!important;line-height:1.2!important}
+ .app-shell>.mobile-bottom button.on,.app-shell>.mobile-bottom button.on span{color:#e8c96f!important}
+ .app-shell>.mobile-bottom button.on svg,.app-shell>.mobile-bottom button:active svg{animation:toor-nav-icon-lift .48s cubic-bezier(.2,.75,.25,1)!important}
+ .app-shell>.mobile-bottom button i{position:absolute!important;top:0!important;right:calc(50% - 19px)!important}
+}
+@keyframes toor-nav-icon-lift{0%{transform:translateY(0)}38%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.app-shell>.mobile-bottom button.on svg,.app-shell>.mobile-bottom button:active svg{animation:none!important}}
