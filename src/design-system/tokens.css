@@ -1,0 +1,20 @@
+/* TOOR BE — shared luxury design tokens */
+:root{
+ color-scheme:dark;
+ --tb-color-ink:#080808;--tb-color-ink-soft:#242424;--tb-color-paper:#111;
+ --tb-color-surface:#181818;--tb-color-surface-muted:#202020;
+ --tb-color-gold:#d4af52;--tb-color-gold-deep:#9b741c;--tb-color-gold-light:#f5df9b;
+ --tb-color-text:#f4efdf;--tb-color-text-muted:#aaa294;--tb-color-border:#40351f;
+ --tb-color-success:#8fc59b;--tb-color-danger:#e58e82;--tb-color-warning:#e5c16c;
+ --tb-gradient-gold:linear-gradient(110deg,#9b741c 0%,#f5df9b 48%,#d4af52 100%);
+ --tb-gradient-dark:linear-gradient(145deg,#191919 0%,#080808 100%);
+ --tb-radius-xs:6px;--tb-radius-sm:10px;--tb-radius-md:14px;--tb-radius-lg:20px;--tb-radius-pill:999px;
+ --tb-shadow-sm:0 2px 8px rgb(0 0 0 / 24%);--tb-shadow-md:0 10px 30px rgb(0 0 0 / 34%);--tb-shadow-lg:0 22px 60px rgb(0 0 0 / 55%);
+ --tb-space-1:4px;--tb-space-2:8px;--tb-space-3:12px;--tb-space-4:16px;--tb-space-5:20px;--tb-space-6:24px;--tb-space-8:32px;--tb-space-10:40px;--tb-space-12:48px;
+ --tb-motion-fast:140ms;--tb-motion-normal:220ms;--tb-motion-slow:360ms;
+ --tb-ease-standard:cubic-bezier(.2,.75,.25,1);--tb-ease-emphasis:cubic-bezier(.16,1,.3,1);
+ --tb-font-body:'DM Sans','Tajawal',Arial,sans-serif;--tb-content-width:1500px;
+}
+*{box-sizing:border-box}
+.tb-focus-ring:focus-visible{outline:2px solid var(--tb-color-gold-light);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
