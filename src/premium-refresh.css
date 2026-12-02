@@ -413,3 +413,198 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* 2026-12-02 interaction polish: icon actions, compact fixed dialogs, live theme tokens and in-flow navigation. */
+:root{
+ --tb-gold:#c9a34a;--tb-gold-light:#ead69b;--tb-gold-dark:#8e6b27;
+ --tb-ink:#111;--tb-surface:#fff;--tb-muted:#77756f;--tb-line:#e8e4d9;
+ --tb-success:#18864b;--tb-danger:#c43d37;
+}
+.app-shell{
+ --primary:#c9a34a;--accent:#c9a34a;--gold:#c9a34a;
+ --surface:#fff;--surface-soft:#f7f6f2;--text:#171717;--muted:#77756f;
+}
+.app-shell .icon-btn,
+.app-shell .header-actions .icon-btn,
+.app-shell .dashboard-menu-toggle{
+ background:transparent!important;border:0!important;outline:0!important;
+ box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.app-shell .icon-btn:hover,.app-shell .header-actions .icon-btn:hover{
+ background:transparent!important;color:var(--tb-gold)!important;box-shadow:none!important;
+}
+.app-shell .icon-btn svg{filter:none!important;}
+
+/* Dialogs are standalone surfaces: no glass panel around the actual popup. */
+.app-shell .drawer-backdrop,
+.app-shell .modal-backdrop,
+.app-shell .review-modal-backdrop,
+.app-shell .account-benefit-modal-overlay,
+.app-shell .delivered-order-page-overlay,
+.app-shell .policy-overlay,
+.app-shell .coupon-popup-backdrop,
+.app-shell .toor-welcome-overlay{
+ position:fixed!important;inset:0!important;z-index:20000!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:12px!important;overflow:hidden!important;overscroll-behavior:none!important;
+ background:rgba(0,0,0,.68)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.app-shell .drawer-backdrop{align-items:stretch!important;justify-content:flex-start!important;padding:0!important}
+.app-shell .drawer,
+.app-shell .dashboard-drawer,
+.app-shell .product-modal,
+.app-shell .review-modal,
+.app-shell .account-benefit-modal,
+.app-shell .policy-dialog,
+.app-shell .delivered-order-page,
+.app-shell .toor-welcome-popup,
+.app-shell .toor-gift-coupon-dialog{
+ box-sizing:border-box!important;max-height:calc(100dvh - 24px)!important;
+ overflow:hidden!important;overscroll-behavior:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.app-shell .drawer-backdrop>.drawer{
+ height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+.app-shell .drawer-backdrop:has(.dashboard-drawer){background:rgba(0,0,0,.72)!important}
+.app-shell .drawer-backdrop:has(.dashboard-drawer)>.dashboard-drawer{
+ height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+.app-shell .drawer-head{flex:0 0 auto!important;position:relative!important;top:auto!important}
+.app-shell .drawer:has(.cart-items) .cart-items,
+.app-shell .dashboard-drawer .dashboard-panel,
+.app-shell .account-benefit-modal-content{
+ min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important;
+}
+.app-shell .modal-backdrop>.product-modal,
+.app-shell .review-modal-backdrop>.review-modal,
+.app-shell .account-benefit-modal-overlay>.account-benefit-modal,
+.app-shell .policy-overlay>.policy-dialog,
+.app-shell .delivered-order-page-overlay>.delivered-order-page{
+ position:relative!important;margin:auto!important;overflow:hidden!important;
+ max-height:calc(100dvh - 24px)!important;
+}
+.app-shell .product-modal{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.app-shell .product-modal-media,.app-shell .modal-info{min-height:0!important;overflow:hidden!important}
+.app-shell .modal-info{overflow-y:hidden!important}
+.app-shell .review-modal{overflow:hidden!important}
+.app-shell .account-benefit-modal-content{overflow:hidden!important}
+.app-shell .drawer:has(.merchant-onboarding-form){display:flex!important;flex-direction:column!important;gap:0!important}
+.app-shell .drawer:has(.merchant-onboarding-form)>.drawer-head{flex:0 0 48px!important;min-height:48px!important;height:48px!important;padding:0 14px!important}
+.app-shell .drawer:has(.merchant-onboarding-form)>.drawer-head h2{font-size:14px!important}
+.app-shell .drawer:has(.merchant-onboarding-form)>.account-panel{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;justify-content:flex-start!important;
+ min-height:0!important;height:auto!important;max-height:none!important;overflow:hidden!important;
+ gap:7px!important;padding:8px 12px!important;
+}
+.app-shell .merchant-onboarding-hero{flex:0 0 auto!important;padding:8px 10px!important;margin:0!important}
+.app-shell .merchant-onboarding-kicker{font-size:8px!important;letter-spacing:1.5px!important}
+.app-shell .merchant-onboarding-hero h3{font-size:15px!important;line-height:1.35!important;margin:3px 0!important}
+.app-shell .merchant-onboarding-hero p{font-size:9px!important;line-height:1.5!important;margin:2px 0!important}
+.app-shell .merchant-onboarding-benefits{display:flex!important;flex-wrap:wrap!important;gap:4px!important}
+.app-shell .merchant-onboarding-benefits span{font-size:8px!important;padding:3px 6px!important}
+.app-shell .merchant-onboarding-form{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-content:start!important;align-items:stretch!important;gap:7px!important;
+ min-height:0!important;overflow:hidden!important;
+}
+.app-shell .merchant-onboarding-group{
+ min-width:0!important;min-height:0!important;padding:8px!important;margin:0!important;
+ border:1px solid rgba(201,163,74,.25)!important;border-radius:10px!important;
+ background:#0b0b0b!important;box-shadow:none!important;gap:5px!important;
+}
+.app-shell .merchant-onboarding-group>b,
+.app-shell .merchant-section-heading>b{font-size:10px!important;line-height:1.4!important}
+.app-shell .merchant-onboarding-group input:not([type=file]),
+.app-shell .merchant-onboarding-group select,
+.app-shell .merchant-onboarding-group textarea{
+ min-height:31px!important;height:31px!important;padding:5px 8px!important;
+ border-radius:7px!important;font-size:9px!important;line-height:1.3!important;
+}
+.app-shell .merchant-onboarding-group textarea{height:40px!important;min-height:40px!important;resize:none!important}
+.app-shell .merchant-onboarding-group .onboarding-upload{
+ gap:3px!important;padding:5px 7px!important;border-radius:7px!important;font-size:9px!important;
+}
+.app-shell .merchant-onboarding-group .onboarding-upload input{
+ min-height:26px!important;height:26px!important;padding:2px!important;font-size:8px!important;
+}
+.app-shell .merchant-onboarding-location,.app-shell .merchant-category-section{grid-column:1/-1!important}
+.app-shell .merchant-onboarding-location{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:5px!important}
+.app-shell .merchant-onboarding-location>b{grid-column:1/-1!important}
+.app-shell .merchant-onboarding-location>input{grid-column:1!important}
+.app-shell .merchant-location-actions{grid-column:2!important;grid-row:2!important;display:flex!important;flex-wrap:wrap!important;gap:4px!important}
+.app-shell .merchant-location-actions button{min-height:30px!important;padding:4px 7px!important;font-size:8px!important}
+.app-shell .merchant-onboarding-location>small{grid-column:1/-1!important;font-size:8px!important}
+.app-shell .merchant-category-section .merchant-section-heading{display:flex!important;align-items:center!important;gap:5px!important;flex-wrap:wrap!important}
+.app-shell .merchant-category-section .merchant-section-heading small{font-size:8px!important}
+.app-shell .merchant-main-category-grid{
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;
+}
+.app-shell .merchant-main-category{
+ min-height:28px!important;height:28px!important;display:flex!important;align-items:center!important;
+ justify-content:flex-start!important;gap:4px!important;padding:3px 5px!important;border-radius:6px!important;
+}
+.app-shell .merchant-main-category b{font-size:8px!important;line-height:1.2!important}
+.app-shell .merchant-category-check{width:14px!important;height:14px!important;min-width:14px!important;font-size:9px!important}
+.app-shell .merchant-selected-count{font-size:8px!important;margin:2px 0!important}
+.app-shell .merchant-onboarding-submit{flex:0 0 38px!important;min-height:38px!important;height:38px!important;margin:0!important;font-size:11px!important}
+.app-shell .drawer:has(.merchant-onboarding-form) .account-help{
+ flex:0 0 auto!important;margin:0!important;padding:5px 8px!important;font-size:8px!important;line-height:1.4!important;
+}
+@media(max-width:760px){
+ .app-shell .drawer:has(.merchant-onboarding-form)>.account-panel{padding:6px 9px!important;gap:5px!important}
+ .app-shell .merchant-onboarding-form{gap:5px!important}
+ .app-shell .merchant-onboarding-group{padding:6px!important}
+ .app-shell .merchant-main-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important}
+ .app-shell .merchant-main-category{padding:2px 4px!important}
+ .app-shell .merchant-main-category b{font-size:7px!important}
+ .app-shell .merchant-location-actions button{font-size:7px!important;padding:3px 5px!important}
+ .app-shell .product-modal{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(120px,32dvh) minmax(0,1fr)!important}
+ .app-shell .product-modal-media{max-height:32dvh!important}
+ .app-shell .modal-info{overflow:hidden!important}
+}
+@media(max-height:720px){
+ .app-shell .merchant-onboarding-hero{padding:4px 8px!important}
+ .app-shell .merchant-onboarding-hero p{display:none!important}
+ .app-shell .merchant-onboarding-group{padding:5px!important}
+ .app-shell .merchant-onboarding-group input:not([type=file]),.app-shell .merchant-onboarding-group select{height:28px!important;min-height:28px!important}
+ .app-shell .merchant-onboarding-group .onboarding-upload{padding:3px 6px!important}
+ .app-shell .merchant-category-section textarea{display:none!important}
+}
+
+/* Use the same active royal-gold palette across every dashboard and workflow. */
+.app-shell .dashboard-drawer{
+ --tb-gold:#c9a34a!important;--tb-gold-light:#ead69b!important;--tb-gold-dark:#8e6b27!important;
+ --primary:#c9a34a!important;--accent:#c9a34a!important;
+}
+.app-shell .dashboard-drawer :is(.dashboard-role-mark,.dashboard-metric small,.dashboard-card a:hover,.dashboard-section a:hover){color:#9a762d!important}
+.app-shell .dashboard-drawer :is(button.active,.order-category-tabs button.active,.dashboard-action-grid button.active){
+ background:#171717!important;border-color:#c9a34a!important;color:#ead69b!important;
+}
+.app-shell .dashboard-drawer input:focus,.app-shell .dashboard-drawer select:focus,.app-shell .dashboard-drawer textarea:focus{
+ border-color:#c9a34a!important;box-shadow:0 0 0 2px rgba(201,163,74,.16)!important;outline:0!important;
+}
+.app-shell .merchant-category-check{background:#18864b!important;border-color:#18864b!important;color:#fff!important}
+.app-shell .merchant-main-category.selected{border-color:#c9a34a!important;background:#241e10!important;color:#ead69b!important}
+
+/* Bottom bar is part of the document, not pinned to the viewport. It moves with page scrolling. */
+@media(max-width:1024px){
+ .app-shell{overflow:visible!important;padding-bottom:0!important}
+ .app-shell>main{padding-bottom:12px!important}
+ .app-shell>.mobile-bottom{
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  transform:none!important;translate:none!important;display:flex!important;
+  width:calc(100% - 24px)!important;max-width:620px!important;height:64px!important;min-height:64px!important;
+  margin:20px auto calc(16px + env(safe-area-inset-bottom,0px))!important;
+  z-index:2!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  border-radius:18px!important;background:rgba(20,20,20,.94)!important;border:1px solid rgba(201,163,74,.35)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.2)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .app-shell .mobile-bottom button svg{transition:none!important}
+}
