@@ -675,3 +675,204 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
     min-height:58px!important;height:58px!important;padding:0 12px!important;
   }
 }
+
+
+/* Final verified component-level corrections: clean icons, compact dialogs and complete merchant form. */
+.app-shell .site-header.new-store-header .header-actions .icon-btn,
+.app-shell .site-header.new-store-header .header-actions .cart-button,
+.app-shell .dashboard-menu-toggle,
+.app-shell .drawer-head .close-btn{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.app-shell .site-header.new-store-header .header-actions .icon-btn:hover,
+.app-shell .dashboard-menu-toggle:hover,
+.app-shell .drawer-head .close-btn:hover{
+  background:transparent!important;
+  color:var(--tb-gold)!important;
+}
+.app-shell .drawer-backdrop,
+.app-shell .modal-backdrop,
+.app-shell .review-modal-backdrop,
+.app-shell .account-benefit-modal-overlay,
+.app-shell .delivered-order-page-overlay,
+.app-shell .policy-overlay,
+.app-shell .coupon-popup-backdrop,
+.app-shell .toor-welcome-overlay,
+.app-shell .notification-campaign-overlay{
+  position:fixed!important;
+  inset:0!important;
+  z-index:20000!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  touch-action:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.app-shell .drawer-backdrop>.drawer,
+.app-shell .drawer-backdrop>.dashboard-drawer{
+  position:relative!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
+.app-shell .drawer:not(.dashboard-drawer):not(.seller-onboarding-drawer){
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+}
+.app-shell .drawer:not(.dashboard-drawer):not(.seller-onboarding-drawer)>.drawer-head{flex:0 0 auto!important}
+.app-shell .dashboard-drawer .dashboard-panel{
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+}
+.app-shell .drawer.seller-onboarding-drawer:has(.merchant-onboarding-form){
+  display:grid!important;
+  grid-template-rows:48px minmax(0,1fr)!important;
+  gap:0!important;
+  width:min(680px,96vw)!important;
+  height:min(760px,100dvh)!important;
+  max-height:100dvh!important;
+  min-height:0!important;
+  margin:auto!important;
+  padding:0!important;
+  border:1px solid rgba(201,163,74,.24)!important;
+  border-radius:16px!important;
+  background:#080808!important;
+  overflow:hidden!important;
+}
+.app-shell .drawer.seller-onboarding-drawer:has(.merchant-onboarding-form)>.drawer-head{
+  height:48px!important;
+  min-height:48px!important;
+  padding:0 14px!important;
+  border:0!important;
+  border-bottom:1px solid rgba(201,163,74,.2)!important;
+}
+.app-shell .drawer.seller-onboarding-drawer:has(.merchant-onboarding-form)>.account-panel{
+  display:grid!important;
+  grid-template-rows:auto minmax(0,1fr) auto auto!important;
+  align-content:stretch!important;
+  justify-content:stretch!important;
+  min-height:0!important;
+  height:100%!important;
+  max-height:none!important;
+  gap:7px!important;
+  padding:8px 12px!important;
+  overflow:hidden!important;
+  background:#080808!important;
+}
+.app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-form{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:auto auto auto minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  align-content:space-between!important;
+  align-items:stretch!important;
+  min-height:0!important;
+  height:100%!important;
+  overflow:visible!important;
+  gap:6px!important;
+}
+.app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-group{
+  min-width:0!important;
+  min-height:0!important;
+  overflow:visible!important;
+  padding:7px!important;
+  gap:5px!important;
+  border:1px solid rgba(201,163,74,.22)!important;
+  border-radius:9px!important;
+  background:#101010!important;
+}
+.app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-location,
+.app-shell .drawer.seller-onboarding-drawer .merchant-category-section{grid-column:1/-1!important}
+.app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-location{grid-row:2!important}
+.app-shell .drawer.seller-onboarding-drawer .merchant-category-section{grid-row:3!important}
+.app-shell .drawer.seller-onboarding-drawer .merchant-main-category-grid{
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:4px!important;
+}
+.app-shell .drawer.seller-onboarding-drawer .merchant-main-category{
+  min-width:0!important;
+  min-height:30px!important;
+  height:auto!important;
+  padding:4px!important;
+}
+.app-shell .drawer.seller-onboarding-drawer .merchant-main-category b{
+  font-size:8px!important;
+  line-height:1.25!important;
+  overflow-wrap:anywhere!important;
+}
+.app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-submit{
+  grid-row:3!important;
+  min-height:36px!important;
+  height:36px!important;
+  margin:0!important;
+}
+.app-shell .drawer.seller-onboarding-drawer .account-help{
+  grid-row:4!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:3px 6px!important;
+}
+.app-shell .toor-welcome-overlay{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:16px!important;
+  background:rgba(0,0,0,.72)!important;
+}
+.app-shell .toor-welcome-popup{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  width:min(310px,calc(100vw - 32px))!important;
+  max-width:310px!important;
+  max-height:calc(100dvh - 32px)!important;
+  padding:16px 18px!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:13px!important;
+  background:#050505!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.32)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  overflow:hidden!important;
+}
+.app-shell .toor-welcome-popup>img{width:38px!important;height:38px!important}
+.app-shell .toor-welcome-popup .toor-welcome-copy{
+  margin:0!important;
+  color:#f4f1e9!important;
+  font-size:11px!important;
+  line-height:1.65!important;
+  text-align:center!important;
+}
+.app-shell .toor-welcome-popup .toor-welcome-continue{
+  min-height:34px!important;
+  margin:0!important;
+  padding:0 13px!important;
+  font-size:10px!important;
+}
+@media(max-height:680px){
+  .app-shell .drawer.seller-onboarding-drawer:has(.merchant-onboarding-form)>.account-panel{gap:4px!important;padding:5px 8px!important}
+  .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-hero{padding:3px 7px!important}
+  .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-hero p{display:none!important}
+  .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-group{padding:4px!important;gap:3px!important}
+  .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-group input:not([type=file]),
+  .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-group select{height:27px!important;min-height:27px!important}
+  .app-shell .drawer.seller-onboarding-drawer .merchant-main-category{min-height:25px!important}
+  .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-submit{min-height:32px!important;height:32px!important}
+}
+@media(max-width:430px){
+  .app-shell .drawer.seller-onboarding-drawer:has(.merchant-onboarding-form){width:100vw!important;border-radius:0!important}
+  .app-shell .drawer.seller-onboarding-drawer .merchant-main-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-group>b{font-size:9px!important}
+}
