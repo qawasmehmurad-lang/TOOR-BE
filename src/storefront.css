@@ -7502,20 +7502,19 @@ html,body{background:#080808!important;color:#f4efdf}
 
 .toor-product-spin-video{object-fit:contain!important;background:transparent!important}
 .toor-product-image-box:has(.toor-product-spin-video),
-.toor-product-image-box:has(.toor-product-spin-sequence){background:radial-gradient(circle at 50% 45%,#332a17,#0a0a0a 72%)!important}
+.toor-product-image-box:has(.toor-product-spin-frame){background:radial-gradient(circle at 50% 45%,#332a17,#0a0a0a 72%)!important}
 .product-image:has(.toor-product-spin-video):after,
-.product-image:has(.toor-product-spin-sequence):after{
+.product-image:has(.toor-product-spin-frame):after{
   content:"360°";position:absolute;right:9px;bottom:9px;z-index:3;
   display:grid;place-items:center;min-width:35px;height:25px;padding:0 7px;
   border:1px solid rgba(240,214,141,.6);border-radius:20px;
   background:rgba(8,8,8,.76);color:#f0d68d;font-size:9px;font-weight:800;
   letter-spacing:.4px;backdrop-filter:blur(10px);pointer-events:none;
 }
-.product-card:hover .toor-product-spin-sequence .toor-product-spin-frame,
-.product-card:hover .toor-product-spin-video{animation-play-state:paused}
+ .product-card:hover .toor-product-spin-frame{filter:drop-shadow(0 12px 18px #d4af3730)}
+.product-card:hover .toor-product-spin-video{filter:drop-shadow(0 12px 18px #d4af3730)}
 @media(prefers-reduced-motion:reduce){
- .toor-product-spin-sequence .toor-product-spin-frame{animation:none!important;opacity:0!important}
- .toor-product-spin-sequence .toor-product-spin-frame:first-child{opacity:1!important}
+ .toor-product-spin-frame{animation:none!important;transform:none!important}
 }
 
 .toor-product-spin-frame{animation:toor-product-angle-enter .48s cubic-bezier(.2,.75,.25,1) both!important;transform-style:preserve-3d;will-change:transform,opacity}
