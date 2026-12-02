@@ -64,8 +64,16 @@ export default function ProductImageFrame({
   spinVideoUrl,
 }: ProductImageFrameProps) {
   const spinImages = Array.from(new Set(images.filter(Boolean)))
-  const spinDuration = Math.max(spinImages.length * 0.9, 4)
+  const spinStepMs = spinImages.length >= 12 ? 240 : spinImages.length >= 6 ? 420 : 700
+  const spinSignature = spinImages.join('|')
+  const [spinIndex, setSpinIndex] = useState(0)
   const [detectedDark, setDetectedDark] = useState(false)
+
+  useEffect(() => {
+    if (spinVideoUrl || spinImages.length < 2) return
+    const timer = window.setInterval(() => setSpinIndex(index => (index + 1) % spinImages.length), spinStepMs)
+    return () => window.clearInterval(timer)
+  }, [spinVideoUrl, spinSignature, spinStepMs])
 
   useEffect(() => {
     let cancelled = false
@@ -111,20 +119,15 @@ export default function ProductImageFrame({
           aria-label={`عرض 360 درجة للمنتج: ${alt}`}
         />
       ) : spinImages.length > 1 ? (
-        <div className="toor-product-spin-sequence" aria-label={`معاينة متحركة لزوايا ${alt}`}>
-          {spinImages.map((image, index) => (
-            <img
-              key={image + index}
-              className={`toor-product-img toor-product-spin-frame ${imageClassName}`.trim()}
-              src={image}
-              alt={index === 0 ? alt : ''}
-              aria-hidden={index !== 0}
-              loading="lazy"
-              decoding="async"
-              style={{ animationDuration: `${spinDuration}s`, animationDelay: `-${index * 0.9}s` }}
-            />
-          ))}
-        </div>
+        <img
+          key={spinImages[spinIndex]}
+          className={`toor-product-img toor-product-spin-frame ${imageClassName}`.trim()}
+          src={spinImages[spinIndex] || src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          style={{ transform: `perspective(900px) rotateY(${spinIndex % 2 === 0 ? '-7deg' : '7deg'}) scale(1.025)` }}
+        />
       ) : src ? (
         <img
           className={`toor-product-img ${imageClassName}`.trim()}
