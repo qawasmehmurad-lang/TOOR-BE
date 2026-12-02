@@ -7519,3 +7519,50 @@ html,body{background:#080808!important;color:#f4efdf}
 
 .toor-product-spin-frame{animation:toor-product-angle-enter .48s cubic-bezier(.2,.75,.25,1) both!important;transform-style:preserve-3d;will-change:transform,opacity}
 @keyframes toor-product-angle-enter{from{opacity:.45;filter:blur(1px)}to{opacity:1;filter:blur(0)}}
+
+
+/* Unified controls and operational screens — black glass / royal gold */
+.app-shell .gold-btn,.app-shell .gold-btn:hover,.app-shell .gold-btn:focus{
+ background:linear-gradient(110deg,#9b741c 0%,#f5df9b 48%,#d4af52 100%)!important;
+ background-image:linear-gradient(110deg,#9b741c 0%,#f5df9b 48%,#d4af52 100%)!important;
+ color:#080808!important;border:1px solid #e4c36c!important;
+ box-shadow:0 7px 22px #d4af371c,inset 0 1px #fff8!important;
+}
+.app-shell .gold-btn svg{color:#080808!important}
+.app-shell .outline-btn,.app-shell .dark-btn{
+ background:linear-gradient(145deg,#191919,#0c0c0c)!important;
+ color:#e8c96f!important;border:1px solid rgba(212,175,82,.38)!important;
+}
+.app-shell input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.app-shell textarea,.app-shell select{
+ background:#111!important;color:#f4efdf!important;
+ border-color:#514126!important;caret-color:#f0d273!important;
+}
+.app-shell input::placeholder,.app-shell textarea::placeholder{color:#8f887b!important;opacity:1}
+.app-shell input:focus,.app-shell textarea:focus,.app-shell select:focus{
+ outline:none!important;border-color:#d4af52!important;box-shadow:0 0 0 3px #d4af371c!important;
+}
+.dashboard-panel{background:#090909!important;color:#f4efdf!important}
+.dashboard-role-head,.admin-reference-overview,.dashboard-section{
+ color:#f4efdf!important;
+}
+.dashboard-card,.admin-workspace-heading,.admin-order-filter-grid,
+.admin-reference-kpis>div,.dashboard-action-grid button{
+ background:linear-gradient(145deg,#191919,#101010)!important;
+ border-color:rgba(212,175,82,.24)!important;color:#f4efdf!important;
+}
+.dashboard-action-grid button.active{border-color:#d4af52!important;color:#f0d273!important;background:#211a0d!important}
+.product-modal,.review-modal,.reviews-list-modal{
+ background:linear-gradient(150deg,#191919,#090909)!important;
+ border:1px solid rgba(212,175,82,.42)!important;color:#f4efdf!important;
+ box-shadow:0 28px 90px #000c,0 0 35px #d4af3710!important;
+}
+.product-modal .modal-info,.review-modal p,.review-list-item{color:#e9e2d3!important}
+.review-modal input,.review-modal textarea{background:#101010!important;color:#fff!important;border-color:#59472a!important}
+.review-star-picker button.active{color:#f0d273!important}
+.coupon-product-price,.modal-price,.product-modal .modal-price{color:#f0d273!important}
+@media(max-width:760px){
+ .product-card,.toor-product-card{border-radius:12px!important}
+ .product-card .product-image{aspect-ratio:4/5!important;height:auto!important}
+ .app-shell .gold-btn,.app-shell .outline-btn{min-height:42px}
+}
