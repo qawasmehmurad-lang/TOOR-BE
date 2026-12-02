@@ -30,6 +30,8 @@ useEffect(()=>{if(!startupReady||!startupSplash)return;const timer=window.setTim
 
 // Keep the storefront and bottom navigation visible after sign-out; open account only when the user selects it.
 useEffect(()=>{window.scrollTo({top:0,behavior:'smooth'})},[page])
+// Hide the in-flow bottom navigation only while the page is actively scrolling.
+useEffect(()=>{const nav=document.querySelector('.app-shell>.mobile-bottom');if(!nav)return;let idleTimer:number|undefined;const onScroll=()=>{nav.classList.add('is-scrolling');window.clearTimeout(idleTimer);idleTimer=window.setTimeout(()=>nav.classList.remove('is-scrolling'),180)};window.addEventListener('scroll',onScroll,{passive:true});return()=>{window.removeEventListener('scroll',onScroll);window.clearTimeout(idleTimer)}},[page])
 useEffect(()=>{const updateGlass=()=>{const scrolled=window.scrollY>8;document.querySelector('.site-header.new-store-header')?.classList.toggle('is-scrolled',scrolled)};document.addEventListener('scroll',updateGlass,{passive:true});updateGlass();return()=>document.removeEventListener('scroll',updateGlass)},[page])
 // Bottom navigation stays in normal document flow and moves with the page.
 useEffect(()=>{if(!selected||!selected.images||selected.images.length<2)return;const timer=window.setInterval(()=>setSelectedImageIndex(index=>(index+1)%selected.images!.length),2800);return()=>window.clearInterval(timer)},[selected])
