@@ -7463,7 +7463,84 @@ to{opacity:1}
 }
 
 
-/* Legacy fixed/relative navigation overrides removed. The final mobile rule below is the single source of truth. */
+/* 2026-12-02: persistent viewport-fixed bottom navigation on every app page */
+@media(max-width:1024px){
+  .app-shell{
+    overflow:visible!important;
+    padding-bottom:0!important;
+  }
+  .app-shell>main{
+    padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))!important;
+  }
+  .app-shell>.mobile-bottom{
+    position:fixed!important;
+    left:50%!important;
+    right:auto!important;
+    top:auto!important;
+    bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
+    transform:translateX(-50%)!important;
+    width:calc(100% - 24px)!important;
+    max-width:620px!important;
+    height:68px!important;
+    min-height:68px!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+    z-index:120!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-around!important;
+    gap:3px!important;
+    padding:5px 9px!important;
+    overflow:visible!important;
+    border:1px solid rgba(255,255,255,.14)!important;
+    border-radius:24px!important;
+    background:rgba(30,30,30,.82)!important;
+    box-shadow:0 8px 28px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.10)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(165%)!important;
+    backdrop-filter:blur(22px) saturate(165%)!important;
+    opacity:1!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+}
+@media(max-width:380px){
+  .app-shell>.mobile-bottom{width:calc(100% - 16px)!important;padding-inline:5px!important}
+}
+
+
+/* 2026-12-02: bottom navigation follows document flow; compact dialogs do not scroll */
+@media(max-width:1024px){
+  .app-shell{
+    overflow:visible!important;
+    padding-bottom:0!important;
+  }
+  .app-shell>main{
+    padding-bottom:18px!important;
+  }
+  .app-shell>.mobile-bottom{
+    position:relative!important;
+    inset:auto!important;
+    left:auto!important;
+    right:auto!important;
+    top:auto!important;
+    bottom:auto!important;
+    transform:none!important;
+    display:flex!important;
+    width:calc(100% - 24px)!important;
+    max-width:620px!important;
+    height:68px!important;
+    min-height:68px!important;
+    margin:24px auto calc(18px + env(safe-area-inset-bottom,0px))!important;
+    box-sizing:border-box!important;
+    z-index:2!important;
+  }
+}
+@media(max-width:380px){
+  .app-shell>.mobile-bottom{
+    width:calc(100% - 16px)!important;
+    padding-inline:5px!important;
+  }
+}
 
 /* Short product-review dialog: fit its contents without an inner scrollbar. */
 .review-modal-backdrop{
@@ -7722,143 +7799,4 @@ to{opacity:1}
   .drawer.seller-onboarding-drawer{width:100%!important;max-width:100%!important}
   .drawer.seller-onboarding-drawer .merchant-onboarding-group{padding:12px!important}
   .drawer.seller-onboarding-drawer .merchant-main-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
-
-
-/* 2026-12-02: definitive account compactness and document-flow navigation */
-@media(max-width:1024px){
-  html,body,#root{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
-  .app-shell{
-    display:flex!important;flex-direction:column!important;
-    height:auto!important;min-height:100dvh!important;max-height:none!important;
-    overflow:visible!important;overflow-y:visible!important;
-    padding-bottom:0!important;
-  }
-  .app-shell>main{
-    display:block!important;flex:0 0 auto!important;
-    height:auto!important;min-height:0!important;max-height:none!important;
-    overflow:visible!important;overflow-y:visible!important;
-    padding-bottom:0!important;margin-bottom:0!important;
-  }
-  /* This is a normal-flow footer of the document, never a viewport overlay. */
-  .app-shell>.mobile-bottom{
-    position:static!important;inset:auto!important;
-    top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
-    transform:none!important;translate:none!important;
-    flex:0 0 auto!important;align-self:center!important;
-    width:calc(100% - 24px)!important;max-width:620px!important;
-    height:62px!important;min-height:62px!important;
-    margin:16px auto calc(12px + env(safe-area-inset-bottom,0px))!important;
-    z-index:2!important;opacity:1!important;visibility:visible!important;
-  }
-  .app-shell>main{padding-bottom:0!important}
-  .account-page{
-    height:auto!important;min-height:0!important;max-height:none!important;
-    overflow:visible!important;overflow-y:visible!important;
-    gap:10px!important;padding:0 10px 10px!important;
-  }
-  .account-benefits-hub{height:auto!important;min-height:0!important;overflow:visible!important}
-  .account-benefit-menu{
-    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:7px!important;
-  }
-  .account-benefit-menu>button{
-    min-height:54px!important;height:auto!important;
-    display:grid!important;grid-template-columns:20px minmax(0,1fr) 14px!important;
-    align-items:center!important;gap:6px!important;
-    padding:8px 9px!important;border-radius:10px!important;
-  }
-  .account-benefit-menu>button>svg{width:17px!important;height:17px!important}
-  .account-benefit-menu>button span{min-width:0!important;display:grid!important;gap:2px!important}
-  .account-benefit-menu>button b{font-size:10px!important;line-height:1.35!important}
-  .account-benefit-menu>button small{font-size:8px!important;line-height:1.35!important;white-space:normal!important}
-  .account-benefit-detail{
-    max-height:none!important;height:auto!important;overflow:visible!important;
-    overflow-y:visible!important;padding:9px!important;gap:7px!important;
-  }
-  .completed-order-row{
-    grid-template-columns:minmax(0,1fr) auto!important;
-    gap:5px 8px!important;padding:8px!important;margin-top:5px!important;
-  }
-  .completed-order-row>button{grid-column:1/-1!important;min-height:32px!important;padding:5px 8px!important;font-size:9px!important}
-  .account-coupon-strip{gap:3px!important;padding:7px 2px!important}
-  .account-coupon-strip b{font-size:11px!important}
-  .account-coupon-strip span{font-size:8px!important;line-height:1.4!important}
-  .seller-cta{
-    grid-template-columns:42px minmax(0,1fr)!important;
-    gap:8px 10px!important;margin:12px 10px!important;padding:11px!important;
-    border-radius:13px!important;
-  }
-  .seller-cta .seller-icon{width:38px!important;height:38px!important}
-  .seller-cta .seller-copy h2{font-size:13px!important;line-height:1.4!important}
-  .seller-cta .seller-copy p{font-size:8px!important;line-height:1.5!important;margin:2px 0!important}
-  .seller-perks{gap:4px!important;margin-top:4px!important}
-  .seller-perks span{font-size:7px!important;padding:3px 5px!important}
-  .seller-action{grid-column:1/-1!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;padding-top:5px!important}
-  .seller-action strong{font-size:9px!important}
-  .seller-action small{font-size:7px!important}
-  .seller-start-button{min-height:34px!important;padding:5px 9px!important;font-size:9px!important}
-  .footer{padding:10px 4% 7px!important;margin:0!important}
-  .footer-main{
-    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    gap:8px!important;padding-bottom:7px!important;
-  }
-  .footer-main>.footer-brand{grid-column:1/-1!important}
-  .footer-main>div:not(:first-child){display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0!important}
-  .footer-main>div>b{font-size:9px!important;margin:0 0 2px!important}
-  .footer-main>div>a,.footer-main>div>button{
-    min-height:0!important;padding:2px 0!important;font-size:8px!important;
-    line-height:1.4!important;text-align:right!important;white-space:normal!important;
-  }
-  .footer-brand p{font-size:8px!important;margin:3px 0!important}
-  .footer-brand .socials{gap:5px!important}
-  .footer-bottom{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:3px 8px!important;padding:6px 0 0!important;font-size:7px!important}
-}
-@media(max-width:380px){
-  .app-shell>.mobile-bottom{width:calc(100% - 16px)!important}
-  .account-benefit-menu{gap:5px!important}
-  .account-benefit-menu>button{padding:7px!important;min-height:50px!important}
-  .footer-main{gap:6px!important}
-  .footer-main>div>a,.footer-main>div>button{font-size:7px!important}
-}
-
-/* Merchant category selection uses a clear green confirmation state. */
-.drawer.seller-onboarding-drawer .merchant-main-category.selected .merchant-category-check,
-.merchant-main-category.selected .merchant-category-check{
-  background:#16a34a!important;
-  border-color:#16a34a!important;
-  color:#fff!important;
-  box-shadow:0 0 0 2px rgba(22,163,74,.16)!important;
-}
-.drawer.seller-onboarding-drawer .merchant-main-category.selected{
-  border-color:rgba(22,163,74,.72)!important;
-}
-
-
-/* Benefit sheets: compact content without an internal scrolling pane. */
-@media(max-width:1024px){
-  .account-benefit-modal-overlay{
-    padding:8px!important;overflow:visible!important;
-  }
-  .account-benefit-modal{
-    max-height:none!important;height:auto!important;
-    overflow:visible!important;overflow-y:visible!important;
-    padding:0!important;border-radius:13px!important;
-  }
-  .account-benefit-modal-head{padding:9px 11px!important}
-  .account-benefit-modal-head h2{font-size:15px!important;line-height:1.35!important}
-  .account-benefit-modal-content{
-    padding:9px!important;gap:7px!important;
-    max-height:none!important;overflow:visible!important;overflow-y:visible!important;
-  }
-  .benefit-rule-card{padding:9px!important;gap:4px!important}
-  .benefit-rule-card>b,.benefit-rule-card>strong{font-size:10px!important}
-  .benefit-rule-card>p,.benefit-status-note,.benefit-footnote,.benefit-modal-intro{font-size:8px!important;line-height:1.55!important}
-  .benefit-empty-state{gap:5px!important;padding:12px 8px!important}
-  .benefit-empty-state>b{font-size:11px!important}
-  .benefit-empty-state>span{font-size:8px!important;line-height:1.5!important}
-  .benefit-points-summary{padding:9px!important;gap:3px!important}
-  .benefit-coupon-card,.benefit-reward-card{gap:7px!important;padding:8px!important}
-  .benefit-coupon-info b,.benefit-reward-info>b{font-size:10px!important}
-  .benefit-coupon-info small,.benefit-reward-info small{font-size:8px!important;line-height:1.45!important}
 }
