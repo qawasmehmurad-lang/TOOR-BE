@@ -7499,17 +7499,7 @@ html,body{background:#080808!important;color:#f4efdf}
   background:#141414!important;color:#f4efdf!important;border-color:#40341f!important;
 }
 .product-image .toor-product-image-box{background:transparent!important}
-.toor-product-spin-sequence{position:absolute;inset:0;display:block;overflow:hidden}
-.toor-product-spin-sequence .toor-product-spin-frame{
-  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  object-fit:contain!important;opacity:0;animation-name:toor-product-360-sequence;
-  animation-timing-function:linear;animation-iteration-count:infinite;will-change:opacity,transform;
-}
-.toor-product-spin-sequence .toor-product-spin-frame:first-child{opacity:1}
-@keyframes toor-product-360-sequence{
-  0%,14%{opacity:1;transform:scale(1) rotateY(0deg)}
-  17%,100%{opacity:0;transform:scale(.98) rotateY(0deg)}
-}
+
 .toor-product-spin-video{object-fit:contain!important;background:transparent!important}
 .toor-product-image-box:has(.toor-product-spin-video),
 .toor-product-image-box:has(.toor-product-spin-sequence){background:radial-gradient(circle at 50% 45%,#332a17,#0a0a0a 72%)!important}
@@ -7527,3 +7517,6 @@ html,body{background:#080808!important;color:#f4efdf}
  .toor-product-spin-sequence .toor-product-spin-frame{animation:none!important;opacity:0!important}
  .toor-product-spin-sequence .toor-product-spin-frame:first-child{opacity:1!important}
 }
+
+.toor-product-spin-frame{animation:toor-product-angle-enter .48s cubic-bezier(.2,.75,.25,1) both!important;transform-style:preserve-3d;will-change:transform,opacity}
+@keyframes toor-product-angle-enter{from{opacity:.45;filter:blur(1px)}to{opacity:1;filter:blur(0)}}
