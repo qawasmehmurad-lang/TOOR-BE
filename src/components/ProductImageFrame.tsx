@@ -70,7 +70,7 @@ export default function ProductImageFrame({
   const [detectedDark, setDetectedDark] = useState(false)
 
   useEffect(() => {
-    if (spinVideoUrl || spinImages.length < 2) return
+    if (spinVideoUrl || spinImages.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer = window.setInterval(() => setSpinIndex(index => (index + 1) % spinImages.length), spinStepMs)
     return () => window.clearInterval(timer)
   }, [spinVideoUrl, spinSignature, spinStepMs])
