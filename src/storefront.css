@@ -7461,3 +7461,20 @@ to{opacity:1}
   .app-shell>.mobile-bottom button.on svg,
   .app-shell>.mobile-bottom button:active svg{animation:none!important}
 }
+
+
+/* Original TOOR BE design — glass bottom navigation scroll behavior only */
+@media(max-width:1024px){
+  .app-shell>.mobile-bottom{
+    transition:opacity .18s ease,transform .18s ease!important;
+    will-change:opacity,transform;
+  }
+  .app-shell>.mobile-bottom.is-scrolling{
+    opacity:0!important;
+    transform:translateY(8px)!important;
+    pointer-events:none!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell>.mobile-bottom{transition:none!important}
+}
