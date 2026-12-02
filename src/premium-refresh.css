@@ -617,7 +617,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   flex-direction:column!important;
   min-height:100vh!important;
   overflow:visible!important;
-  overflow-x:clip!important;
 }
 .app-shell>main{
   display:block!important;
@@ -656,7 +655,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   z-index:2!important;
 }
 @media(max-width:1024px){
-  .app-shell{overflow:visible!important;overflow-x:clip!important}
+  .app-shell{overflow:visible!important}
   .app-shell>main{padding-bottom:18px!important}
   .app-shell>.mobile-bottom{
     display:flex!important;
