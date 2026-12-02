@@ -3,6 +3,7 @@ import {ClipboardList,Search,ShoppingBag,UserRound,Heart,Menu,ChevronRight,Chevr
 import './App.css'
 import './storefront.css'
 import './delivered-order-page.css'
+import './premium-refresh.css'
 import SupportCenter from './SupportCenter'
 import { supabase, isSupabaseConfigured } from './lib/supabase'
 import ProductImageFrame from './components/ProductImageFrame'
