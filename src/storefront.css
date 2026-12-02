@@ -7910,3 +7910,32 @@ to{opacity:1}
 .drawer.seller-onboarding-drawer .merchant-main-category.selected{
   border-color:rgba(22,163,74,.72)!important;
 }
+
+
+/* Benefit sheets: compact content without an internal scrolling pane. */
+@media(max-width:1024px){
+  .account-benefit-modal-overlay{
+    padding:8px!important;overflow:visible!important;
+  }
+  .account-benefit-modal{
+    max-height:none!important;height:auto!important;
+    overflow:visible!important;overflow-y:visible!important;
+    padding:0!important;border-radius:13px!important;
+  }
+  .account-benefit-modal-head{padding:9px 11px!important}
+  .account-benefit-modal-head h2{font-size:15px!important;line-height:1.35!important}
+  .account-benefit-modal-content{
+    padding:9px!important;gap:7px!important;
+    max-height:none!important;overflow:visible!important;overflow-y:visible!important;
+  }
+  .benefit-rule-card{padding:9px!important;gap:4px!important}
+  .benefit-rule-card>b,.benefit-rule-card>strong{font-size:10px!important}
+  .benefit-rule-card>p,.benefit-status-note,.benefit-footnote,.benefit-modal-intro{font-size:8px!important;line-height:1.55!important}
+  .benefit-empty-state{gap:5px!important;padding:12px 8px!important}
+  .benefit-empty-state>b{font-size:11px!important}
+  .benefit-empty-state>span{font-size:8px!important;line-height:1.5!important}
+  .benefit-points-summary{padding:9px!important;gap:3px!important}
+  .benefit-coupon-card,.benefit-reward-card{gap:7px!important;padding:8px!important}
+  .benefit-coupon-info b,.benefit-reward-info>b{font-size:10px!important}
+  .benefit-coupon-info small,.benefit-reward-info small{font-size:8px!important;line-height:1.45!important}
+}
