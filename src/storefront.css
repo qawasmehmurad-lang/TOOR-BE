@@ -7369,39 +7369,103 @@ to{opacity:1}
 }
 
 
-/* TOOR BE — glass bottom navigation, normal page flow */
-.mobile-bottom{display:none}
+/* TOOR BE — direction-aware floating glass bottom navigation */
 @media(max-width:1024px){
- .app-shell>.mobile-bottom{
-  display:flex!important;position:static!important;inset:auto!important;
-  top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
-  float:none!important;clear:both!important;translate:none!important;transform:none!important;
-  width:calc(100% - 24px)!important;max-width:620px!important;
-  height:68px!important;min-height:68px!important;margin:22px auto 14px!important;
-  padding:5px 9px!important;box-sizing:border-box!important;
-  align-items:center!important;justify-content:space-around!important;gap:3px!important;
-  overflow:visible!important;z-index:5!important;
-  border:1px solid rgba(255,255,255,.13)!important;border-radius:24px!important;
-  background:rgba(255,255,255,.075)!important;
-  box-shadow:0 8px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.10)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(165%)!important;
-  backdrop-filter:blur(22px) saturate(165%)!important;
-  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
-  transition:background .25s ease,box-shadow .25s ease!important;will-change:auto!important;
- }
- .app-shell>.mobile-bottom.is-scrolled{background:rgba(255,255,255,.10)!important}
- .app-shell>.mobile-bottom button{
-  position:relative!important;display:flex!important;flex:1 1 0!important;min-width:0!important;
-  max-width:none!important;height:100%!important;margin:0!important;padding:3px 1px!important;
-  flex-direction:column!important;align-items:center!important;justify-content:center!important;
-  gap:5px!important;border:0!important;background:transparent!important;
-  color:rgba(255,255,255,.78)!important;font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;
- }
- .app-shell>.mobile-bottom button svg{display:block!important;width:21px!important;height:21px!important;flex:0 0 21px!important;transform-origin:center!important;filter:none!important}
- .app-shell>.mobile-bottom button span{display:block!important;max-width:100%!important;color:inherit!important;white-space:nowrap!important;line-height:1.2!important}
- .app-shell>.mobile-bottom button.on,.app-shell>.mobile-bottom button.on span{color:#e8c96f!important}
- .app-shell>.mobile-bottom button.on svg,.app-shell>.mobile-bottom button:active svg{animation:toor-nav-icon-lift .48s cubic-bezier(.2,.75,.25,1)!important}
- .app-shell>.mobile-bottom button i{position:absolute!important;top:0!important;right:calc(50% - 19px)!important}
+  .app-shell>.mobile-bottom{
+    display:flex!important;
+    position:fixed!important;
+    left:max(12px,env(safe-area-inset-left,0px))!important;
+    right:max(12px,env(safe-area-inset-right,0px))!important;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+    top:auto!important;
+    width:auto!important;
+    max-width:620px!important;
+    height:68px!important;
+    min-height:68px!important;
+    margin:0 auto!important;
+    padding:5px 9px!important;
+    box-sizing:border-box!important;
+    align-items:center!important;
+    justify-content:space-around!important;
+    gap:3px!important;
+    overflow:visible!important;
+    z-index:120!important;
+    border:1px solid rgba(255,255,255,.14)!important;
+    border-radius:24px!important;
+    background:rgba(18,18,18,.48)!important;
+    box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.10)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(165%)!important;
+    backdrop-filter:blur(22px) saturate(165%)!important;
+    transform:translate3d(0,0,0)!important;
+    opacity:1!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+    transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .22s ease,background .25s ease!important;
+    will-change:transform,opacity;
+  }
+  .app-shell>.mobile-bottom.is-scrolled{
+    background:rgba(18,18,18,.38)!important;
+    box-shadow:0 6px 22px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.09)!important;
+  }
+  .app-shell>.mobile-bottom.is-scroll-hidden{
+    transform:translate3d(0,calc(100% + 20px),0)!important;
+    opacity:0!important;
+    pointer-events:none!important;
+  }
+  .app-shell>.mobile-bottom button{
+    position:relative!important;
+    display:flex!important;
+    flex:1 1 0!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:100%!important;
+    margin:0!important;
+    padding:3px 1px!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:5px!important;
+    border:0!important;
+    background:transparent!important;
+    color:rgba(255,255,255,.82)!important;
+    font-size:9px!important;
+    line-height:1.2!important;
+    white-space:nowrap!important;
+  }
+  .app-shell>.mobile-bottom button svg{
+    display:block!important;
+    width:21px!important;
+    height:21px!important;
+    flex:0 0 21px!important;
+    transform-origin:center!important;
+    filter:none!important;
+  }
+  .app-shell>.mobile-bottom button span{
+    display:block!important;
+    max-width:100%!important;
+    color:inherit!important;
+    white-space:nowrap!important;
+    line-height:1.2!important;
+  }
+  .app-shell>.mobile-bottom button.on,
+  .app-shell>.mobile-bottom button.on span{color:#e8c96f!important}
+  .app-shell>.mobile-bottom button.on svg,
+  .app-shell>.mobile-bottom button:active svg{
+    animation:toor-nav-icon-lift .48s cubic-bezier(.2,.75,.25,1)!important;
+  }
+  .app-shell>.mobile-bottom button i{
+    position:absolute!important;
+    top:0!important;
+    right:calc(50% - 19px)!important;
+  }
 }
-@keyframes toor-nav-icon-lift{0%{transform:translateY(0)}38%{transform:translateY(-8px)}100%{transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.app-shell>.mobile-bottom button.on svg,.app-shell>.mobile-bottom button:active svg{animation:none!important}}
+@keyframes toor-nav-icon-lift{
+  0%{transform:translateY(0)}
+  38%{transform:translateY(-8px)}
+  100%{transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell>.mobile-bottom,
+  .app-shell>.mobile-bottom button.on svg,
+  .app-shell>.mobile-bottom button:active svg{transition:none!important;animation:none!important}
+}
