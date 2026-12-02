@@ -5,6 +5,8 @@ type ProductImageFrameProps = {
   alt: string
   imageClassName?: string
   isDarkProduct?: boolean
+  images?: string[]
+  spinVideoUrl?: string | null
 }
 
 function detectDarkProduct(image: HTMLImageElement): boolean {
@@ -58,7 +60,11 @@ export default function ProductImageFrame({
   alt,
   imageClassName = '',
   isDarkProduct,
+  images = [],
+  spinVideoUrl,
 }: ProductImageFrameProps) {
+  const spinImages = Array.from(new Set(images.filter(Boolean)))
+  const spinDuration = Math.max(spinImages.length * 0.9, 4)
   const [detectedDark, setDetectedDark] = useState(false)
 
   useEffect(() => {
@@ -93,7 +99,33 @@ export default function ProductImageFrame({
 
   return (
     <div className={`toor-product-image-box${detectedDark ? ' is-dark-product' : ''}`}>
-      {src ? (
+      {spinVideoUrl ? (
+        <video
+          className={`toor-product-img toor-product-spin-video ${imageClassName}`.trim()}
+          src={spinVideoUrl}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label={`عرض 360 درجة للمنتج: ${alt}`}
+        />
+      ) : spinImages.length > 1 ? (
+        <div className="toor-product-spin-sequence" aria-label={`معاينة متحركة لزوايا ${alt}`}>
+          {spinImages.map((image, index) => (
+            <img
+              key={image + index}
+              className={`toor-product-img toor-product-spin-frame ${imageClassName}`.trim()}
+              src={image}
+              alt={index === 0 ? alt : ''}
+              aria-hidden={index !== 0}
+              loading="lazy"
+              decoding="async"
+              style={{ animationDuration: `${spinDuration}s`, animationDelay: `-${index * 0.9}s` }}
+            />
+          ))}
+        </div>
+      ) : src ? (
         <img
           className={`toor-product-img ${imageClassName}`.trim()}
           src={src}
