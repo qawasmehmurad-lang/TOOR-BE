@@ -183,3 +183,36 @@
  .cart-page .cart-topbar{grid-template-columns:1fr auto!important}
  .cart-page .cart-topbar .cart-back{grid-column:1/-1;justify-self:start}
 }
+
+/* Merchant and admin studios use dashboard information architecture from the Canva control-center screens. */
+.dashboard-panel{padding:16px!important;min-width:0!important}
+.dashboard-panel .dashboard-role-head{display:flex!important;align-items:center!important;gap:14px!important;margin-bottom:16px!important}
+.dashboard-panel .dashboard-role-head>div{min-width:0}
+.dashboard-panel .dashboard-role-head h3{font-size:21px!important;margin:4px 0!important}
+.dashboard-panel .dashboard-role-head p{font-size:11px!important;margin:0!important}
+.dashboard-panel .admin-reference-kpis{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:12px 0 18px!important}
+.dashboard-panel .admin-reference-kpi{min-height:108px!important;padding:14px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;text-align:right!important}
+.dashboard-panel .admin-reference-kpi-copy{display:flex!important;flex-direction:column!important;gap:7px!important}
+.dashboard-panel .admin-reference-kpi-copy>b{font-size:25px!important;color:var(--mr-gold-soft)!important}
+.dashboard-panel .admin-reference-kpi-copy em{font-size:10px!important;color:var(--mr-muted)!important}
+.dashboard-panel .admin-reference-kpi-icon{width:38px!important;height:38px!important;border-radius:8px!important;background:#d4af3715!important;display:grid!important;place-items:center!important}
+.dashboard-panel .admin-reference-lower-grid{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(240px,.85fr)!important;gap:14px!important}
+.dashboard-panel .admin-reference-recent,.dashboard-panel .admin-reference-rules{padding:17px!important;border:1px solid var(--mr-line)!important;border-radius:8px!important;background:#101010!important;min-width:0!important}
+.dashboard-panel .dashboard-overview{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:14px 0!important}
+.dashboard-panel .dashboard-metric{padding:20px!important;min-height:125px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:8px!important;background:linear-gradient(145deg,#171717,#0b0b0b)!important;border:1px solid var(--mr-line)!important;border-radius:8px!important}
+.dashboard-panel .dashboard-metric span,.dashboard-panel .dashboard-metric small{font-size:11px!important;color:var(--mr-muted)!important}
+.dashboard-panel .dashboard-metric b{font-size:30px!important;color:var(--mr-gold-soft)!important}
+.dashboard-panel .dashboard-overview-foot{grid-column:1/-1!important;padding:14px!important;border-top:1px solid #ffffff12!important;color:var(--mr-muted)!important}
+.dashboard-panel .merchant-dashboard-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:14px 0!important}
+.dashboard-panel .merchant-dashboard-nav>button:not(.dashboard-sidebar-close){min-height:58px!important;display:flex!important;align-items:center!important;gap:9px!important;padding:11px!important;background:#111!important;border:1px solid #ffffff12!important;border-radius:7px!important;text-align:right!important}
+.dashboard-panel .merchant-dashboard-nav>button.active{border-color:#d4af3780!important;background:#211a0b!important}
+.dashboard-panel .dashboard-card{padding:18px!important;border:1px solid var(--mr-line)!important;border-radius:8px!important;background:#101010!important;margin:12px 0!important}
+@media(max-width:760px){
+ .dashboard-panel{padding:10px!important}
+ .dashboard-panel .admin-reference-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .dashboard-panel .admin-reference-kpi{min-height:96px!important;padding:10px!important}
+ .dashboard-panel .admin-reference-kpi-copy>b{font-size:21px!important}
+ .dashboard-panel .admin-reference-lower-grid{grid-template-columns:1fr!important}
+ .dashboard-panel .dashboard-overview{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .dashboard-panel .merchant-dashboard-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
