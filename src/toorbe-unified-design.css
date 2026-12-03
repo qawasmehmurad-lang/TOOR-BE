@@ -1,0 +1,118 @@
+/* TOOR BE — official unified design system (prototype adaptation)
+   Visual layer only: all product, account, order and dashboard data remain live. */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+:root{
+  color-scheme:dark;
+  --tb-bg:#000000;--tb-card:#080808;--tb-elevated:#111114;--tb-subtle:#16161b;
+  --tb-blue:#00A3FF;--tb-blue-strong:#0084D6;--tb-blue-soft:rgba(0,163,255,.14);
+  --tb-blue-border:rgba(0,163,255,.42);--tb-blue-glow:0 0 18px rgba(0,163,255,.25);
+  --tb-gold:#D4AF37;--tb-gold-bright:#F3D26C;--tb-gold-dark:#9E7B1B;
+  --tb-gold-soft:rgba(212,175,55,.14);--tb-gold-border:rgba(212,175,55,.42);
+  --tb-text:#fff;--tb-text-2:#A6A8B3;--tb-muted:#6E7180;
+  --tb-line:rgba(255,255,255,.09);--tb-line-strong:rgba(255,255,255,.16);
+  --tb-success:#10B981;--tb-warning:#F59E0B;--tb-danger:#EF4444;
+  --tb-radius-sm:10px;--tb-radius-md:14px;--tb-radius-lg:20px;--tb-radius-xl:28px;
+  --tb-font:'Cairo',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  font-family:var(--tb-font);
+}
+html,body,#root{min-height:100%;background:var(--tb-bg)!important;color:var(--tb-text)!important}
+body{font-family:var(--tb-font)!important;overflow-x:hidden}
+button,input,select,textarea{font-family:var(--tb-font)!important}
+.app-shell{max-width:100%!important;min-height:100dvh;background:var(--tb-bg)!important;color:var(--tb-text)!important}
+.app-shell main{background:var(--tb-bg)!important;color:var(--tb-text)!important}
+.app-shell :is(h1,h2,h3,h4,b,strong){color:var(--tb-text)}
+.app-shell :is(p,small,.section-sub,.muted,.helper-text){color:var(--tb-text-2)}
+.app-shell :is(.site-header,.new-store-header,.top-strip,.footer,.footer-main,.footer-bottom){
+ background:rgba(8,8,8,.96)!important;color:var(--tb-text)!important;border-color:var(--tb-line)!important
+}
+.app-shell .site-header.new-store-header{position:relative!important;top:auto!important;z-index:30!important}
+.app-shell .brand b,.app-shell .brand-mark,.app-shell .home-brand-word,.app-shell .home-brand-word i{color:var(--tb-gold-bright)!important}
+.app-shell .brand-mark{border-color:var(--tb-gold-border)!important;background:var(--tb-card)!important}
+.app-shell :is(.desktop-nav a.active,.desktop-nav a:hover,.eyebrow,.product-category){color:var(--tb-gold-bright)!important}
+.app-shell :is(.search-box,.search-page-field,.search-box input){
+ background:var(--tb-elevated)!important;color:var(--tb-text)!important;border-color:var(--tb-line-strong)!important
+}
+.app-shell :is(.hero,.section,.benefits,.category-card,.round-category>span,.promo-banner,.seller-cta,
+ .trust-row,.home-category-scroll,.home-category-subscroll,.categories-page,.trends-page,.favorites-page,
+ .search-page,.cart-page,.account-page,.products-section){
+ background:var(--tb-bg)!important;color:var(--tb-text)!important;border-color:var(--tb-line)!important
+}
+.app-shell :is(.hero h1,.section-heading h2,.seller-cta h2,.product-info h3,.product-info b,.price-row strong){color:var(--tb-text)!important}
+.app-shell :is(.hero h1 em,.section-heading h2 em,.section-heading button,.hero .eyebrow){color:var(--tb-gold-bright)!important}
+.app-shell :is(.product-card,.product-info,.product-image,.cart-store-group,.cart-checkout-panel,
+ .cart-coupons-rewards,.cart-suggestions,.cart-summary,.cart-items,.checkout-form,.order-card,
+ .account-profile-head,.account-panel-card,.account-benefits-hub,.account-orders-hub,.account-tools-grid,
+ .account-metrics button,.account-benefit-menu>button,.account-benefit-detail,.dashboard-card,
+ .dashboard-section,.dashboard-intro,.dashboard-metric,.dashboard-role-head,.notification-item,
+ .merchant-onboarding-group,.merchant-onboarding-location,.merchant-category-section){
+ background:var(--tb-card)!important;color:var(--tb-text)!important;border:1px solid var(--tb-line)!important;
+ box-shadow:none!important
+}
+.app-shell :is(.product-image,.product-modal-media,.toor-product-image-box){background:#050505!important}
+.app-shell .product-card{border-radius:var(--tb-radius-md)!important;overflow:hidden}
+.app-shell .product-info{border:0!important}
+.app-shell :is(.product-badge,.favorite,.quick-add,.icon-btn,.filter-btn,.quantity button){
+ background:var(--tb-elevated)!important;color:var(--tb-gold-bright)!important;border:1px solid var(--tb-line)!important
+}
+.app-shell :is(.gold-btn,.cart-primary-checkout,.merchant-onboarding-submit,.btn-primary-blue){
+ background:linear-gradient(135deg,var(--tb-gold-bright),var(--tb-gold) 58%,var(--tb-gold-dark))!important;
+ color:#080808!important;border:1px solid var(--tb-gold)!important;box-shadow:var(--tb-gold-glow,0 0 16px rgba(212,175,55,.2))!important;font-weight:900!important
+}
+.app-shell :is(.outline-btn,.dark-btn){background:var(--tb-elevated)!important;color:var(--tb-text)!important;border:1px solid var(--tb-line-strong)!important}
+.app-shell :is(.gold-btn svg,.cart-primary-checkout svg){color:#080808!important}
+.app-shell :is(input,textarea,select,.auth-form input,.checkout-form input,.checkout-form textarea,.checkout-form select){
+ background:var(--tb-elevated)!important;color:var(--tb-text)!important;border:1px solid var(--tb-line-strong)!important;border-radius:var(--tb-radius-sm)!important
+}
+.app-shell :is(input,textarea,select)::placeholder{color:var(--tb-muted)!important}
+.app-shell :is(input,textarea,select):focus{outline:0!important;border-color:var(--tb-blue)!important;box-shadow:0 0 0 3px var(--tb-blue-soft)!important}
+.app-shell :is(.drawer,.drawer-head,.product-modal,.modal-info,.review-modal,.delivered-order-page,
+ .account-benefit-modal,.account-benefit-modal-content,.benefit-rule-card,.benefit-coupon-card,
+ .benefit-reward-card,.saved-address-picker,.address-form,.address-editor,.location-picker,.location-panel){
+ background:var(--tb-card)!important;color:var(--tb-text)!important;border-color:var(--tb-line)!important
+}
+.app-shell :is(.modal-backdrop,.drawer-backdrop,.account-benefit-modal-overlay){
+ background:rgba(0,0,0,.88)!important;backdrop-filter:blur(8px)!important
+}
+.app-shell :is(.dashboard-role-mark,.dashboard-action-grid button,.dashboard-menu-toggle){
+ background:var(--tb-elevated)!important;color:var(--tb-blue)!important;border:1px solid var(--tb-blue-border)!important
+}
+.app-shell .dashboard-live{color:var(--tb-success)!important}
+.app-shell .dashboard-live i{background:var(--tb-success)!important}
+.app-shell :is(.account-metrics button svg,.account-benefit-menu>button svg,.trust-row svg){color:var(--tb-gold-bright)!important}
+.app-shell .merchant-main-category{background:var(--tb-elevated)!important;color:var(--tb-text)!important;border:1px solid var(--tb-line-strong)!important}
+.app-shell .merchant-main-category.selected{background:var(--tb-blue-soft)!important;color:var(--tb-blue)!important;border-color:var(--tb-blue-border)!important}
+.app-shell .toast{background:var(--tb-elevated)!important;color:var(--tb-text)!important;border:1px solid var(--tb-gold-border)!important}
+.app-shell .footer{border-top:1px solid var(--tb-line)!important}
+.app-shell .visual-categories{padding:10px 12px!important}
+.app-shell .visual-categories .round-category-grid{display:flex!important;flex-flow:row nowrap!important;gap:10px!important;overflow-x:auto!important;scrollbar-width:none!important;padding:4px 0 10px!important}
+.app-shell .visual-categories .round-category{flex:0 0 68px!important;width:68px!important;min-width:68px!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important}
+.app-shell .visual-categories .round-category>span{width:50px!important;height:50px!important;padding:2px!important;border:1px solid var(--tb-line-strong)!important;border-radius:14px!important;background:var(--tb-elevated)!important}
+.app-shell .visual-categories .round-category img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:11px!important}
+.app-shell .visual-categories .round-category b{font-size:10px!important;color:var(--tb-text-2)!important;white-space:nowrap!important}
+.app-shell .visual-categories .round-category.active>span{border-color:var(--tb-gold)!important;box-shadow:var(--tb-gold-glow)!important}
+.app-shell .home-category-scroll,.app-shell .home-category-subscroll{display:flex!important;flex-flow:row nowrap!important;gap:7px!important;overflow-x:auto!important;scrollbar-width:none!important;background:var(--tb-bg)!important;padding:8px 12px!important}
+.app-shell .home-category-scroll button,.app-shell .home-category-subscroll button{flex:0 0 auto!important;border:1px solid var(--tb-line-strong)!important;border-radius:999px!important;background:var(--tb-elevated)!important;color:var(--tb-text-2)!important;padding:7px 13px!important;font-size:11px!important}
+.app-shell .home-category-scroll button.active,.app-shell .home-category-subscroll button.selected{background:var(--tb-gold-soft)!important;color:var(--tb-gold-bright)!important;border-color:var(--tb-gold-border)!important}
+@media(max-width:1024px){
+ .app-shell>.mobile-bottom{
+  position:fixed!important;inset:auto 10px max(9px,env(safe-area-inset-bottom,0px)) 10px!important;
+  z-index:1100!important;width:auto!important;max-width:620px!important;height:66px!important;min-height:66px!important;
+  margin:0 auto!important;padding:5px 8px!important;display:flex!important;align-items:center!important;justify-content:space-around!important;
+  border:1px solid rgba(255,255,255,.13)!important;border-radius:22px!important;
+  background:rgba(8,8,8,.72)!important;backdrop-filter:blur(22px) saturate(165%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(165%)!important;box-shadow:0 8px 28px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.08)!important
+ }
+ .app-shell>.mobile-bottom button,.app-shell>.mobile-bottom button.on{
+  flex:1 1 0!important;min-width:0!important;height:100%!important;border:0!important;border-radius:0!important;
+  background:transparent!important;color:rgba(255,255,255,.7)!important;box-shadow:none!important
+ }
+ .app-shell>.mobile-bottom button.on,.app-shell>.mobile-bottom button.on span,.app-shell>.mobile-bottom button.on svg{color:var(--tb-gold-bright)!important}
+ .app-shell>.mobile-bottom button svg{width:21px!important;height:21px!important}
+ .app-shell>.mobile-bottom button span{font-size:10px!important}
+ .app-shell>main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-width:420px){
+ .app-shell .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 10px!important}
+ .app-shell .product-info h3{font-size:12px!important}
+ .app-shell>.mobile-bottom{inset-inline:7px!important}
+}
