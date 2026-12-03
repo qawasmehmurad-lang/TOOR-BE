@@ -5,7 +5,7 @@ import './home-rebuild.css'
 import RoleDashboard from './RoleDashboard'
 import type { Json } from './lib/database.types'
 
-type Product = { id:string; name:string; sku:string|null; price_jod:number; compare_at_price_jod:number|null; description:string|null; stock_quantity:number; store_id:string; target_gender?:'male'|'female'|'unisex'; image_url?:string|null; product_images?:Array<{image_url:string;sort_order:number}> }
+type Product = { id:string; name:string; sku:string|null; price_jod:number; compare_at_price_jod:number|null; description:string|null; stock_quantity:number; store_id:string; category_id?:string|null; target_gender?:'male'|'female'|'unisex'; image_url?:string|null; product_images?:Array<{image_url:string;sort_order:number}> }
 type ProductReview = { id:string; product_id?:string; rating:number; review_text:string|null; created_at:string; profiles?:{full_name:string}|null }
 type ProductVariant = {id:string;product_id:string;option_name:string;option_value:string;color:string|null;size:string|null;stock_quantity:number;image_url:string|null}
 type Banner = { id:string; image_url:string; title:string; subtitle:string; link_url:string; display_seconds:number }
@@ -31,6 +31,10 @@ export default function EmptyPlatform() {
   const [products,setProducts]=useState<Product[]>([])
   const [trendGroups,setTrendGroups]=useState<Array<{id:string;name:string;products:Array<Product & {sales:number;reviewCount:number;ratingPercent:number;comments:ProductReview[]}>}>>([])
   const [trendsLoading,setTrendsLoading]=useState(false)
+  const [storeCategories,setStoreCategories]=useState<Array<{id:string;parent_id:string|null;name_ar:string;name_en:string|null;image_url:string|null;sort_order:number}>>([])
+  const [selectedStoreRoot,setSelectedStoreRoot]=useState<string|null>(null)
+  const [selectedStoreSubcategory,setSelectedStoreSubcategory]=useState<string|null>(null)
+  const [storeCategoriesLoading,setStoreCategoriesLoading]=useState(false)
   const [page,setPage]=useState(0)
   const [hasMore,setHasMore]=useState(true)
   const [loading,setLoading]=useState(false)
@@ -53,7 +57,7 @@ export default function EmptyPlatform() {
   const [selectedSize,setSelectedSize]=useState('')
   const [selectedOptionValue,setSelectedOptionValue]=useState('')
   const [cartCount,setCartCount]=useState(0)
-  const [activeView,setActiveView]=useState<'home'|'trends'|'cart'|'account'|'account-settings'|'favorites'|'notifications'|'order-detail'|'dashboard'>('home')
+  const [activeView,setActiveView]=useState<'home'|'store'|'trends'|'cart'|'account'|'account-settings'|'favorites'|'notifications'|'order-detail'|'dashboard'>('home')
   const [cartLines,setCartLines]=useState<CartLine[]>([])
   const [cartLoading,setCartLoading]=useState(false)
   const [checkoutOpen,setCheckoutOpen]=useState(false)
@@ -125,7 +129,7 @@ export default function EmptyPlatform() {
     const {data:ids,error:idError}=await supabase.rpc('get_prioritized_product_ids' as any,{p_gender:buyerGender||'unisex',p_search:search.trim()||null,p_offset:next*pageSize,p_limit:pageSize} as any)
     let rows:Product[]=[]
     if(!idError&&Array.isArray(ids)&&ids.length){
-      const {data}=await supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,target_gender,product_images(image_url,sort_order)').in('id',ids as string[])
+      const {data}=await supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,category_id,target_gender,product_images(image_url,sort_order)').in('id',ids as string[])
       const mapped=(data||[]) as unknown as Product[]
       rows=(ids as string[]).map(id=>mapped.find(product=>product.id===id)).filter((item):item is Product=>Boolean(item))
     }else if(idError){
@@ -151,6 +155,18 @@ export default function EmptyPlatform() {
     ])
     return()=>{alive=false}
   },[])
+
+  useEffect(()=>{
+    if(activeView!=='store'||!supabase)return
+    let alive=true
+    setStoreCategoriesLoading(true)
+    void supabase.from('categories').select('id,parent_id,name_ar,name_en,image_url,sort_order').eq('is_active',true).order('sort_order').then(({data,error})=>{
+      if(!alive)return
+      if(!error)setStoreCategories((data||[]) as typeof storeCategories)
+      setStoreCategoriesLoading(false)
+    })
+    return()=>{alive=false}
+  },[activeView])
 
   useEffect(()=>{
     if(activeView!=='trends'||!supabase)return
@@ -307,7 +323,7 @@ export default function EmptyPlatform() {
     setActionNotice('تم حفظ بيانات الحساب بنجاح.'+emailNotice)
   }
   const openDashboard=()=>{if(!currentUserId||!accountProfile||!['admin','merchant','courier'].includes(accountProfile.role)){setAuthOpen(true);setMessage('سجّل الدخول بالحساب الإداري أو التشغيلي لفتح لوحة التحكم.');return}setActiveView('dashboard')}
-  const openStoreFromAd=()=>{setActiveView('home');window.setTimeout(()=>window.scrollTo({top:productsSectionRef.current?.offsetTop||0,behavior:'smooth'}),30)}
+  const openStoreFromAd=()=>{setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}
   const openAccount=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض حسابك.');return}setActiveView('account');setAccountTab('orders');void loadAccount()}
   const openFavoritesPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض المفضلة.');return}setActiveView('favorites');void loadAccount()}
   const openNotificationsPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض الإشعارات.');return}setActiveView('notifications');void loadAccount()}
@@ -339,7 +355,7 @@ export default function EmptyPlatform() {
   const applyCoupon=(coupon:Coupon)=>{setAppliedCoupon(coupon);setCouponCardOpen(false);window.scrollTo({top:productsSectionRef.current?.offsetTop||0,behavior:'smooth'})}
 
   return <main className="tb-app" dir="rtl">
-    <header className={`tb-top ${scrolled?'scrolled':''}`}>
+    {(['home','store','trends'] as string[]).includes(activeView)&&<header className={`tb-top ${scrolled?'scrolled':''}`}>
       <div className="tb-header-actions">
         <button className="tb-icon tb-header-badged" aria-label="الإشعارات" onClick={openNotificationsPage}><Bell size={19}/>{accountNotifications.some(item=>!item.read_at)&&<i/>}</button>
         <button className="tb-icon" aria-label="المفضلة" onClick={openFavoritesPage}><Heart size={19}/></button>
@@ -347,8 +363,9 @@ export default function EmptyPlatform() {
       </div>
       <strong className="tb-brand">TOOR BE</strong>
       <button className="tb-icon" aria-label="الحساب" onClick={openAccount}><UserRound size={20}/></button>
-    </header>
+    </header>}
     <div className="tb-content">
+      {activeView==='home'&&<>
       <section className="tb-section tb-media-section">
         <div className="tb-banner">
           {banners[bannerIndex]?.image_url&&<a href={banners[bannerIndex].link_url||'#'}><img src={banners[bannerIndex].image_url} alt={banners[bannerIndex].title||'إعلان'}/></a>}
@@ -376,15 +393,25 @@ export default function EmptyPlatform() {
         <div ref={sentinel} style={{height:2}}/>
       </section>
       {message&&!authOpen&&<p className="tb-muted">{message}</p>}
+      </>}
+      {activeView==='store'&&<section className="tb-store-page" dir="rtl">
+        <header className="tb-store-heading"><div><small>TOOR BE</small><h1>المتجر</h1></div><span>اكتشف الأقسام والمنتجات</span></header>
+        <section className="tb-store-categories"><h2>الأقسام الرئيسية</h2>{storeCategoriesLoading?<p className="tb-store-loading">جارٍ تحميل الأقسام...</p>:<div className="tb-store-main-grid">{storeCategories.filter(category=>!category.parent_id).map(category=><button type="button" key={category.id} className={'tb-store-main-category'+(selectedStoreRoot===category.id?' selected':'')} onClick={()=>{setSelectedStoreRoot(old=>old===category.id?null:category.id);setSelectedStoreSubcategory(null)}}><span className="tb-store-category-image">{category.image_url?<img src={category.image_url} alt={category.name_ar} loading="lazy"/>:<span>TOOR BE</span>}</span><strong>{category.name_ar}</strong></button>)}</div>}</section>
+        {selectedStoreRoot&&<section className="tb-store-subcategories"><h2>الأقسام الفرعية</h2><div className="tb-store-subcategory-strip"><button type="button" className={!selectedStoreSubcategory?'selected':''} onClick={()=>setSelectedStoreSubcategory(null)}>الكل</button>{storeCategories.filter(category=>category.parent_id===selectedStoreRoot).map(category=><button type="button" key={category.id} className={selectedStoreSubcategory===category.id?'selected':''} onClick={()=>setSelectedStoreSubcategory(category.id)}>{category.name_ar}</button>)}</div></section>}
+        <section className="tb-store-products"><div className="tb-store-products-heading"><h2>المنتجات</h2><span>{products.filter(product=>!selectedStoreSubcategory?(!selectedStoreRoot||storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)):product.category_id===selectedStoreSubcategory).length} منتج ظاهر</span></div>
+          <div className="tb-store-product-grid">{products.filter(product=>!selectedStoreSubcategory?(!selectedStoreRoot||storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)):product.category_id===selectedStoreSubcategory).map(product=>{const image=product.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||product.image_url||'';return <article className="tb-store-product" key={product.id} onClick={()=>openProduct(product)}><div className="tb-store-product-image">{image?<img src={image} alt={product.name} loading="lazy"/>:<span>TOOR BE</span>}<button type="button" aria-label="إضافة للمفضلة" onClick={event=>{event.stopPropagation();void toggleFavorite(product.id)}}><Heart size={14} fill={favoriteIds.includes(product.id)?'currentColor':'none'}/></button></div><strong>{product.name}</strong><b>{Number(product.price_jod).toFixed(2)} د.أ</b></article>})}</div>
+          {loading&&<div className="tb-load"><LoaderCircle className="tb-spin"/> جارٍ تحميل المزيد...</div>}{!loading&&products.length===0&&<div className="tb-empty">لا توجد منتجات منشورة حالياً.</div>}{!loading&&products.length>0&&selectedStoreRoot&&products.every(product=>selectedStoreSubcategory?product.category_id!==selectedStoreSubcategory:!storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot))&&<div className="tb-empty">لا توجد منتجات ظاهرة في هذا القسم ضمن النتائج المحملة.</div>}<div ref={sentinel} style={{height:2}}/>
+        </section>
+      </section>}
     </div>
 
-    <nav className="tb-bottom" aria-label="التنقل الرئيسي">
+    {(['home','store','trends'] as string[]).includes(activeView)&&<nav className="tb-bottom" aria-label="التنقل الرئيسي">
       <button className={activeView==="home"?"active":""} onClick={()=>setActiveView("home")}><Home/><span>الرئيسية</span></button>
-      <button onClick={openStoreFromAd}><Store/><span>المتجر</span></button>
+      <button className={activeView==='store'?'active':''} onClick={()=>{setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}}><Store/><span>المتجر</span></button>
       <button className={activeView==="trends"?"active":""} onClick={()=>setActiveView("trends")}><Flame className="tb-trends-flame"/><span>TRENDS</span></button>
       <button className={activeView==="cart"?"active":""} onClick={()=>setActiveView("cart")}><ShoppingBag/><span>السلة</span>{cartCount>0&&<small className="tb-cart-count">{cartCount}</small>}</button>
       <button className={activeView==='account'?'active':''} onClick={openAccount}><UserRound/><span>أنا</span></button>
-    </nav>
+    </nav>}
 
     {activeView==='trends'&&<section className="tb-trends-page" dir="rtl">
       <header className="tb-trends-header"><div><small>TOOR BE</small><h1>TRENDS</h1><p>المنتجات الأكثر طلباً وتقييماً</p></div><button type="button" onClick={()=>setActiveView('home')} aria-label="إغلاق"><X size={19}/></button></header>
