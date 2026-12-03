@@ -116,3 +116,124 @@ button,input,select,textarea{font-family:var(--tb-font)!important}
  .app-shell .product-info h3{font-size:12px!important}
  .app-shell>.mobile-bottom{inset-inline:7px!important}
 }
+
+
+/* ===== Official UI coverage: buyer, merchant, courier and admin ===== */
+.app-shell{
+ --tb-gold-glow:0 0 16px rgba(212,175,55,.24);
+ --tb-blue-glow:0 0 18px rgba(0,163,255,.24);
+ font-family:var(--tb-font)!important;
+}
+.app-shell :is(.toor-launch-screen,.toor-launch-content,.toor-launch-items){
+ background:#000!important;color:#fff!important;
+}
+.app-shell :is(.toor-launch-wordmark,.account-card-title,.dashboard-role-head h2,.dashboard-intro h2){
+ color:var(--tb-gold-bright)!important;
+}
+.app-shell :is(.account-page,.cart-page,.search-page,.delivered-order-page,.orders-panel,.notification-inbox,
+.dashboard-panel,.dashboard-overview,.merchant-overview,.merchant-product-inventory,.product-create,
+.product-modal,.review-modal,.policy-dialog,.drawer,.onboarding-panel,.auth-account-panel){
+ background:#000!important;color:#fff!important;
+}
+.app-shell :is(.account-profile-head,.account-panel-card,.account-address-card,.merchant-location-card,
+.account-benefits-hub,.account-orders-hub,.account-tools-grid,.account-order-card,.buyer-order-progress-card,
+.cart-empty-state,.cart-suggestions,.cart-toolbar,.cart-checkout-panel,.cart-groups,.cart-store-group,
+.cart-coupons-rewards,.cart-available-coupon,.cart-available-rewards,.cart-summary,.order-card,
+.courier-delivery-card,.courier-earnings-summary,.merchant-settlement-card,.merchant-order-card,
+.merchant-program-terms,.dashboard-card,.dashboard-metric,.dashboard-section,.admin-reference-kpi,
+.admin-reference-recent,.admin-reference-rules,.admin-order-reference,.admin-product-detail-card,
+.admin-ad-card,.admin-ad-preview,.announcement-form,.coupon-admin-form,.account-change-review,
+.merchant-onboarding-hero,.merchant-onboarding-form,.merchant-onboarding-group,.merchant-onboarding-location,
+.merchant-category-section,.benefit-rule-card,.benefit-coupon-card,.benefit-reward-card){
+ background:#080808!important;color:#fff!important;border:1px solid rgba(255,255,255,.10)!important;
+ border-radius:14px!important;box-shadow:none!important;
+}
+.app-shell :is(.account-benefit-detail,.completed-orders-detail,.completed-order-row,.notification-item,
+.order-detail-product-tile,.delivered-order-section,.delivered-order-totals,.delivery-otp,
+.admin-reference-table-wrap,.admin-order-event-list,.merchant-order-journey,.order-lifecycle-details,
+.courier-delivery-meta,.courier-delivery-columns,.variant-stock-grid,.bulk-product-import){
+ background:#0b0b0e!important;color:#fff!important;border-color:rgba(255,255,255,.10)!important;
+}
+.app-shell :is(.account-metrics button,.account-benefit-menu>button,.dashboard-menu-toggle,
+.dashboard-sidebar-close,.dashboard-action-grid button,.admin-reference-kpi-icon,
+.admin-product-select-hint,.filter-btn,.cart-edit,.cart-back,.search-back,.delivered-order-page-back,
+.icon-btn,.close-btn,.auth-role-back,.icon-action-btn){
+ background:#111114!important;color:var(--tb-blue)!important;border:1px solid rgba(0,163,255,.28)!important;
+}
+.app-shell :is(.gold-btn,.seller-start-button,.merchant-onboarding-submit,.cart-primary-checkout,
+.cart-bottom-checkout,.product-modal-actions .gold-btn,.toor-welcome-continue){
+ background:linear-gradient(130deg,#f3d26c 0%,#d4af37 58%,#9e7b1b 100%)!important;
+ color:#050505!important;border:1px solid rgba(243,210,108,.65)!important;
+ box-shadow:var(--tb-gold-glow)!important;font-weight:900!important;
+}
+.app-shell :is(.outline-btn,.dark-btn,.danger-outline-btn){
+ background:#111114!important;color:#fff!important;border:1px solid rgba(255,255,255,.16)!important;
+}
+.app-shell :is(input,textarea,select,.field-input,.field-select,.search-page-field,.auth-form input,
+.checkout-form input,.checkout-form textarea,.checkout-form select,.merchant-onboarding-form input,
+.merchant-onboarding-form textarea,.merchant-onboarding-form select,.admin-product-reason-field,
+.courier-otp-input,.auth-password-field){
+ background:#09090c!important;color:#fff!important;border:1px solid rgba(255,255,255,.16)!important;
+ border-radius:10px!important;
+}
+.app-shell :is(input,textarea,select)::placeholder{color:#777b87!important}
+.app-shell :is(input,textarea,select):focus{border-color:var(--tb-blue)!important;box-shadow:0 0 0 3px rgba(0,163,255,.13)!important;outline:0!important}
+.app-shell :is(.eyebrow,.section-heading button,.view-all,.search-hint,.admin-kicker,.merchant-onboarding-kicker,
+.merchant-section-heading,.product-sales-count,.delivery-code-account){color:var(--tb-blue)!important}
+.app-shell :is(.price-row strong,.price-jod,.cart-checkout-total,.cart-total-line,.delivered-order-grand-total,
+.courier-delivery-total,.merchant-settlement-card strong){color:var(--tb-gold-bright)!important}
+.app-shell :is(.pill.blue,.badge-gold,.store-verification-badge,.dashboard-live){
+ background:rgba(0,163,255,.12)!important;color:var(--tb-blue)!important;border-color:rgba(0,163,255,.35)!important;
+}
+.app-shell :is(.merchant-main-category,.preset-chips button,.variant-presets button){
+ background:#111114!important;color:#fff!important;border:1px solid rgba(255,255,255,.14)!important;
+}
+.app-shell .merchant-main-category.selected{
+ background:rgba(0,163,255,.14)!important;color:var(--tb-blue)!important;border-color:rgba(0,163,255,.5)!important;
+}
+.app-shell :is(.product-card,.product-image,.cart-product-image,.product-modal-media,.product-photo-preview,
+.order-detail-product-placeholder,.admin-ad-preview-frame){background:#050505!important}
+.app-shell .product-card{border:1px solid rgba(255,255,255,.1)!important;border-radius:14px!important;overflow:hidden!important}
+.app-shell .product-image>img{object-fit:contain!important}
+.app-shell :is(.product-badge,.coupon-product-badge){background:rgba(0,163,255,.15)!important;color:var(--tb-blue)!important;border:1px solid rgba(0,163,255,.3)!important}
+.app-shell :is(.favorite,.quick-add){background:rgba(8,8,8,.88)!important;color:var(--tb-gold-bright)!important;border:1px solid rgba(255,255,255,.16)!important}
+.app-shell :is(.account-metrics button svg,.account-benefit-menu>button svg,.seller-icon,.trust-row svg){color:var(--tb-gold-bright)!important}
+.app-shell :is(.dashboard-role-mark,.admin-reference-kpi-icon,.courier-delivery-card .pill){
+ color:var(--tb-blue)!important;border-color:rgba(0,163,255,.35)!important;
+}
+.app-shell .seller-cta{background:linear-gradient(135deg,#080808,#101014)!important;border:1px solid rgba(212,175,55,.24)!important}
+.app-shell .toor-welcome-overlay,.app-shell .notification-campaign-overlay,.app-shell .account-benefit-modal-overlay,
+.app-shell .review-modal-backdrop,.app-shell .coupon-popup-backdrop,.app-shell .product-modal-backdrop,
+.app-shell .modal-backdrop,.app-shell .drawer-backdrop,.app-shell .policy-overlay{
+ background:rgba(0,0,0,.9)!important;backdrop-filter:blur(9px)!important;
+}
+.app-shell .toor-welcome-popup{background:#080808!important;border:1px solid rgba(212,175,55,.22)!important;box-shadow:0 18px 60px rgba(0,0,0,.7)!important}
+.app-shell .coupon-ticket{background:#080808!important;color:#fff!important;border-color:rgba(212,175,55,.4)!important}
+.app-shell .drawer{border-color:rgba(255,255,255,.12)!important}
+.app-shell>.mobile-bottom{
+ position:fixed!important;left:10px!important;right:10px!important;bottom:max(9px,env(safe-area-inset-bottom,0px))!important;
+ z-index:1200!important;height:66px!important;min-height:66px!important;width:auto!important;max-width:620px!important;
+ margin:0 auto!important;padding:5px 8px!important;display:flex!important;align-items:center!important;
+ justify-content:space-around!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:22px!important;
+ background:rgba(8,8,8,.72)!important;backdrop-filter:blur(22px) saturate(165%)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(165%)!important;box-shadow:0 8px 28px rgba(0,0,0,.45)!important;
+}
+.app-shell>.mobile-bottom button,.app-shell>.mobile-bottom button.on{
+ flex:1 1 0!important;height:100%!important;min-width:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;color:rgba(255,255,255,.68)!important;
+}
+.app-shell>.mobile-bottom button.on,.app-shell>.mobile-bottom button.on span,.app-shell>.mobile-bottom button.on svg{
+ color:var(--tb-gold-bright)!important;
+}
+.app-shell>.mobile-bottom button.on:before,.app-shell>.mobile-bottom button.on:after{display:none!important}
+.app-shell>.mobile-bottom button svg{width:21px!important;height:21px!important}
+.app-shell>.mobile-bottom button span{font-size:10px!important}
+.app-shell>main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:1024px){
+ .app-shell>header.site-header.new-store-header{position:relative!important;top:auto!important;transform:none!important}
+ .app-shell>.mobile-bottom{position:fixed!important}
+}
+@media(max-width:420px){
+ .app-shell>.mobile-bottom{left:7px!important;right:7px!important}
+ .app-shell .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 9px!important}
+}
