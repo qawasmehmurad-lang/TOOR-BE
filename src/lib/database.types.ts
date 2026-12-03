@@ -1834,12 +1834,41 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+        buyer_order_delivery_codes: {
+          Row: {
+            buyer_id: string
+            created_at: string
+            delivery_otp: string
+            order_id: string
+          }
+          Insert: {
+            buyer_id: string
+            created_at?: string
+            delivery_otp: string
+            order_id: string
+          }
+          Update: {
+            buyer_id?: string
+            created_at?: string
+            delivery_otp?: string
+            order_id?: string
+          }
+          Relationships: []
+        }
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      update_courier_personal_details: {
+        Args: { p_alternate_phone: string; p_city: string; p_vehicle_plate: string; p_vehicle_type: string }
+        Returns: undefined
+      }
+      update_merchant_application_personal_details: {
+        Args: { p_alternate_phone: string; p_business_description: string; p_city: string; p_contact_phone: string; p_proposed_store_name: string; p_street_address: string }
+        Returns: undefined
+      }
       admin_assign_courier: { Args: { p_user_id: string }; Returns: boolean }
       approve_courier_application: {
         Args: { p_application_id: string }
