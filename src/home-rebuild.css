@@ -770,3 +770,24 @@ textarea{resize:none!important;max-width:100%!important}
 }
 .tb-order-timeline,.tb-order-courier,.tb-order-items-detail,
 .tb-order-detail-summary,.tb-order-detail-total{border:0!important}
+
+.tb-account-settings-page{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.tb-account-settings-page .tb-account-panel{border:0!important;background:transparent!important;box-shadow:none!important}
+.tb-account-settings-page .tb-profile-edit-grid select{width:100%;min-width:0}
+.tb-account-settings-page .tb-profile-edit-grid textarea{resize:none!important}
+.tb-dashboard-order-item>div:first-child{min-width:0}
+.tb-dashboard-order-item small{display:block;line-height:1.7}
+.tb-dashboard-settlement textarea{width:100%;min-height:54px;resize:none!important}
+.tb-dashboard-product-form input,.tb-dashboard-product-form select{
+  width:100%;min-width:0;min-height:42px;padding:10px 12px;border:0!important;
+  border-radius:10px;background:rgba(74,67,56,.22);color:#f0ece5;font:inherit;font-size:12px;
+}
+.tb-dashboard-product-form textarea{
+  width:100%;min-height:76px;padding:10px 12px;border:0!important;border-radius:10px;
+  background:rgba(74,67,56,.22);color:#f0ece5;font:inherit;font-size:12px;resize:none!important;
+}
+.tb-dashboard-product-form select option{background:#171512;color:#f0ece5}
+.tb-dashboard-settlement button,.tb-dashboard-product-form>button{
+  min-height:38px;padding:9px 14px;border:0!important;border-radius:9px;
+  background:rgba(92,83,70,.4);color:#eee8df;font:inherit;font-size:11px;
+}
