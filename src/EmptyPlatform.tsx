@@ -221,7 +221,7 @@ export default function EmptyPlatform() {
     setMerchantApplication((merchantApp||null) as MerchantApplicationProfile|null)
     setMerchantDraft({name:store?.name||merchantApp?.proposed_store_name||'',description:store?.description||merchantApp?.business_description||'',logo_url:store?.logo_url||'',contact_phone:store?.contact_phone||merchantApp?.contact_phone||'',alternate_phone:store?.alternate_phone||merchantApp?.alternate_phone||'',city:store?.city||merchantApp?.city||'',address:store?.address||merchantApp?.street_address||''})
     setCourierDraft({alternate_phone:courierApp?.alternate_phone||'',vehicle_type:courierApp?.vehicle_type||'',vehicle_plate:courierApp?.vehicle_plate||'',city:courierApp?.city||''})
-    setRole(profile?.role||'buyer');setIsAdmin(profile?.role==='admin')
+    setRole(profile?.role||'buyer')
     setAccountOrders((orders||[]) as AccountOrder[])
     setAccountAddresses((addressesData||[]) as CartAddress[])
     setAccountNotifications((notifications||[]) as AccountNotification[])
