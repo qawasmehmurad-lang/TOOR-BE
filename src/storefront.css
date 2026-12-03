@@ -26,7 +26,7 @@ button, a, input, textarea, select{font-family:inherit}
 .new-store-header .search-box button{background:none;border:0;color:#777;padding:4px}
 .new-store-header .header-actions .icon-btn{width:38px;height:38px;border:1px solid #38352d;border-radius:50%;background:transparent;color:#fff;display:grid;place-items:center;position:relative}
 .new-store-header .header-actions .icon-btn svg{width:19px}
-.new-store-header .header-actions .icon-btn i{position:relative!important;top:auto!important;width:9px;height:9px;border-radius:50%;background:#d33;border:1px solid #fff;font-size:0}
+.new-store-header .header-actions .icon-btn i{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#d33;border:1px solid #fff;font-size:0}
 .new-store-header .cart-button{height:40px;border-radius:7px;background:var(--tb-gold);color:#090909;padding:0 12px;gap:7px;font-size:10px}
 .new-store-header .cart-button b{background:#080808;color:#fff0a6;border-radius:20px;min-width:19px;height:19px;display:grid;place-items:center;font-size:10px}
 .mobile-search-row{display:none}
@@ -208,7 +208,7 @@ main{background:#fff}
  .new-store-header .header-actions .icon-btn{width:31px;height:32px;border:0}
  .new-store-header .header-actions .cart-button{width:34px;height:33px;padding:0;justify-content:center;border-radius:5px}
  .new-store-header .header-actions .cart-button span{display:none}
- .new-store-header .header-actions .cart-button b{position:relative!important;top:auto!important;min-width:16px;height:16px;font-size:8px}
+ .new-store-header .header-actions .cart-button b{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;font-size:8px}
  .mobile-search-row{display:flex;align-items:center;gap:7px;background:#080808;padding:5px 9px 9px}
  .mobile-search{height:39px;background:#fff;border-radius:7px;display:flex;align-items:center;gap:7px;padding:0 9px;flex:1;color:#555}
  .mobile-search>svg{width:18px;flex-shrink:0}
@@ -574,7 +574,7 @@ main{background:#fff}
 .new-store-header .header-actions .cart-button b{min-width:18px;height:18px;display:grid;place-items:center;border-radius:20px;background:#d4af37;color:#111;font-size:9px}
 .new-store-header:not(.home-overlay-header) .header-actions .cart-button b{background:#111;color:#fff}
 .store-department-tabs{height:39px;position:relative;z-index:55;justify-content:flex-start;padding:0 clamp(10px,3vw,34px);gap:clamp(8px,2vw,24px);background:#fff;color:#28251f;border:0;box-shadow:none}
-.home-overlay-header+.store-department-tabs{position:relative!important;top:auto!important;right:0;width:100%;height:39px;background:rgba(255,255,255,.08);backdrop-filter:blur(2px);color:#fff;border:0}
+.home-overlay-header+.store-department-tabs{position:absolute;top:64px;left:0;right:0;width:100%;height:39px;background:rgba(255,255,255,.08);backdrop-filter:blur(2px);color:#fff;border:0}
 .store-department-tabs button{color:inherit;font-size:11px;padding:0 9px}
 .store-department-tabs button.active, .store-department-tabs button:hover{color:#f2d77b}
 .store-department-tabs button.active:after{bottom:3px;background:#d4af37;height:2px}
@@ -1208,7 +1208,8 @@ to{opacity:1;transform:translateY(0) scale(1)}
 
 }
 /* Approved reference header: controls sit above the advertising artwork */
-.site-header.home-overlay-header{position:relative!important;top:auto!important;right:0;width:100%;height:66px;
+.site-header.home-overlay-header{
+ position:absolute!important;top:27px;left:0;right:0;width:100%;height:66px;
  z-index:35;background:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.42),transparent);
  color:#fff;padding:0 clamp(14px,4vw,58px);border:0;box-shadow:none;
 }
@@ -1476,7 +1477,8 @@ body{background:#0a0a0a!important}
 @media(max-width:760px){
 }
 /* Keep the landing-page header floating over the editorial artwork */
-.site-header.new-store-header.home-overlay-header{position:relative!important;top:auto!important;right:0!important;width:100%!important;
+.site-header.new-store-header.home-overlay-header{
+ position:absolute!important;top:0!important;left:0!important;right:0!important;width:100%!important;
  background:rgba(8,8,8,.18)!important;border-bottom:1px solid rgba(212,175,55,.16)!important;
  backdrop-filter:blur(8px)!important;box-shadow:none!important
 }
