@@ -423,3 +423,46 @@ html,body,#root{overflow-x:hidden!important}
 .tb-cart-checkout,.tb-cart-continue{width:100%;height:45px;margin-top:10px;border-radius:12px;font:inherit;font-size:12px;font-weight:800}.tb-cart-checkout{border:0;background:linear-gradient(110deg,#5c5346,#332e26);color:#fff}.tb-cart-checkout:disabled{opacity:.45}.tb-cart-continue{border:1px solid rgba(188,177,158,.18);background:transparent;color:#d2c9bd}
 .tb-cart-empty{min-height:52vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;color:#aaa093;font-size:12px}.tb-cart-empty strong{font-size:15px;color:#eee8df}.tb-cart-empty button{min-width:145px;height:40px;padding:0 18px;border:0;border-radius:11px;background:#4a4338;color:#fff;font:inherit;font-weight:800}
 @media(min-width:700px){.tb-cart-content{width:min(100%,620px);margin:0 auto}.tb-cart-page{padding-bottom:0}.tb-cart-header{padding-inline:max(22px,calc((100vw - 620px)/2))}}
+
+
+/* Cart screen refinements and checkout flow */
+.tb-cart-page{padding-bottom:0!important}
+.tb-cart-header{min-height:62px;height:62px;padding:8px 16px;border:0!important}
+.tb-cart-header h1{font-size:18px;margin-top:2px}
+.tb-cart-close{width:34px;height:34px;border:0!important;background:rgba(74,67,56,.25)}
+.tb-cart-item,.tb-cart-summary,.tb-cart-quantity,.tb-cart-continue{border:0!important}
+.tb-cart-item{background:rgba(52,47,39,.48)}
+.tb-cart-summary{background:rgba(48,43,36,.72)}
+.tb-cart-quantity{background:rgba(8,8,8,.62)}
+.tb-cart-content{padding-bottom:18px}
+.tb-checkout-content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 14px 22px}
+.tb-checkout-content::-webkit-scrollbar{display:none}
+.tb-checkout-section{padding:14px 2px;margin-bottom:12px;background:transparent}
+.tb-checkout-section h2{margin:0 0 12px;font-size:14px;color:#eee8df}
+.tb-address-list{display:flex;flex-direction:column;gap:8px}
+.tb-address-option{width:100%;display:flex;align-items:center;gap:10px;padding:12px 2px;text-align:right;border:0;background:transparent;color:#eee8df}
+.tb-address-option>span:last-child{display:flex;flex-direction:column;gap:5px;min-width:0}
+.tb-address-option strong{font-size:12px}.tb-address-option small{font-size:10px;color:#aaa093}
+.tb-address-radio{flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(74,67,56,.42);color:#fff;font-size:12px}
+.tb-address-option.selected .tb-address-radio{background:#5c5346}
+.tb-add-address-toggle{margin-top:10px;padding:9px 0;border:0;background:transparent;color:#d0c4b2;font:inherit;font-size:12px}
+.tb-address-form{padding:12px 0 4px}
+.tb-address-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tb-address-form input,.tb-address-form textarea,.tb-checkout-section textarea,.tb-coupon-entry input{width:100%;min-width:0;padding:11px 10px;border:0;border-radius:10px;background:rgba(54,49,41,.55);color:#eee8df;font:inherit;font-size:11px;outline:none}
+.tb-address-form textarea,.tb-checkout-section textarea{min-height:68px;margin-top:8px;resize:vertical}
+.tb-address-form input::placeholder,.tb-address-form textarea::placeholder,.tb-checkout-section textarea::placeholder,.tb-coupon-entry input::placeholder{color:#938b80}
+.tb-delivery-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tb-delivery-options button{min-height:100px;padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:7px;border:0;border-radius:12px;background:rgba(53,48,40,.5);color:#eee8df;text-align:right}
+.tb-delivery-options button.selected{background:rgba(92,83,70,.68);box-shadow:inset 0 -2px 0 rgba(218,207,190,.5)}
+.tb-delivery-options strong{font-size:12px}.tb-delivery-options small{font-size:10px;color:#b6ada0}.tb-delivery-options b{font-size:12px}
+.tb-free-shipping-note,.tb-coupon-valid{font-size:11px;color:#c9c0b2;margin:9px 0 0}.tb-coupon-error{font-size:11px;color:#e39a91;margin:9px 0 0}
+.tb-coupon-entry{display:flex;gap:8px}.tb-coupon-entry input{flex:1}.tb-coupon-entry button{min-width:68px;border:0;border-radius:10px;background:#5c5346;color:#fff;font:inherit;font-size:11px;font-weight:700}
+.tb-cod-choice{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;color:#eee8df;font-size:12px}.tb-cod-choice strong{font-size:10px;color:#c9c0b2}
+.tb-checkout-secure-note{margin:10px 0 0;text-align:center;font-size:10px;color:#a9a093}
+.tb-order-success{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 20px;text-align:center}
+.tb-order-success-icon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(92,83,70,.5);color:#f0e8dc;font-size:30px}
+.tb-order-success h2{margin:0;font-size:18px}.tb-order-success p{margin:0;color:#aaa093;font-size:12px;line-height:1.7}
+.tb-order-number,.tb-order-total{width:min(100%,360px);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;background:transparent;color:#bdb5aa;font-size:12px}
+.tb-order-number strong,.tb-order-total strong{color:#eee8df}.tb-order-total{border-top:1px solid rgba(188,177,158,.14);font-weight:700}
+.tb-order-success .tb-cart-checkout{max-width:360px}
+@media(max-width:390px){.tb-cart-item{grid-template-columns:82px minmax(0,1fr) auto;gap:9px;padding:8px}.tb-cart-thumb{width:82px;height:104px}.tb-address-fields{grid-template-columns:1fr}}
