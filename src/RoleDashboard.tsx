@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Bell, Boxes, Check, ClipboardList, MapPin, Package, Plus, RefreshCw, Store, Truck, Wallet, X, ImagePlus, Trash2, CircleDollarSign, Eye, EyeOff } from 'lucide-react'
+import { Bell, Boxes, Check, ClipboardList, MapPin, Package, Plus, RefreshCw, Store, Truck, Wallet, X, ImagePlus, Trash2 } from 'lucide-react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Json } from './lib/database.types'
 
