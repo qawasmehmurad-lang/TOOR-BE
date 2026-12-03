@@ -386,3 +386,30 @@ html,body,#root{overflow-x:hidden!important}
 @media(prefers-reduced-motion:reduce){
   .tb-product.tb-sale-flames::before,.tb-product.tb-sale-flames::after,.tb-coupon-gift{animation:none!important}
 }
+
+
+/* Latest product controls, live stock and split gift placement */
+.tb-video-section{position:relative!important}
+.tb-video-section .tb-coupon-gift{top:-21px!important;bottom:auto!important;right:12px!important;z-index:76}
+.tb-search-submit{display:grid!important;place-items:center!important;padding:0!important;line-height:0!important}
+.tb-search-submit svg{display:block;margin:auto}
+.tb-card-action{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.tb-favorite-action{color:#ff3447!important}
+.tb-favorite-action.is-favorite{color:#ff263b!important}
+.tb-add-action{color:#eee8df!important}
+.tb-add-action span{font-size:29px!important;font-weight:300!important}
+.tb-sale-badge{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;min-width:54px;padding:6px 10px!important;border:1px solid rgba(255,184,95,.45);border-radius:13px 13px 11px 11px!important;background:linear-gradient(145deg,#ff9d35 0%,#f04422 48%,#a90e1c 100%)!important;color:#fff!important;box-shadow:0 2px 10px rgba(255,65,20,.42),inset 0 1px 2px rgba(255,255,255,.35);text-shadow:0 1px 2px #7b120b}
+.tb-sale-badge svg{flex:0 0 auto;filter:drop-shadow(0 0 3px rgba(255,221,125,.8))}
+.tb-card-stock{margin-top:5px;color:#a9a198;font-size:10px}
+.tb-variant-picker{margin:14px 16px 18px;padding:14px 0;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14}
+.tb-variant-picker h3{margin:0 0 13px;font-size:14px;color:#eee8df}
+.tb-variant-group{margin:12px 0}
+.tb-variant-group>strong{display:block;margin-bottom:8px;color:#c8c0b5;font-size:12px}
+.tb-variant-options{display:flex;flex-wrap:wrap;gap:8px}
+.tb-variant-options button{min-width:48px;padding:8px 11px;border:1px solid rgba(188,177,158,.2);border-radius:10px;background:#171512;color:#eee8df;font:inherit;font-size:12px}
+.tb-variant-options button.selected{border-color:#b8aa91;background:#332e26;box-shadow:inset 0 0 0 1px #b8aa9155}
+.tb-variant-options button:disabled{opacity:.35;text-decoration:line-through}
+.tb-variant-options button small{display:block;margin-top:4px;color:#bdb5aa;font-size:9px;white-space:nowrap}
+.tb-variant-stock{margin-top:12px;color:#bdb5aa;font-size:11px}
+.tb-variant-stock strong{color:#eee8df}
+@media(prefers-reduced-motion:reduce){.tb-sale-badge svg{filter:none}}
