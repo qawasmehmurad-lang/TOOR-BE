@@ -794,3 +794,90 @@ button{ -webkit-tap-highlight-color:transparent }
     animation-iteration-count:1!important;transition-duration:.01ms!important;
   }
 }
+
+
+/* TOOR BE — page-flow navigation and app-wide horizontal overflow guard */
+html,body,#root{
+  width:100%!important;
+  max-width:100%!important;
+  overflow-x:clip!important;
+}
+body{overscroll-behavior-x:none!important}
+#root,.app-shell,.app-shell main,.app-shell [role="main"]{
+  min-width:0!important;
+  max-width:100%!important;
+  overflow-x:clip!important;
+}
+.app-shell{
+  padding-bottom:18px!important;
+  overflow-x:clip!important;
+}
+.app-shell :where(*){
+  min-width:0;
+}
+.app-shell :where(img,video,canvas,iframe,svg){
+  max-width:100%;
+}
+.app-shell :where(input,textarea,select){
+  max-width:100%!important;
+}
+.app-shell :where(.section,.account-page,.cart-page,.search-page,.orders-panel,.dashboard-section,.dashboard-panel,.dashboard-content,.page-content){
+  width:min(100% - 24px,1180px)!important;
+  max-width:100%!important;
+  min-width:0!important;
+}
+.app-shell :where(.product-grid,.account-metrics,.account-tools-grid,.footer-main,.dashboard-grid,.dashboard-metrics-grid){
+  min-width:0!important;
+  max-width:100%!important;
+}
+.app-shell :where(.product-card,.account-panel,.dashboard-card,.dashboard-section,.cart-items,.cart-summary,.merchant-onboarding-group){
+  min-width:0!important;
+  max-width:100%!important;
+}
+.app-shell :where(table){
+  max-width:100%!important;
+}
+.app-shell :where(.table-wrap,.table-scroll,.dashboard-table-wrap){
+  max-width:100%!important;
+  overflow-x:auto!important;
+  overscroll-behavior-inline:contain;
+}
+/* Explicit horizontal scrollers remain usable inside the page. */
+.app-shell :where(.home-category-scroll,.home-category-subscroll,.round-category-grid,.category-hierarchy-nav,.category-pills,.filter-row,.tabs-scroll){
+  max-width:100%!important;
+  overflow-x:auto!important;
+  overscroll-behavior-inline:contain;
+}
+/* Both navigation bars participate in normal document scrolling. */
+.app-shell .site-header.new-store-header,
+.app-shell>header.site-header.new-store-header{
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;
+  width:100%!important;
+  max-width:100%!important;
+}
+.app-shell .mobile-bottom{
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;
+  display:flex!important;
+  width:min(calc(100% - 28px),520px)!important;
+  max-width:calc(100% - 28px)!important;
+  min-height:64px!important;
+  margin:18px auto 12px!important;
+  padding:7px 8px!important;
+  justify-content:space-around!important;
+  align-self:center!important;
+  border-radius:999px!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
+.app-shell .mobile-bottom.nav-hidden{
+  transform:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
