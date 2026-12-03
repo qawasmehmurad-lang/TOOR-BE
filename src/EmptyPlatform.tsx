@@ -157,7 +157,7 @@ export default function EmptyPlatform() {
   useEffect(()=>{
     if(textAds.length<2){setTextAdIndex(0);setTextAdVisible(true);return}
     let hideTimer:number|undefined
-    const showTimer=window.setTimeout(()=>{setTextAdVisible(false);hideTimer=window.setTimeout(()=>{setTextAdIndex(index=>(index+1)%textAds.length);setTextAdVisible(true)},170)},1000)
+    const showTimer=window.setTimeout(()=>{setTextAdVisible(false);hideTimer=window.setTimeout(()=>{setTextAdIndex(index=>(index+1)%textAds.length);setTextAdVisible(true)},170)},1800)
     return()=>{window.clearTimeout(showTimer);if(hideTimer!==undefined)window.clearTimeout(hideTimer)}
   },[textAds,textAdIndex])
 
