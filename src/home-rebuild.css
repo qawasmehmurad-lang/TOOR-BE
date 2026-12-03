@@ -252,3 +252,34 @@ html,body,#root{overflow-x:hidden!important}
 .tb-detail-stock{margin:0 16px;padding:13px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;font-size:12px;color:#aaa39a}.tb-detail-stock strong{color:#d8d0c5}.tb-reviews-section{padding:18px 16px 26px}.tb-reviews-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.tb-reviews-title h2{font-size:15px;margin:0}.tb-reviews-title span{font-size:12px;white-space:nowrap}.tb-review-empty{margin:14px 0;padding:22px 12px;text-align:center;background:#12110f;color:#aaa39a;border-radius:12px;font-size:12px}
 .tb-rate-product{display:flex;flex-direction:column;gap:8px;padding:14px 0}.tb-rate-product strong{font-size:13px}.tb-rate-stars{display:flex;gap:6px;direction:ltr;justify-content:flex-end}.tb-rate-stars button{border:0;background:none;color:#6b655b;font-size:28px;padding:0 3px}.tb-rate-stars button.selected{color:#d5c49f}.tb-rate-product small{font-size:11px;color:#aaa39a}
 .tb-product-page-footer{flex:0 0 auto;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(74,67,56,.18);backdrop-filter:blur(18px);border-top:1px solid #ffffff10}.tb-rate-button,.tb-add-cart-detail{flex:1;height:46px;border-radius:13px;font-weight:800}.tb-rate-button{border:1px solid #5c5346;background:#211e19;color:#eee}.tb-add-cart-detail{border:0;background:#4a4338;color:#fff}.tb-action-toast{position:fixed;z-index:150;bottom:90px;left:16px;right:16px;padding:12px 16px;border-radius:12px;background:#29251f;color:#f3eee6;text-align:center;font-size:12px}
+
+
+/* Database-backed product reviews, demo markers and coupon flame outline */
+.tb-product{position:relative;isolation:isolate}
+.tb-coupon-flame{border-radius:13px;z-index:0}
+.tb-coupon-flame::before{
+ content:"";position:absolute;inset:-3px;border-radius:15px;padding:2px;pointer-events:none;z-index:4;
+ background:conic-gradient(from 0deg,#ff3b16,#ffb12b,#ff4a12,#ffdc62,#ff3b16);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ filter:drop-shadow(0 0 4px rgba(255,76,20,.9)) drop-shadow(0 0 10px rgba(255,150,28,.55));
+ animation:tb-coupon-fire 1.8s linear infinite
+}
+.tb-coupon-flame::after{content:"";position:absolute;inset:-5px;border-radius:17px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,rgba(255,82,18,.22),transparent 68%);filter:blur(7px);animation:tb-coupon-glow 1.2s ease-in-out infinite alternate}
+@keyframes tb-coupon-fire{to{filter:hue-rotate(22deg) drop-shadow(0 0 5px rgba(255,76,20,.95)) drop-shadow(0 0 12px rgba(255,150,28,.65))}}
+@keyframes tb-coupon-glow{from{opacity:.45;transform:scale(.99)}to{opacity:1;transform:scale(1.025)}}
+.tb-demo-chip{position:absolute;top:9px;left:9px;z-index:5;padding:4px 7px;border-radius:6px;background:rgba(74,67,56,.9);color:#eee8df;font-size:9px;font-weight:800}
+.tb-demo-label{margin:0 16px 10px;padding:9px 11px;border-radius:9px;background:rgba(74,67,56,.22);color:#c9c0b3;font-size:11px;text-align:center}
+.tb-review-window{height:190px;overflow:hidden;position:relative;margin:14px 0;border-radius:12px;mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+.tb-review-track{display:flex;flex-direction:column;animation:tb-review-scroll 24s linear infinite}
+.tb-review-window:hover .tb-review-track{animation-play-state:paused}
+.tb-review-card{flex:0 0 auto;min-height:90px;margin:0 0 8px;padding:12px;border-radius:11px;background:#14120f;color:#e8e2d9}
+.tb-review-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tb-review-head strong{font-size:12px;color:#eee8df}
+.tb-review-head span{direction:ltr;white-space:nowrap;color:#d8c49b;letter-spacing:1px;font-size:13px}
+.tb-review-card p{margin:8px 0 0;color:#bdb5aa;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+@keyframes tb-review-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.tb-review-input{width:100%;min-height:76px;resize:vertical;border:1px solid rgba(188,177,158,.16);border-radius:11px;background:#11100e;color:#eee8df;padding:11px;font:inherit;font-size:12px;outline:none}
+.tb-review-input:focus{border-color:rgba(188,177,158,.45)}
+.tb-detail-no-image{height:100%;min-height:270px;display:grid;place-items:center;background:#12110f;color:#aaa39a;letter-spacing:4px}
+@media(prefers-reduced-motion:reduce){.tb-coupon-flame::before,.tb-coupon-flame::after,.tb-review-track{animation:none!important}}
