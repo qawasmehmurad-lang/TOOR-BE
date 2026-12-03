@@ -5,7 +5,7 @@ import './home-rebuild.css'
 import RoleDashboard from './RoleDashboard'
 import type { Json } from './lib/database.types'
 
-type Product = { id:string; name:string; sku:string|null; price_jod:number; compare_at_price_jod:number|null; description:string|null; stock_quantity:number; store_id:string; image_url?:string|null; product_images?:Array<{image_url:string;sort_order:number}> }
+type Product = { id:string; name:string; sku:string|null; price_jod:number; compare_at_price_jod:number|null; description:string|null; stock_quantity:number; store_id:string; target_gender?:'male'|'female'|'unisex'; image_url?:string|null; product_images?:Array<{image_url:string;sort_order:number}> }
 type ProductReview = { id:string; product_id?:string; rating:number; review_text:string|null; created_at:string; profiles?:{full_name:string}|null }
 type ProductVariant = {id:string;product_id:string;option_name:string;option_value:string;color:string|null;size:string|null;stock_quantity:number;image_url:string|null}
 type Banner = { id:string; image_url:string; title:string; subtitle:string; link_url:string; display_seconds:number }
@@ -51,7 +51,7 @@ export default function EmptyPlatform() {
   const [selectedSize,setSelectedSize]=useState('')
   const [selectedOptionValue,setSelectedOptionValue]=useState('')
   const [cartCount,setCartCount]=useState(0)
-  const [activeView,setActiveView]=useState<'home'|'cart'|'account'|'favorites'|'notifications'|'order-detail'|'dashboard'>('home')
+  const [activeView,setActiveView]=useState<'home'|'cart'|'account'|'account-settings'|'favorites'|'notifications'|'order-detail'|'dashboard'>('home')
   const [cartLines,setCartLines]=useState<CartLine[]>([])
   const [cartLoading,setCartLoading]=useState(false)
   const [checkoutOpen,setCheckoutOpen]=useState(false)
@@ -90,9 +90,11 @@ export default function EmptyPlatform() {
   const [authBusy,setAuthBusy]=useState(false)
   const [message,setMessage]=useState('')
   const [role,setRole]=useState('buyer')
+  const [signupGender,setSignupGender]=useState<'male'|'female'|''>('')
+  const [buyerGender,setBuyerGender]=useState<'male'|'female'|null>(null)
   const [accountLoading,setAccountLoading]=useState(false)
-  const [accountTab,setAccountTab]=useState<'profile'|'orders'|'favorites'|'addresses'|'notifications'>('profile')
-  const [accountProfile,setAccountProfile]=useState<{full_name:string|null;phone:string|null;role:string;avatar_url:string|null;country:string;city:string|null}|null>(null)
+  const [accountTab,setAccountTab]=useState<'profile'|'orders'|'favorites'|'addresses'|'notifications'>('orders')
+  const [accountProfile,setAccountProfile]=useState<{full_name:string|null;phone:string|null;role:string;avatar_url:string|null;country:string;city:string|null;gender?:'male'|'female'|null}|null>(null)
   const [accountEmail,setAccountEmail]=useState('')
   const [profileDraft,setProfileDraft]=useState({full_name:'',phone:'',country:'الأردن',city:'',avatar_url:'',email:''})
   const [accountStore,setAccountStore]=useState<MerchantStoreProfile|null>(null)
@@ -118,16 +120,22 @@ export default function EmptyPlatform() {
     if(!supabase||loading)return
     setLoading(true)
     const next=reset?0:page
-    let query=supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,product_images(image_url,sort_order)').eq('status','active').gt('stock_quantity',0).order('created_at',{ascending:false}).range(next*pageSize,(next+1)*pageSize-1)
-    if(search.trim()) query=query.ilike('name',`%${search.trim()}%`)
-    const {data,error}=await query
-    if(!error){
-      const rows=(data||[]) as unknown as Product[]
-      setProducts(old=>reset?rows:[...old,...rows])
-      setPage(next+1);setHasMore(rows.length===pageSize)
-    }else setMessage('تعذر تحميل المنتجات حالياً.')
+    const {data:ids,error:idError}=await supabase.rpc('get_prioritized_product_ids' as any,{p_gender:buyerGender||'unisex',p_search:search.trim()||null,p_offset:next*pageSize,p_limit:pageSize} as any)
+    let rows:Product[]=[]
+    if(!idError&&Array.isArray(ids)&&ids.length){
+      const {data}=await supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,target_gender,product_images(image_url,sort_order)').in('id',ids as string[])
+      const mapped=(data||[]) as unknown as Product[]
+      rows=(ids as string[]).map(id=>mapped.find(product=>product.id===id)).filter((item):item is Product=>Boolean(item))
+    }else if(idError){
+      let query=supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,target_gender,product_images(image_url,sort_order)').eq('status','active').gt('stock_quantity',0).order('created_at',{ascending:false}).range(next*pageSize,(next+1)*pageSize-1)
+      if(search.trim())query=query.ilike('name',`%${search.trim()}%`)
+      const {data}=await query;rows=(data||[]) as unknown as Product[]
+      if(buyerGender)rows.sort((a,b)=>Number(b.target_gender===buyerGender)-Number(a.target_gender===buyerGender))
+    }
+    setProducts(old=>reset?rows:[...old,...rows])
+    setPage(next+1);setHasMore(rows.length===pageSize)
     setLoading(false)
-  },[page,loading,search])
+  },[page,loading,search,buyerGender])
 
   useEffect(()=>{
     if(!supabase)return
@@ -137,7 +145,7 @@ export default function EmptyPlatform() {
       supabase.from('ad_video_settings').select('video_url,is_active').eq('id',true).maybeSingle().then(({data})=>{if(alive&&data?.is_active&&data.video_url)setVideoUrl(data.video_url)}),
       supabase.from('platform_settings').select('value').eq('key','home_text_ads').maybeSingle().then(({data})=>{if(alive&&Array.isArray(data?.value)){const ads=(data.value as Array<{body?:string;color?:string}>).filter(ad=>typeof ad.body==='string'&&ad.body.trim()).map(ad=>({body:ad.body||'',color:ad.color||'#e8e2d9'}));setTextAds(ads)}}),
       supabase.from('coupons').select('id,code,title,description,discount_type,discount_value,scope,minimum_cart_jod,max_discount_jod,expires_at').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('expires_at',new Date().toISOString()).then(({data})=>{if(alive)setActiveCoupons((data||[]) as Coupon[])}),
-      supabase.auth.getUser().then(async({data})=>{if(!alive||!data.user)return;setCurrentUserId(data.user.id);const [{data:favorites},{data:cart}]=await Promise.all([supabase!.from('favorites').select('product_id').eq('user_id',data.user.id),supabase!.from('cart_items').select('quantity').eq('user_id',data.user.id)]);if(alive){setFavoriteIds((favorites||[]).map(row=>row.product_id));setCartCount((cart||[]).reduce((sum,row)=>sum+row.quantity,0))}})
+      supabase.auth.getUser().then(async({data})=>{if(!alive||!data.user)return;setCurrentUserId(data.user.id);const [{data:favorites},{data:cart}]=await Promise.all([supabase!.from('favorites').select('product_id').eq('user_id',data.user.id),supabase!.from('cart_items').select('quantity').eq('user_id',data.user.id),supabase!.from('profiles').select('gender').eq('id',data.user.id).maybeSingle()]);if(alive){setBuyerGender((cart as any)?.gender||null);setFavoriteIds((favorites||[]).map(row=>row.product_id));setCartCount((cart||[]).reduce((sum,row)=>sum+row.quantity,0))}})
     ])
     return()=>{alive=false}
   },[])
@@ -204,7 +212,7 @@ export default function EmptyPlatform() {
     setAccountLoading(true)
     const [{data:userData},{data:profile},{data:orders},{data:favorites},{data:addressesData},{data:notifications},{data:store},{data:courierApp},{data:merchantApp}]=await Promise.all([
       supabase.auth.getUser(),
-      supabase.from('profiles').select('full_name,phone,role,avatar_url,country,city').eq('id',currentUserId).maybeSingle(),
+      supabase.from('profiles').select('full_name,phone,role,avatar_url,country,city,gender').eq('id',currentUserId).maybeSingle(),
       supabase.from('orders').select('id,order_number,status,subtotal_jod,delivery_fee_jod,discount_jod,total_jod,placed_at,created_at,delivery_speed,order_items(product_name,product_image_url,quantity,unit_price_jod,line_total_jod)').eq('buyer_id',currentUserId).order('created_at',{ascending:false}).limit(30),
       supabase.from('favorites').select('product_id').eq('user_id',currentUserId),
       supabase.from('addresses').select('id,label,recipient_name,phone,city,area,street,building,notes,latitude,longitude,is_default').eq('user_id',currentUserId).order('is_default',{ascending:false}),
@@ -215,6 +223,7 @@ export default function EmptyPlatform() {
     ])
     setAccountEmail(userData.user?.email||'')
     setAccountProfile(profile as typeof accountProfile)
+    setBuyerGender(profile?.gender==='male'||profile?.gender==='female'?profile.gender:null)
     setProfileDraft({full_name:profile?.full_name||'',phone:profile?.phone||'',country:profile?.country||'الأردن',city:profile?.city||'',avatar_url:profile?.avatar_url||'',email:userData.user?.email||''})
     setAccountStore((store||null) as MerchantStoreProfile|null)
     setCourierApplication((courierApp||null) as CourierApplicationProfile|null)
@@ -233,7 +242,7 @@ export default function EmptyPlatform() {
     if(!supabase||!currentUserId)return
     if(!profileDraft.full_name.trim()){setActionNotice('يرجى إدخال الاسم الكامل');return}
     setProfileSaving(true)
-    const {error:profileError}=await supabase.from('profiles').update({full_name:profileDraft.full_name.trim(),phone:profileDraft.phone.trim()||null,country:profileDraft.country.trim()||'الأردن',city:profileDraft.city.trim()||null,avatar_url:profileDraft.avatar_url.trim()||null,updated_at:new Date().toISOString()}).eq('id',currentUserId)
+    const {error:profileError}=await supabase.from('profiles').update({full_name:profileDraft.full_name.trim(),phone:profileDraft.phone.trim()||null,country:profileDraft.country.trim()||'الأردن',city:profileDraft.city.trim()||null,avatar_url:profileDraft.avatar_url.trim()||null,gender:signupGender||accountProfile?.gender||null,updated_at:new Date().toISOString()} as any).eq('id',currentUserId)
     if(profileError){setProfileSaving(false);setActionNotice('تعذر حفظ البيانات الشخصية');return}
     if(accountProfile?.role==='merchant'){
       if(accountStore){
@@ -255,32 +264,34 @@ export default function EmptyPlatform() {
       emailNotice=' قد يطلب منك تأكيد البريد الجديد عبر رسالة تصل إليه.'
       setAccountEmail(profileDraft.email.trim())
     }
-    setAccountProfile(old=>old?{...old,full_name:profileDraft.full_name.trim(),phone:profileDraft.phone.trim()||null,country:profileDraft.country.trim()||'الأردن',city:profileDraft.city.trim()||null,avatar_url:profileDraft.avatar_url.trim()||null}:old)
+    setAccountProfile(old=>old?{...old,full_name:profileDraft.full_name.trim(),phone:profileDraft.phone.trim()||null,country:profileDraft.country.trim()||'الأردن',city:profileDraft.city.trim()||null,avatar_url:profileDraft.avatar_url.trim()||null,gender:signupGender||old.gender||null}:old)
+    if(signupGender)setBuyerGender(signupGender)
     setProfileSaving(false)
     setActionNotice('تم حفظ بيانات الحساب بنجاح.'+emailNotice)
   }
   const openDashboard=()=>{if(!currentUserId||!accountProfile||!['admin','merchant','courier'].includes(accountProfile.role)){setAuthOpen(true);setMessage('سجّل الدخول بالحساب الإداري أو التشغيلي لفتح لوحة التحكم.');return}setActiveView('dashboard')}
   const openStoreFromAd=()=>{setActiveView('home');window.setTimeout(()=>window.scrollTo({top:productsSectionRef.current?.offsetTop||0,behavior:'smooth'}),30)}
-  const openAccount=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض حسابك.');return}setActiveView('account');setAccountTab('profile');void loadAccount()}
+  const openAccount=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض حسابك.');return}setActiveView('account');setAccountTab('orders');void loadAccount()}
   const openFavoritesPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض المفضلة.');return}setActiveView('favorites');void loadAccount()}
   const openNotificationsPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض الإشعارات.');return}setActiveView('notifications');void loadAccount()}
   const openOrderDetails=async(order:AccountOrder)=>{if(!supabase)return;setSelectedOrder(order);setOrderEvents([]);setOrderShipment(null);setOrderDeliveryOtp(null);setOrderDetailLoading(true);setActiveView('order-detail');const [{data:events},{data:shipment},{data:otpRow}]=await Promise.all([supabase.from('order_events').select('id,event_type,description,created_at,profiles:profiles!order_events_actor_id_fkey(full_name)').eq('order_id',order.id).order('created_at',{ascending:true}),supabase.from('shipments').select('id,status,courier_id,hub_received_at,picked_up_at,delivered_at,courier:profiles!shipments_courier_id_fkey(full_name,phone)').eq('order_id',order.id).maybeSingle(),supabase.from('buyer_order_delivery_codes').select('delivery_otp').eq('order_id',order.id).eq('buyer_id',currentUserId).maybeSingle()]);setOrderEvents((events||[]) as unknown as OrderEvent[]);setOrderShipment((shipment||null) as unknown as OrderShipment|null);setOrderDeliveryOtp(otpRow?.delivery_otp||null);setOrderDetailLoading(false)}
   const markNotificationRead=async(id:string)=>{if(!supabase)return;const now=new Date().toISOString();const {error}=await supabase.from('notifications').update({read_at:now}).eq('id',id).eq('user_id',currentUserId);if(!error)setAccountNotifications(rows=>rows.map(row=>row.id===id?{...row,read_at:now}:row))}
   const handleNotificationClick=async(item:AccountNotification)=>{await markNotificationRead(item.id);if(item.kind==='text_ad'||(item.data&&typeof item.data==='object'&&!Array.isArray(item.data)&&item.data.destination==='store'))openStoreFromAd()}
-  const signOut=async()=>{if(!supabase)return;const {error}=await supabase.auth.signOut();if(error){setMessage('تعذر تسجيل الخروج حالياً');return}setCurrentUserId(null);setAccountProfile(null);setFavoriteIds([]);setCartCount(0);setAccountOrders([]);setAccountFavorites([]);setActiveView('home')}
+  const signOut=async()=>{if(!supabase)return;const {error}=await supabase.auth.signOut();if(error){setMessage('تعذر تسجيل الخروج حالياً');return}setCurrentUserId(null);setBuyerGender(null);setAccountProfile(null);setFavoriteIds([]);setCartCount(0);setAccountOrders([]);setAccountFavorites([]);setActiveView('home');setPage(0);void loadProducts(true)}
 
   const submitAuth=async()=>{
     if(!supabase){setMessage('إعدادات الاتصال بقاعدة البيانات غير مكتملة.');return}
     setAuthBusy(true);setMessage('')
     try{
       if(authMode==='signup'){
-        const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,requested_account_type:role}}})
+        if(!signupGender){setMessage('اختر الجنس لإكمال إنشاء الحساب.');return}
+        const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,requested_account_type:role,gender:signupGender}}})
         if(error)throw error
         setMessage('تم إنشاء الحساب. تحقق من بريدك الإلكتروني إذا طُلب منك ذلك.')
       }else{
         const {error}=await supabase.auth.signInWithPassword({email,password})
         if(error)throw error
-        const {data:userData}=await supabase.auth.getUser();if(userData.user){setCurrentUserId(userData.user.id);const [{data:favorites},{data:cart}]=await Promise.all([supabase.from('favorites').select('product_id').eq('user_id',userData.user.id),supabase.from('cart_items').select('quantity').eq('user_id',userData.user.id)]);setFavoriteIds((favorites||[]).map(row=>row.product_id));setCartCount((cart||[]).reduce((sum,row)=>sum+row.quantity,0))}
+        const {data:userData}=await supabase.auth.getUser();if(userData.user){setCurrentUserId(userData.user.id);const [{data:favorites},{data:cart},{data:profile}]=await Promise.all([supabase.from('favorites').select('product_id').eq('user_id',userData.user.id),supabase.from('cart_items').select('quantity').eq('user_id',userData.user.id),supabase.from('profiles').select('gender').eq('id',userData.user.id).maybeSingle()]);setBuyerGender(profile?.gender==='male'||profile?.gender==='female'?profile.gender:null);setFavoriteIds((favorites||[]).map(row=>row.product_id));setCartCount((cart||[]).reduce((sum,row)=>sum+row.quantity,0));setPage(0);void loadProducts(true)}
         setAuthOpen(false)
       }
     }catch(e){setMessage(e instanceof Error?e.message:'تعذر إكمال العملية')}
@@ -363,10 +374,37 @@ export default function EmptyPlatform() {
     </section>}
 
     {activeView==='dashboard'&&supabase&&currentUserId&&accountProfile&&['admin','merchant','courier'].includes(accountProfile.role)&&<RoleDashboard client={supabase} userId={currentUserId} role={accountProfile.role as 'admin'|'merchant'|'courier'} onClose={()=>setActiveView('account')} onOpenStore={openStoreFromAd}/>}
-    {activeView==='favorites'&&<section className="tb-account-page tb-shortcut-page" dir="rtl"><header className="tb-account-header"><div><small>TOOR BE</small><h1>المفضلة</h1></div><button type="button" onClick={()=>setActiveView('home')} aria-label="إغلاق"><X size={19}/></button></header>{accountLoading?<div className="tb-account-empty">جارٍ تحميل المفضلة...</div>:accountFavorites.length?<div className="tb-account-favorites">{accountFavorites.map(product=><button type="button" key={product.id} onClick={()=>{setActiveView('home');openProduct(product)}}><span>{product.product_images?.[0]?.image_url?<img src={product.product_images[0].image_url} alt=""/>:null}</span><strong>{product.name}</strong><small>{Number(product.price_jod).toFixed(2)} د.أ</small></button>)}</div>:<p className="tb-account-empty">لم تضف منتجات إلى المفضلة بعد.</p>}</section>}
+    {activeView==='account-settings'&&<section className="tb-account-page tb-account-settings-page" dir="rtl"><header className="tb-account-header"><div><small>TOOR BE</small><h1>إعدادات الحساب</h1></div><button type="button" onClick={()=>setActiveView('account')} aria-label="رجوع"><X size={19}/></button></header>{accountLoading?<div className="tb-account-empty">جارٍ تحميل بيانات الحساب...</div>:<div className="tb-account-panel"><h2>البيانات الشخصية</h2><div className="tb-profile-edit-grid">
+<label>الاسم الكامل<input value={profileDraft.full_name} onChange={e=>setProfileDraft(v=>({...v,full_name:e.target.value}))} placeholder="الاسم الكامل"/></label>
+<label>رقم الهاتف<input value={profileDraft.phone} onChange={e=>setProfileDraft(v=>({...v,phone:e.target.value}))} inputMode="tel" placeholder="رقم الهاتف"/></label>
+<label>البريد الإلكتروني<input value={profileDraft.email} onChange={e=>setProfileDraft(v=>({...v,email:e.target.value}))} type="email" placeholder="البريد الإلكتروني"/></label>
+<label>الجنس<select value={accountProfile?.gender||''} onChange={e=>{const gender=e.target.value as 'male'|'female'|'';setSignupGender(gender);setAccountProfile(old=>old?{...old,gender:gender||null}:old);setBuyerGender(gender||null)}}><option value="">غير محدد</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>
+<label>الدولة<input value={profileDraft.country} onChange={e=>setProfileDraft(v=>({...v,country:e.target.value}))} placeholder="الدولة"/></label>
+<label>المدينة<input value={profileDraft.city} onChange={e=>setProfileDraft(v=>({...v,city:e.target.value}))} placeholder="المدينة"/></label>
+<label className="tb-profile-edit-wide">رابط الصورة الشخصية<input value={profileDraft.avatar_url} onChange={e=>setProfileDraft(v=>({...v,avatar_url:e.target.value}))} placeholder="رابط صورة شخصية (اختياري)" dir="ltr"/></label>
+</div>
+{accountProfile?.role==='merchant'&&(accountStore||merchantApplication)&&<section className="tb-role-profile"><h3>بيانات المتجر</h3><div className="tb-profile-edit-grid">
+<label>اسم المتجر<input value={merchantDraft.name} onChange={e=>setMerchantDraft(v=>({...v,name:e.target.value}))}/></label>
+<label>هاتف المتجر<input value={merchantDraft.contact_phone} onChange={e=>setMerchantDraft(v=>({...v,contact_phone:e.target.value}))} inputMode="tel"/></label>
+<label>هاتف بديل<input value={merchantDraft.alternate_phone} onChange={e=>setMerchantDraft(v=>({...v,alternate_phone:e.target.value}))} inputMode="tel"/></label>
+<label>المدينة<input value={merchantDraft.city} onChange={e=>setMerchantDraft(v=>({...v,city:e.target.value}))}/></label>
+<label className="tb-profile-edit-wide">العنوان<input value={merchantDraft.address} onChange={e=>setMerchantDraft(v=>({...v,address:e.target.value}))}/></label>
+<label className="tb-profile-edit-wide">وصف النشاط<textarea value={merchantDraft.description} onChange={e=>setMerchantDraft(v=>({...v,description:e.target.value}))} rows={3}/></label>
+{accountStore&&<label className="tb-profile-edit-wide">رابط شعار المتجر<input value={merchantDraft.logo_url} onChange={e=>setMerchantDraft(v=>({...v,logo_url:e.target.value}))} dir="ltr"/></label>}
+</div><small className="tb-profile-note">حالة المتجر: {accountStore?.status||merchantApplication?.status||'غير محددة'} · لا يمكن تعديل حالة الاعتماد أو نسبة العمولة من هنا.</small></section>}
+{accountProfile?.role==='courier'&&courierApplication&&<section className="tb-role-profile"><h3>بيانات المندوب والمركبة</h3><div className="tb-profile-edit-grid">
+<label>هاتف بديل<input value={courierDraft.alternate_phone} onChange={e=>setCourierDraft(v=>({...v,alternate_phone:e.target.value}))} inputMode="tel"/></label>
+<label>المدينة<input value={courierDraft.city} onChange={e=>setCourierDraft(v=>({...v,city:e.target.value}))}/></label>
+<label>نوع المركبة<input value={courierDraft.vehicle_type} onChange={e=>setCourierDraft(v=>({...v,vehicle_type:e.target.value}))}/></label>
+<label>رقم لوحة المركبة<input value={courierDraft.vehicle_plate} onChange={e=>setCourierDraft(v=>({...v,vehicle_plate:e.target.value}))}/></label>
+</div><small className="tb-profile-note">حالة طلب المندوب: {courierApplication.status}. مستندات الترخيص والتسجيل وحالة المراجعة للعرض فقط ولا يمكن تغييرها من الملف الشخصي.</small></section>}
+<button type="button" className="tb-profile-save" disabled={profileSaving} onClick={()=>void saveAccountProfile()}>{profileSaving?'جارٍ حفظ البيانات...':'حفظ التعديلات'}</button>
+<div className="tb-account-detail"><span>نوع الحساب</span><strong>{accountProfile?.role==='admin'?'إدارة':accountProfile?.role==='merchant'?'تاجر':accountProfile?.role==='courier'?'مندوب':'مشتري'}</strong></div>
+<div className="tb-account-shortcuts"><button type="button" onClick={()=>{setActiveView('account');setAccountTab('orders')}}>متابعة طلباتي</button><button type="button" onClick={()=>{setActiveView('account');setAccountTab('addresses')}}>إدارة العناوين</button></div></div>}</section>}
+     {activeView==='favorites'&&<section className="tb-account-page tb-shortcut-page" dir="rtl"><header className="tb-account-header"><div><small>TOOR BE</small><h1>المفضلة</h1></div><button type="button" onClick={()=>setActiveView('home')} aria-label="إغلاق"><X size={19}/></button></header>{accountLoading?<div className="tb-account-empty">جارٍ تحميل المفضلة...</div>:accountFavorites.length?<div className="tb-account-favorites">{accountFavorites.map(product=><button type="button" key={product.id} onClick={()=>{setActiveView('home');openProduct(product)}}><span>{product.product_images?.[0]?.image_url?<img src={product.product_images[0].image_url} alt=""/>:null}</span><strong>{product.name}</strong><small>{Number(product.price_jod).toFixed(2)} د.أ</small></button>)}</div>:<p className="tb-account-empty">لم تضف منتجات إلى المفضلة بعد.</p>}</section>}
     {activeView==='notifications'&&<section className="tb-account-page tb-shortcut-page" dir="rtl"><header className="tb-account-header"><div><small>TOOR BE</small><h1>الإشعارات</h1></div><button type="button" onClick={()=>setActiveView('home')} aria-label="إغلاق"><X size={19}/></button></header>{accountLoading?<div className="tb-account-empty">جارٍ تحميل الإشعارات...</div>:accountNotifications.length?accountNotifications.map(item=><button type="button" className={'tb-account-notification'+(!item.read_at?' unread':'')} key={item.id} onClick={()=>void handleNotificationClick(item)}><strong>{item.title}</strong><span>{item.body}</span><small>{new Date(item.created_at).toLocaleString('ar-JO')}</small></button>):<p className="tb-account-empty">لا توجد إشعارات حالياً.</p>}</section>}
     {activeView==='order-detail'&&selectedOrder&&<section className="tb-account-page tb-order-detail-page" dir="rtl"><header className="tb-account-header"><div><small>TOOR BE · متابعة الطلب</small><h1>طلب #{selectedOrder.order_number}</h1></div><button type="button" onClick={()=>setActiveView('account')} aria-label="رجوع"><X size={19}/></button></header>{orderDetailLoading?<div className="tb-account-empty">جارٍ تحميل تفاصيل الطلب...</div>:<><section className="tb-order-delivery-code"><div><span>رمز التسليم للمندوب</span><small>أظهر هذا الرمز للمندوب عند استلام الطلب فقط.</small></div>{['delivered','cancelled','returned'].includes(selectedOrder.status)?<strong className="tb-order-code-closed">انتهت الحاجة إلى رمز التسليم</strong>:orderDeliveryOtp?<strong className="tb-order-code-value" dir="ltr">{orderDeliveryOtp}</strong>:<p>لا يتوفر رمز محفوظ لهذا الطلب. الطلبات السابقة لتفعيل حفظ الرمز لا يمكن استعادة رموزها.</p>}</section><div className="tb-order-detail-summary"><span>حالة الطلب</span><strong>{orderStatusLabel(selectedOrder.status)}</strong><div><small>الإجمالي</small><b>{Number(selectedOrder.total_jod).toFixed(2)} د.أ</b></div><small>{new Date(selectedOrder.placed_at||selectedOrder.created_at).toLocaleString('ar-JO')}</small></div><section className="tb-order-timeline"><h2>مراحل اكتمال الطلب</h2>{([{key:'placed',label:'تم استلام الطلب',desc:'وصل طلبك إلى TOOR BE'},{key:'confirmed',label:'تم تأكيد الطلب',desc:'بدأ التاجر تجهيز المنتجات'},{key:'at_hub',label:'وصل إلى مركز التجهيز',desc:'تم تجهيز الشحنة لاستلام المندوب'},{key:'out_for_delivery',label:'خرج للتوصيل',desc:'استلم المندوب الشحنة وهي في الطريق إليك'},{key:'delivered',label:'تم التسليم',desc:'اكتمل توصيل الطلب'}] as const).map((stage,index)=>{const current=['placed','confirmed','at_hub','out_for_delivery','delivered'].indexOf(selectedOrder.status);const eventType=({placed:'order_placed',confirmed:'merchant_item_accepted',at_hub:'shipment_at_hub',out_for_delivery:'shipment_out_for_delivery',delivered:'shipment_delivered'} as Record<string,string>)[stage.key];const done=current>=index||orderEvents.some(event=>event.event_type===eventType);return <div className={'tb-order-stage'+(done?' completed':'')} key={stage.key}><span className="tb-order-stage-mark">{done?'✓':index+1}</span><div><strong>{stage.label}</strong><small>{stage.desc}</small>{orderEvents.filter(event=>event.event_type===eventType).map(event=><small key={event.id}>{event.description||'تم تحديث الحالة'} · {new Date(event.created_at).toLocaleString('ar-JO')}</small>)}</div></div>})}</section><section className="tb-order-courier"><h2>بيانات المندوب</h2>{orderShipment?.courier_id?<><strong>{orderShipment.courier?.full_name||'تم إسناد الطلب إلى مندوب'}</strong>{orderShipment.courier?.phone&&<a href={'tel:'+orderShipment.courier.phone}>{orderShipment.courier.phone}</a>}<small>{orderShipment.picked_up_at?'تم استلام الشحنة من المندوب':'تم إسناد الشحنة للمندوب'}</small></>:<p>سيظهر اسم المندوب هنا بعد إسناد الطلب إليه.</p>}</section><section className="tb-order-items-detail"><h2>محتويات الطلب</h2>{selectedOrder.order_items?.map((item,index)=><div className="tb-account-order-item" key={`${selectedOrder.id}-${index}`}>{item.product_image_url&&<img src={item.product_image_url} alt=""/>}<span>{item.product_name} × {item.quantity}</span><b>{Number(item.line_total_jod).toFixed(2)} د.أ</b></div>)}<div><span>مجموع المنتجات</span><b>{Number(selectedOrder.subtotal_jod).toFixed(2)} د.أ</b></div><div><span>خصم المنتجات</span><b>− {Number(selectedOrder.discount_jod).toFixed(2)} د.أ</b></div><div><span>التوصيل</span><b>{Number(selectedOrder.delivery_fee_jod).toFixed(2)} د.أ</b></div><div className="tb-order-detail-total"><span>الإجمالي</span><b>{Number(selectedOrder.total_jod).toFixed(2)} د.أ</b></div></section></>}</section>}
-    {activeView==='account'&&<section className="tb-account-page" dir="rtl"><header className="tb-account-header"><div><small>TOOR BE</small><h1>حسابي</h1></div><button type="button" onClick={()=>setActiveView('home')} aria-label="إغلاق"><X size={19}/></button></header>{accountLoading?<div className="tb-account-empty">جارٍ تحميل بيانات حسابك...</div>:<><div className="tb-account-welcome"><div className="tb-account-avatar"><UserRound size={25}/></div><div><strong>{accountProfile?.full_name||'مرحباً بك'}</strong><small>{accountEmail}</small><small>{accountProfile?.role==='admin'?'مدير المنصة':accountProfile?.role==='merchant'?'حساب تاجر':accountProfile?.role==='courier'?'حساب مندوب':'حساب مشتري'}</small></div></div>{['admin','merchant','courier'].includes(accountProfile?.role||'')&&<button type="button" className="tb-account-dashboard-link" onClick={openDashboard}>فتح لوحة التحكم <ArrowRight size={15}/></button>}<div className="tb-account-tabs">{([{id:'profile',label:'حسابي'},{id:'orders',label:'طلباتي'},{id:'favorites',label:'المفضلة'},{id:'addresses',label:'عناويني'},{id:'notifications',label:'الإشعارات'}] as const).map(tab=><button type="button" key={tab.id} className={accountTab===tab.id?'selected':''} onClick={()=>setAccountTab(tab.id)}>{tab.label}{tab.id==='notifications'&&accountNotifications.some(item=>!item.read_at)?<i/>:null}</button>)}</div>{accountTab==='profile'&&<div className="tb-account-panel"><h2>البيانات الشخصية</h2><div className="tb-profile-edit-grid">
+    {activeView==='account'&&<section className="tb-account-page" dir="rtl"><header className="tb-account-header"><div><small>TOOR BE</small><h1>حسابي</h1></div><button type="button" onClick={()=>setActiveView('home')} aria-label="إغلاق"><X size={19}/></button></header>{accountLoading?<div className="tb-account-empty">جارٍ تحميل بيانات حسابك...</div>:<><div className="tb-account-welcome"><div className="tb-account-avatar"><UserRound size={25}/></div><div><strong>{accountProfile?.full_name||'مرحباً بك'}</strong><small>{accountEmail}</small><small>{accountProfile?.role==='admin'?'مدير المنصة':accountProfile?.role==='merchant'?'حساب تاجر':accountProfile?.role==='courier'?'حساب مندوب':'حساب مشتري'}</small></div></div>{['admin','merchant','courier'].includes(accountProfile?.role||'')&&<button type="button" className="tb-account-dashboard-link" onClick={openDashboard}>فتح لوحة التحكم <ArrowRight size={15}/></button>}<button type="button" className="tb-account-dashboard-link" onClick={()=>{setActiveView('account-settings');void loadAccount()}}>إعدادات الحساب <ArrowRight size={15}/></button><div className="tb-account-tabs">{([{id:'orders',label:'طلباتي'},{id:'favorites',label:'المفضلة'},{id:'addresses',label:'عناويني'},{id:'notifications',label:'الإشعارات'}] as const).map(tab=><button type="button" key={tab.id} className={accountTab===tab.id?'selected':''} onClick={()=>setAccountTab(tab.id)}>{tab.label}{tab.id==='notifications'&&accountNotifications.some(item=>!item.read_at)?<i/>:null}</button>)}</div><div className="tb-profile-edit-grid">
 <label>الاسم الكامل<input value={profileDraft.full_name} onChange={e=>setProfileDraft(v=>({...v,full_name:e.target.value}))} placeholder="الاسم الكامل"/></label>
 <label>رقم الهاتف<input value={profileDraft.phone} onChange={e=>setProfileDraft(v=>({...v,phone:e.target.value}))} inputMode="tel" placeholder="رقم الهاتف"/></label>
 <label>البريد الإلكتروني<input value={profileDraft.email} onChange={e=>setProfileDraft(v=>({...v,email:e.target.value}))} type="email" placeholder="البريد الإلكتروني"/></label>
@@ -410,11 +448,11 @@ export default function EmptyPlatform() {
     {authOpen&&<div className="tb-modal-backdrop" onClick={()=>setAuthOpen(false)}><section className="tb-modal" onClick={e=>e.stopPropagation()}>
       <button className="tb-icon" onClick={()=>setAuthOpen(false)} aria-label="إغلاق"><X/></button>
       <h2>{authMode==='signin'?'تسجيل الدخول':'إنشاء حساب جديد'}</h2>
-      {authMode==='signup'&&<><input className="tb-field" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="الاسم الكامل"/><select className="tb-field" value={role} onChange={e=>setRole(e.target.value)}><option value="buyer">مشتري</option><option value="merchant">تاجر</option><option value="courier">مندوب</option></select></>}
+      {authMode==='signup'&&<><input className="tb-field" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="الاسم الكامل"/><select className="tb-field" value={role} onChange={e=>setRole(e.target.value)}><option value="buyer">مشتري</option><option value="merchant">تاجر</option><option value="courier">مندوب</option></select><select className="tb-field" value={signupGender} onChange={e=>setSignupGender(e.target.value as 'male'|'female'|'')}><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></>}
       <input className="tb-field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني"/>
       <input className="tb-field" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="كلمة المرور"/>
       {message&&<p className="tb-muted">{message}</p>}
-      <div className="tb-modal-actions"><button className="tb-primary" disabled={authBusy} onClick={()=>void submitAuth()}>{authBusy?'جارٍ التنفيذ...':authMode==='signin'?'دخول':'إنشاء الحساب'}</button><button className="tb-link" onClick={()=>{setAuthMode(authMode==='signin'?'signup':'signin');setMessage('')}}>{authMode==='signin'?'إنشاء حساب':'لديك حساب؟ دخول'}</button></div>
+      <div className="tb-modal-actions"><button className="tb-primary" disabled={authBusy} onClick={()=>void submitAuth()}>{authBusy?'جارٍ التنفيذ...':authMode==='signin'?'دخول':'إنشاء الحساب'}</button><button className="tb-link" onClick={()=>{setAuthMode(authMode==='signin'?'signup':'signin');setMessage('');setSignupGender('')}}>{authMode==='signin'?'إنشاء حساب':'لديك حساب؟ دخول'}</button></div>
     </section></div>}
   </main>
 }
