@@ -51,12 +51,17 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const [productFiles,setProductFiles]=useState<File[]>([])
   const [showProductForm,setShowProductForm]=useState(false)
   const [adDraft,setAdDraft]=useState<Array<{body:string;color:string}>>([{body:'',color:'#e8e2d9'}])
+  const [mediaBanners,setMediaBanners]=useState<Array<{id:string;image_url:string;title:string;subtitle:string;link_url:string;display_seconds:number;sort_order:number}>>([])
+  const [videoAd,setVideoAd]=useState<{video_url:string;storage_path:string|null;is_active:boolean;link_url:string|null}|null>(null)
+  const [imageAdFiles,setImageAdFiles]=useState<File[]>([])
+  const [videoAdFile,setVideoAdFile]=useState<File|null>(null)
+  const [mediaBusy,setMediaBusy]=useState(false)
 
   const load=useCallback(async()=>{
     setBusy(true)
     try{
       if(role==='admin'){
-        const [profiles,stores,productCount,orders,merchantPending,courierPending,appsM,appsC,orderRows,reportRows,ads,draftRows,settlementRows,requestRows]=await Promise.all([
+        const [profiles,stores,productCount,orders,merchantPending,courierPending,appsM,appsC,orderRows,reportRows,ads,draftRows,settlementRows,requestRows,bannerRows,videoRow]=await Promise.all([
           client.from('profiles').select('id',{count:'exact',head:true}),
           client.from('stores').select('id',{count:'exact',head:true}),
           client.from('products').select('id',{count:'exact',head:true}),
@@ -70,7 +75,9 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
           client.from('platform_settings').select('value').eq('key','home_text_ads').maybeSingle(),
           client.from('products').select('id,name,sku,price_jod,stock_quantity,status,category_id,created_at,stores(name,owner_id),product_images(image_url)').eq('status','draft').order('created_at',{ascending:true}).limit(100),
           client.from('settlements').select('id,store_id,gross_jod,commission_jod,net_jod,status,period_start,period_end,paid_at,stores(name)').order('period_start',{ascending:false}).limit(100),
-          client.from('settlement_requests' as any).select('id,requester_id,requester_role,store_id,week_start,week_end,gross_jod,commission_jod,net_jod,status,admin_note,requested_at,profiles!settlement_requests_requester_id_fkey(full_name),stores!settlement_requests_store_id_fkey(name)').order('requested_at',{ascending:false}).limit(100)
+          client.from('settlement_requests' as any).select('id,requester_id,requester_role,store_id,week_start,week_end,gross_jod,commission_jod,net_jod,status,admin_note,requested_at,profiles!settlement_requests_requester_id_fkey(full_name),stores!settlement_requests_store_id_fkey(name)').order('requested_at',{ascending:false}).limit(100),
+          client.from('ad_banners').select('id,image_url,title,subtitle,link_url,display_seconds,sort_order').order('sort_order'),
+          client.from('ad_video_settings').select('video_url,storage_path,is_active,link_url').eq('id',true).maybeSingle()
         ])
         setStats([{label:'الحسابات',value:profiles.count||0,icon:'users'},{label:'المتاجر',value:stores.count||0,icon:'store'},{label:'المنتجات',value:productCount.count||0,icon:'package'},{label:'الطلبات',value:orders.count||0,icon:'orders'},{label:'طلبات التجار',value:merchantPending.count||0,icon:'merchant'},{label:'طلبات المناديب',value:courierPending.count||0,icon:'courier'}])
         setMerchantApps((appsM.data||[]) as MerchantApplication[]);setCourierApps((appsC.data||[]) as CourierApplication[])
@@ -78,6 +85,8 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
         setPendingProducts((draftRows.data||[]) as unknown as ProductRow[]);setSettlements((settlementRows.data||[]) as unknown as Settlement[]);setSettlementRequests((requestRows.data||[]) as unknown as SettlementRequest[]);const requesterIds=Array.from(new Set(((requestRows.data||[]) as any[]).map(row=>row.requester_id)));if(requesterIds.length){const {data:payouts}=await client.from('payout_accounts' as any).select('*').in('user_id',requesterIds);setAdminPayoutAccounts(Object.fromEntries(((payouts||[]) as unknown as PayoutAccount[]).map(row=>[row.user_id,row])))}
         const rows=Array.isArray(ads.data?.value)?ads.data.value as Array<{body?:string;color?:string}>:[]
         setAdDraft(rows.length?rows.map(row=>({body:row.body||'',color:row.color||'#e8e2d9'})):[{body:'',color:'#e8e2d9'}])
+        setMediaBanners((bannerRows.data||[]) as typeof mediaBanners)
+        setVideoAd(videoRow.data?videoRow.data as typeof videoAd:null)
       }else if(role==='merchant'){
         const {data:storeRow}=await client.from('stores').select('id,name,status,commission_percent').eq('owner_id',userId).maybeSingle()
         if(storeRow){
@@ -131,6 +140,62 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
       if(error){notify('تعذر رفض الطلب: '+error.message);return}
     }
     notify(approve?'تم اعتماد الطلب':'تم رفض الطلب');void load()
+  }
+  const uploadAdImages=async()=>{
+    if(!imageAdFiles.length)return
+    if(mediaBanners.length+imageAdFiles.length>10){notify('الحد الأعلى 10 صور إعلانية إجمالاً');return}
+    setMediaBusy(true)
+    try{
+      const uploaded:Array<{image_url:string;title:string;subtitle:string;link_url:string;display_seconds:number;sort_order:number;created_by:string}>=[]
+      for(let index=0;index<imageAdFiles.length;index++){
+        const file=imageAdFiles[index],extension=file.name.split('.').pop()?.toLowerCase()||'jpg'
+        const path=`banners/${userId}/${Date.now()}-${index}.${extension}`
+        const {error:uploadError}=await client.storage.from('ad-media').upload(path,file,{upsert:false,contentType:file.type})
+        if(uploadError)throw uploadError
+        const {data:publicData}=client.storage.from('ad-media').getPublicUrl(path)
+        uploaded.push({image_url:publicData.publicUrl,title:'',subtitle:'',link_url:'',display_seconds:4,sort_order:mediaBanners.length+index,created_by:userId})
+      }
+      const {data,error}=await client.from('ad_banners').insert(uploaded).select('id,image_url,title,subtitle,link_url,display_seconds,sort_order')
+      if(error)throw error
+      setMediaBanners(old=>[...old,...((data||[]) as typeof mediaBanners)]);setImageAdFiles([]);notify('تم رفع الصور الإعلانية بنجاح')
+    }catch(error){notify('تعذر رفع الصور: '+(error instanceof Error?error.message:'خطأ غير معروف'))}
+    finally{setMediaBusy(false)}
+  }
+  const removeAdImage=async(item:typeof mediaBanners[number])=>{
+    if(!window.confirm('هل تريد إزالة هذا الإعلان المصور؟'))return
+    const {error}=await client.from('ad_banners').delete().eq('id',item.id)
+    if(error){notify('تعذر حذف الإعلان: '+error.message);return}
+    const marker='/storage/v1/object/public/ad-media/'
+    const path=item.image_url.includes(marker)?decodeURIComponent(item.image_url.split(marker)[1].split('?')[0]):''
+    if(path)await client.storage.from('ad-media').remove([path])
+    setMediaBanners(old=>old.filter(row=>row.id!==item.id));notify('تم حذف الإعلان المصور')
+  }
+  const saveVideoAd=async()=>{
+    if(!videoAdFile&&!videoAd?.video_url){notify('اختر ملف فيديو أولاً');return}
+    setMediaBusy(true)
+    try{
+      let video_url=videoAd?.video_url||'',storage_path=videoAd?.storage_path||null
+      if(videoAdFile){
+        const extension=videoAdFile.name.split('.').pop()?.toLowerCase()||'mp4'
+        const path=`videos/${userId}/${Date.now()}.${extension}`
+        const {error:uploadError}=await client.storage.from('ad-media').upload(path,videoAdFile,{upsert:false,contentType:videoAdFile.type})
+        if(uploadError)throw uploadError
+        const {data:publicData}=client.storage.from('ad-media').getPublicUrl(path);video_url=publicData.publicUrl;storage_path=path
+      }
+      const {error}=await client.from('ad_video_settings').upsert({id:true,video_url,storage_path,is_active:true,link_url:videoAd?.link_url||'',created_by:userId,updated_at:new Date().toISOString()})
+      if(error)throw error
+      if(videoAd?.storage_path&&storage_path!==videoAd.storage_path)await client.storage.from('ad-media').remove([videoAd.storage_path])
+      setVideoAd({video_url,storage_path,is_active:true,link_url:videoAd?.link_url||''});setVideoAdFile(null);notify('تم حفظ إعلان الفيديو')
+    }catch(error){notify('تعذر حفظ الفيديو: '+(error instanceof Error?error.message:'خطأ غير معروف'))}
+    finally{setMediaBusy(false)}
+  }
+  const removeVideoAd=async()=>{
+    if(!videoAd)return
+    if(!window.confirm('هل تريد إزالة إعلان الفيديو الحالي؟'))return
+    const {error}=await client.from('ad_video_settings').upsert({id:true,video_url:'',storage_path:null,is_active:false,link_url:'',created_by:userId,updated_at:new Date().toISOString()})
+    if(error){notify('تعذر إزالة إعلان الفيديو: '+error.message);return}
+    if(videoAd.storage_path)await client.storage.from('ad-media').remove([videoAd.storage_path])
+    setVideoAd(null);setVideoAdFile(null);notify('تمت إزالة إعلان الفيديو')
   }
   const saveAds=async()=>{
     const entries=adDraft.filter(row=>row.body.trim()).map(row=>({body:row.body.trim(),color:row.color,kind:'store'}))
@@ -243,7 +308,15 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
       {role==='admin'&&tab==='orders'&&<section className="tb-dashboard-panel"><h2><Package size={17}/> متابعة الطلبات</h2>{recentOrders.map(order=><div className="tb-dashboard-row" key={order.id}><div><strong>#{order.order_number}</strong><small>{new Date(order.created_at).toLocaleString('ar-JO')}</small></div><span>{statusText[order.status]||order.status}</span><b>{money(order.total_jod)}</b></div>)}</section>}
       {role==='admin'&&tab==='support'&&<section className="tb-dashboard-panel"><h2><Bell size={17}/> بلاغات الدعم</h2>{reports.map(report=><article className="tb-dashboard-application" key={report.id}><div><strong>{report.subject}</strong><small>{report.category} · {report.priority==='urgent'?'عاجل':report.priority==='high'?'أولوية مرتفعة':'عادي'}</small><small>{new Date(report.created_at).toLocaleDateString('ar-JO')} · {report.status}</small></div><div><button type="button" onClick={()=>void updateReport(report.id,'in_progress')}>قيد المعالجة</button><button type="button" onClick={()=>void updateReport(report.id,'resolved')}>إغلاق البلاغ</button></div></article>)}{!reports.length&&<p className="tb-dashboard-empty">لا توجد بلاغات مفتوحة.</p>}</section>}
       {role==='admin'&&tab==='settlements'&&<section className="tb-dashboard-panel"><h2><Wallet size={17}/> طلبات التسوية الأسبوعية</h2>{settlementRequests.map(row=><article className="tb-dashboard-settlement" key={row.id}><strong>{row.profiles?.full_name||'حساب'} · {row.requester_role==='merchant'?'تاجر':'مندوب'} · {row.stores?.name||''}</strong><small>{row.week_start} — {row.week_end} · {new Date(row.requested_at).toLocaleString('ar-JO')}</small><div><span>الإجمالي {money(row.gross_jod)}</span><span>العمولة {money(row.commission_jod)}</span><b>الصافي {money(row.net_jod)}</b></div>{adminPayoutAccounts[row.requester_id]&&<small>التحويل: {adminPayoutAccounts[row.requester_id].payout_method==='cliq'?'كليك':'محفظة'} · {adminPayoutAccounts[row.requester_id].cliq_alias||adminPayoutAccounts[row.requester_id].wallet_phone} · {adminPayoutAccounts[row.requester_id].account_holder_name}</small>}<small>الحالة: {statusText[row.status]||row.status} {row.admin_note||''}</small>{row.status==='pending'&&<><textarea rows={2} value={settlementNote} onChange={e=>setSettlementNote(e.target.value)} placeholder="ملاحظة للإدارة (اختياري)"/><div className="tb-dashboard-actions"><button type="button" onClick={()=>void reviewSettlement(row,true)}>موافقة</button><button type="button" className="danger" onClick={()=>void reviewSettlement(row,false)}>رفض</button></div></>}{row.status==='approved'&&<button type="button" onClick={()=>void paySettlement(row)}>تأكيد التحويل وإرسال الإشعار</button>}</article>)}{!settlementRequests.length&&<p className="tb-dashboard-empty">لا توجد طلبات تسوية.</p>}<h2>التسويات المسجلة</h2>{settlements.map(row=><article className="tb-dashboard-settlement" key={row.id}><strong>{row.stores?.name||'متجر'}</strong><small>{row.period_start} — {row.period_end}</small><div><span>المبيعات {money(row.gross_jod)}</span><span>العمولة {money(row.commission_jod)}</span><b>صافي المستحق {money(row.net_jod)}</b></div><div className="tb-dashboard-actions">{row.status==='paid'?<span className="tb-dashboard-paid">تم الدفع</span>:<button type="button" onClick={()=>void markSettlementPaid(row.id)}>تأكيد دفع التسوية</button>}</div></article>)}{!settlements.length&&<p className="tb-dashboard-empty">لا توجد تسويات مسجلة.</p>}</section>}
-      {role==='admin'&&tab==='ads'&&<section className="tb-dashboard-panel"><h2><Bell size={17}/> إدارة الإعلان الكتابي</h2><p className="tb-dashboard-help">يظهر نص الإعلان كاملاً في منتصف الشريط أسفل إعلانات الصور والفيديو، ويؤدي الضغط عليه إلى المتجر.</p>{adDraft.map((row,index)=><div className="tb-dashboard-ad" key={index}><textarea rows={2} value={row.body} onChange={e=>setAdDraft(old=>old.map((item,i)=>i===index?{...item,body:e.target.value}:item))} placeholder="نص الإعلان"/><input aria-label="لون النص" type="color" value={row.color} onChange={e=>setAdDraft(old=>old.map((item,i)=>i===index?{...item,color:e.target.value}:item))}/><button type="button" onClick={()=>setAdDraft(old=>old.length>1?old.filter((_,i)=>i!==index):[{body:'',color:'#e8e2d9'}])}>حذف</button></div>)}<div className="tb-dashboard-actions"><button type="button" onClick={()=>setAdDraft(old=>[...old,{body:'',color:'#e8e2d9'}])}><Plus size={16}/> إضافة إعلان</button><button type="button" className="primary" onClick={()=>void saveAds()}>حفظ وإرسال الإشعارات</button></div></section>}
+      {role==='admin'&&tab==='ads'&&<>
+<section className="tb-dashboard-panel"><h2><Bell size={17}/> إدارة إعلانات الصور والفيديو</h2>
+<div className="tb-dashboard-ad-media-block"><strong>إعلانات الصور · حتى 10 صور</strong><p className="tb-dashboard-help">اختر حتى 10 صور دفعة واحدة. الحد الأقصى الإجمالي 10 صور إعلانية.</p><label className="tb-dashboard-upload"><ImagePlus size={18}/><span>اختيار الصور الإعلانية</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={e=>setImageAdFiles(Array.from(e.target.files||[]).filter(file=>file.type.startsWith('image/')).slice(0,Math.max(0,10-mediaBanners.length)))}/><small>{imageAdFiles.length} / {Math.max(0,10-mediaBanners.length)}</small></label>
+{imageAdFiles.length>0&&<div className="tb-dashboard-file-list">{imageAdFiles.map((file,index)=><div key={index}><span>{file.name}</span><button type="button" onClick={()=>setImageAdFiles(old=>old.filter((_,i)=>i!==index))}><Trash2 size={14}/></button></div>)}</div>}
+<button type="button" className="primary" disabled={mediaBusy||!imageAdFiles.length} onClick={()=>void uploadAdImages()}>{mediaBusy?'جارٍ الرفع...':'رفع الصور المختارة'}</button>
+<div className="tb-dashboard-ad-gallery">{mediaBanners.map(item=><article key={item.id}><img src={item.image_url} alt={item.title||'إعلان مصور'}/><button type="button" className="danger" onClick={()=>void removeAdImage(item)}><Trash2 size={14}/> إزالة</button></article>)}</div>{!mediaBanners.length&&<p className="tb-dashboard-empty">لا توجد إعلانات صور حالياً.</p>}</div>
+<div className="tb-dashboard-ad-media-block"><strong>إعلان الفيديو</strong><label className="tb-dashboard-upload"><ImagePlus size={18}/><span>اختيار ملف فيديو</span><input type="file" accept="video/mp4,video/webm,video/ogg" onChange={e=>setVideoAdFile(e.target.files?.[0]||null)}/><small>{videoAdFile?.name||(videoAd?.is_active?'فيديو منشور':'لم يتم اختيار فيديو')}</small></label>{videoAd?.video_url&&<video className="tb-dashboard-ad-video-preview" src={videoAd.video_url} controls playsInline/>}<div className="tb-dashboard-actions"><button type="button" className="primary" disabled={mediaBusy||(!videoAdFile&&!videoAd?.video_url)} onClick={()=>void saveVideoAd()}>{mediaBusy?'جارٍ الحفظ...':'حفظ ونشر الفيديو'}</button>{videoAd?.is_active&&<button type="button" className="danger" onClick={()=>void removeVideoAd()}>إزالة الفيديو</button>}</div></div>
+</section>
+<section className="tb-dashboard-panel"><h2><Bell size={17}/> إدارة الإعلان الكتابي</h2><p className="tb-dashboard-help">يظهر نص الإعلان أسفل إعلانات الصور والفيديو.</p>{adDraft.map((row,index)=><div className="tb-dashboard-ad" key={index}><textarea rows={2} value={row.body} onChange={e=>setAdDraft(old=>old.map((item,i)=>i===index?{...item,body:e.target.value}:item))} placeholder="نص الإعلان"/><input aria-label="لون النص" type="color" value={row.color} onChange={e=>setAdDraft(old=>old.map((item,i)=>i===index?{...item,color:e.target.value}:item))}/><button type="button" onClick={()=>setAdDraft(old=>old.length>1?old.filter((_,i)=>i!==index):[{body:'',color:'#e8e2d9'}])}>حذف</button></div>)}<div className="tb-dashboard-actions"><button type="button" onClick={()=>setAdDraft(old=>[...old,{body:'',color:'#e8e2d9'}])}><Plus size={16}/> إضافة إعلان</button><button type="button" className="primary" onClick={()=>void saveAds()}>حفظ وإرسال الإشعارات</button></div></section></>}
       {role==='merchant'&&<><section className="tb-dashboard-panel tb-dashboard-store"><h2><Store size={17}/> {store?.name||'متجرك'}</h2>{store?<div className="tb-dashboard-store-meta"><span>حالة المتجر: {store.status}</span><span>العمولة: {Number(store.commission_percent).toFixed(1)}%</span><span>عدد المنتجات: {products.length}</span><span>بانتظار مراجعة الإدارة: {products.filter(item=>item.status==='draft').length}</span></div>:<p>لا يوجد متجر معتمد مرتبط بهذا الحساب بعد.</p>}</section>{tab==='orders'&&<section className="tb-dashboard-panel"><h2><ClipboardList size={17}/> طلبات متجرك</h2>{merchantOrders.map(item=><article className="tb-dashboard-order-item" key={item.id}><div><strong>{item.product_name} × {item.quantity}</strong><small>طلب #{item.orders?.order_number||item.order_id.slice(0,8)} · {money(item.line_total_jod)}</small><small>حالة الطلب: {statusText[item.orders?.status||'']||item.orders?.status||'—'} · التجهيز: {statusText[item.merchant_status]||item.merchant_status||'جديد'}</small><small>التوصيل: {item.orders?.shipments?.[0]?statusText[item.orders.shipments[0].status]||item.orders.shipments[0].status:'بانتظار إسناد المندوب'}</small></div><div className="tb-dashboard-actions compact">{item.merchant_status==='new'&&<><button type="button" onClick={()=>void updateMerchantStatus(item,'accepted')}>قبول</button><button type="button" className="danger" onClick={()=>void updateMerchantStatus(item,'rejected')}>تعذر التوفير</button></>}{item.merchant_status==='accepted'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'preparing')}>بدء التجهيز</button>}{item.merchant_status==='preparing'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'ready_for_pickup')}>جاهز للاستلام</button>}</div></article>)}{!merchantOrders.length&&<p className="tb-dashboard-empty">لا توجد طلبات لمنتجات متجرك.</p>}</section>}{tab==='products'&&<section className="tb-dashboard-panel"><div className="tb-dashboard-panel-title"><h2><Boxes size={17}/> منتجات المتجر</h2><button type="button" onClick={()=>setShowProductForm(value=>!value)}><Plus size={16}/> إضافة منتج</button></div>{showProductForm&&<div className="tb-dashboard-product-form">
         <label>اسم المنتج<input placeholder="مثال: بنطال جينز" value={productDraft.name} onChange={e=>setProductDraft(v=>({...v,name:e.target.value}))}/></label>
         <label>رمز المنتج (اختياري)<input placeholder="SKU" value={productDraft.sku} onChange={e=>setProductDraft(v=>({...v,sku:e.target.value}))}/></label>
