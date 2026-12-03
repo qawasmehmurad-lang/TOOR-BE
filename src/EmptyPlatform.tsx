@@ -29,6 +29,8 @@ export default function EmptyPlatform() {
   const [textAdIndex,setTextAdIndex]=useState(0)
   const [textAdVisible,setTextAdVisible]=useState(true)
   const [products,setProducts]=useState<Product[]>([])
+  const [trendGroups,setTrendGroups]=useState<Array<{id:string;name:string;products:Array<Product & {sales:number;reviewCount:number;ratingPercent:number;comments:ProductReview[]}>}>>([])
+  const [trendsLoading,setTrendsLoading]=useState(false)
   const [page,setPage]=useState(0)
   const [hasMore,setHasMore]=useState(true)
   const [loading,setLoading]=useState(false)
@@ -51,7 +53,7 @@ export default function EmptyPlatform() {
   const [selectedSize,setSelectedSize]=useState('')
   const [selectedOptionValue,setSelectedOptionValue]=useState('')
   const [cartCount,setCartCount]=useState(0)
-  const [activeView,setActiveView]=useState<'home'|'cart'|'account'|'account-settings'|'favorites'|'notifications'|'order-detail'|'dashboard'>('home')
+  const [activeView,setActiveView]=useState<'home'|'trends'|'cart'|'account'|'account-settings'|'favorites'|'notifications'|'order-detail'|'dashboard'>('home')
   const [cartLines,setCartLines]=useState<CartLine[]>([])
   const [cartLoading,setCartLoading]=useState(false)
   const [checkoutOpen,setCheckoutOpen]=useState(false)
@@ -150,6 +152,41 @@ export default function EmptyPlatform() {
     return()=>{alive=false}
   },[])
 
+  useEffect(()=>{
+    if(activeView!=='trends'||!supabase)return
+    let alive=true
+    const loadTrends=async()=>{
+      setTrendsLoading(true)
+      const [productResult,categoryResult,salesResult,reviewResult]=await Promise.all([
+        supabase!.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,category_id,product_images(image_url,sort_order)').eq('status','active').gt('stock_quantity',0).limit(240),
+        supabase!.from('categories').select('id,parent_id,name_ar,name_en,sort_order').eq('is_active',true).order('sort_order'),
+        supabase!.from('order_items').select('product_id,quantity,orders!inner(status)').eq('orders.status','delivered').limit(5000),
+        supabase!.from('product_reviews').select('id,product_id,rating,review_text,created_at,profiles!product_reviews_user_id_fkey(full_name)').eq('is_approved',true).order('created_at',{ascending:false}).limit(3000)
+      ])
+      if(!alive)return
+      if(productResult.error){setTrendGroups([]);setTrendsLoading(false);return}
+      const sales=new Map<string,number>()
+      for(const row of salesResult.data||[])sales.set(row.product_id,(sales.get(row.product_id)||0)+Number(row.quantity||0))
+      const reviews=new Map<string,ProductReview[]>()
+      for(const row of (reviewResult.data||[]) as unknown as ProductReview[]){if(!row.product_id)continue;const list=reviews.get(row.product_id)||[];list.push(row);reviews.set(row.product_id,list)}
+      const categories=new Map((categoryResult.data||[]).map(row=>[row.id,row]))
+      const groups=new Map<string,{name:string;products:Array<Product & {sales:number;reviewCount:number;ratingPercent:number;comments:ProductReview[]}>}>()
+      for(const raw of productResult.data||[]){
+        const product=raw as unknown as Product & {category_id:string|null}
+        const category=categories.get(product.category_id||'')
+        const groupId=product.category_id||'uncategorized'
+        const comments=reviews.get(product.id)||[]
+        const average=comments.length?comments.reduce((sum,item)=>sum+Number(item.rating||0),0)/comments.length:0
+        const item={...product,sales:sales.get(product.id)||0,reviewCount:comments.length,ratingPercent:Math.round(average/5*100),comments}
+        const group=groups.get(groupId)||{name:category?.name_ar||category?.name_en||'منتجات متنوعة',products:[]}
+        group.products.push(item);groups.set(groupId,group)
+      }
+      const result=Array.from(groups.entries()).map(([id,group])=>({id,name:group.name,products:group.products.sort((a,b)=>b.sales-a.sales||b.ratingPercent-a.ratingPercent||b.reviewCount-a.reviewCount)})).filter(group=>group.products.some(item=>item.sales>0||item.reviewCount>0)).sort((a,b)=>Math.max(...b.products.map(item=>item.sales))-Math.max(...a.products.map(item=>item.sales)))
+      setTrendGroups(result);setTrendsLoading(false)
+    }
+    void loadTrends()
+    return()=>{alive=false}
+  },[activeView])
   useEffect(()=>{void loadProducts(true)},[search,buyerGender])
   useEffect(()=>{
     const onScroll=()=>setScrolled(window.scrollY>48)
@@ -344,11 +381,19 @@ export default function EmptyPlatform() {
     <nav className="tb-bottom" aria-label="التنقل الرئيسي">
       <button className={activeView==="home"?"active":""} onClick={()=>setActiveView("home")}><Home/><span>الرئيسية</span></button>
       <button onClick={openStoreFromAd}><Store/><span>المتجر</span></button>
-      <button><Flame className="tb-trends-flame"/><span>TRENDS</span></button>
+      <button className={activeView==="trends"?"active":""} onClick={()=>setActiveView("trends")}><Flame className="tb-trends-flame"/><span>TRENDS</span></button>
       <button className={activeView==="cart"?"active":""} onClick={()=>setActiveView("cart")}><ShoppingBag/><span>السلة</span>{cartCount>0&&<small className="tb-cart-count">{cartCount}</small>}</button>
       <button className={activeView==='account'?'active':''} onClick={openAccount}><UserRound/><span>أنا</span></button>
     </nav>
 
+    {activeView==='trends'&&<section className="tb-trends-page" dir="rtl">
+      <header className="tb-trends-header"><div><small>TOOR BE</small><h1>TRENDS</h1><p>المنتجات الأكثر طلباً وتقييماً</p></div><button type="button" onClick={()=>setActiveView('home')} aria-label="إغلاق"><X size={19}/></button></header>
+      {trendsLoading?<div className="tb-trends-empty">جارٍ تحميل بيانات المبيعات والتقييمات...</div>:trendGroups.length===0?<div className="tb-trends-empty">لا توجد بيانات مبيعات وتقييمات كافية لعرض الترند حالياً.</div>:trendGroups.map(group=><section className="tb-trends-group" key={group.id}>
+        <header><div><h2>{group.name}</h2><small>منتجات من الفئة نفسها</small></div><span className="tb-trends-group-count">{group.products.length} منتج</span></header>
+        <div className="tb-trends-products">{group.products.map(product=>{const image=product.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||product.image_url||'';return <button type="button" className="tb-trends-product" key={product.id} onClick={()=>openProduct(product)}><span className="tb-trends-product-image">{image?<img src={image} alt={product.name} loading="lazy"/>:<span>TOOR BE</span>}</span><strong>{product.name}</strong><b>{Number(product.price_jod).toFixed(2)} د.أ</b><span className="tb-trends-product-metrics"><span>★ {product.reviewCount} تقييم</span><span className="tb-trends-up">↗ {product.ratingPercent}%</span></span><small>{product.sales} عملية بيع</small></button>})}</div>
+        <div className="tb-trends-comments"><div className="tb-trends-comments-title"><strong>تعليقات المشترين</strong><span>تتابع تلقائي ↑</span></div>{group.products.some(product=>product.comments.length>0)?<div className="tb-trends-comments-window"><div className="tb-trends-comments-track">{[0,1].flatMap(copy=>group.products.flatMap(product=>product.comments.map(comment=><article key={copy+'-'+comment.id}><span>★ {comment.rating}/5</span><strong>{comment.profiles?.full_name||'مشتري TOOR BE'}</strong><small>{product.name}</small><p>{comment.review_text||'تقييم من المشتري'}</p></article>)))}</div></div>:<p className="tb-trends-no-comments">ستظهر التعليقات المعتمدة هنا عند توفرها.</p>}</div>
+      </section>)}
+    </section>}
     {activeView==='cart'&&<section className="tb-cart-page" dir="rtl">
       <header className="tb-cart-header"><div><small>TOOR BE</small><h1>{orderConfirmation?'تم استلام طلبك':checkoutOpen?'إتمام الطلب':'سلة التسوق'}</h1></div><button type="button" className="tb-cart-close" onClick={()=>{if(orderConfirmation){setOrderConfirmation(null);setCheckoutOpen(false);setActiveView('home')}else if(checkoutOpen)setCheckoutOpen(false);else setActiveView('home')}} aria-label="رجوع"><X size={19}/></button></header>
       {orderConfirmation?<div className="tb-order-success"><div className="tb-order-success-icon">✓</div><h2>شكراً لطلبك من TOOR BE</h2><p>تم استلام طلبك بنجاح، وسيتم التواصل معك لتجهيز التوصيل.</p><div className="tb-order-number"><span>رقم الطلب</span><strong>{orderConfirmation.order_number}</strong></div><div className="tb-order-number"><span>رمز استلام الطلب</span><strong>{orderConfirmation.delivery_otp}</strong></div>{!orderConfirmation.otp_saved&&<p className="tb-order-otp-save-warning">تعذر حفظ الرمز في تفاصيل الطلب. احتفظ به حتى تسليم الشحنة.</p>}<div className="tb-order-number"><span>رسوم التوصيل</span><strong>{orderConfirmation.delivery_fee_jod.toFixed(2)} د.أ</strong></div><div className="tb-order-total"><span>الإجمالي عند الاستلام</span><strong>{orderConfirmation.total_jod.toFixed(2)} د.أ</strong></div><button type="button" className="tb-cart-checkout" onClick={()=>{setOrderConfirmation(null);setActiveView('home')}}>العودة للرئيسية</button></div>:checkoutOpen?<div className="tb-checkout-content">
