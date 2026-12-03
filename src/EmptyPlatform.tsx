@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, Truck, Video, Megaphone, LoaderCircle, X } from 'lucide-react'
+import { Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, Truck, Video, Megaphone, Flame, LoaderCircle, X } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import './home-rebuild.css'
 
@@ -18,6 +18,8 @@ export default function EmptyPlatform() {
   const [bannerIndex,setBannerIndex]=useState(0)
   const [scrolled,setScrolled]=useState(false)
   const [search,setSearch]=useState('')
+  const [searchOpen,setSearchOpen]=useState(false)
+  const [searchDraft,setSearchDraft]=useState('')
   const [authOpen,setAuthOpen]=useState(false)
   const [authMode,setAuthMode]=useState<'signin'|'signup'>('signin')
   const [email,setEmail]=useState('')
@@ -108,7 +110,7 @@ export default function EmptyPlatform() {
       <div className="tb-header-actions">
         <button className="tb-icon" aria-label="الإشعارات"><Bell size={19}/></button>
         <button className="tb-icon" aria-label="المفضلة"><Heart size={19}/></button>
-        <button className="tb-icon" aria-label="البحث" onClick={()=>document.getElementById('tb-search')?.focus()}><Search size={20}/></button>
+        <button className="tb-icon" aria-label="البحث" onClick={()=>{setSearchDraft(search);setSearchOpen(true)}}><Search size={20}/></button>
       </div>
       <strong className="tb-brand">TOOR BE</strong>
       <button className="tb-icon" aria-label="الحساب" onClick={()=>setAuthOpen(true)}><UserRound size={20}/></button>
@@ -128,6 +130,10 @@ export default function EmptyPlatform() {
           {videoUrl?<video src={videoUrl} autoPlay muted loop playsInline preload="auto"/>:<div className="tb-video-empty"><Video size={32}/><span>مساحة الإعلان المرئي</span><small>يظهر الفيديو المنشور من لوحة الإدارة هنا</small></div>}
         </div>
       </section>
+      <section className="tb-section tb-text-ad" aria-label="الإعلانات الكتابية">
+        <div className="tb-text-ad-track">{[...textAds,...textAds].map((ad,i)=><article className="tb-text-ad-item" key={i}><strong>{ad.title}</strong><span>{ad.body}</span></article>)}</div>
+        {textAds.length===0&&<div className="tb-text-ad-item"><strong>اكتشف الجديد في TOOR BE</strong><span>عروض ومنتجات مختارة تظهر هنا عند نشرها من الإدارة</span></div>}
+      </section>
 
       <section className="tb-section">
         <div className="tb-section-title">انضم إلى مجتمع TOOR BE</div>
@@ -137,16 +143,11 @@ export default function EmptyPlatform() {
         </div>
       </section>
 
-      <section className="tb-section tb-text-ad" aria-label="الإعلانات الكتابية">
-        <div className="tb-text-ad-track">{[...textAds,...textAds].map((ad,i)=><article className="tb-text-ad-item" key={i}><strong>{ad.title}</strong><div>{ad.body}</div><small>{ad.kind==='coupon'?'كوبون فعّال':'إعلان من الإدارة'}</small></article>)}</div>
-        {textAds.length===0&&<div className="tb-text-ad-item"><strong>اكتشف الجديد في TOOR BE</strong><div>عروض ومنتجات مختارة تظهر هنا عند نشرها من الإدارة</div></div>}
-      </section>
-
       {isAdmin&&<section className="tb-admin-text"><strong>إدارة الإعلانات الكتابية</strong><p className="tb-muted">أضف إعلاناً في كل سطر. لا يوجد حد ثابت لعدد الإعلانات.</p><textarea className="tb-field" value={adminText} onChange={e=>setAdminText(e.target.value)} placeholder="اكتب كل إعلان في سطر مستقل"/><button className="tb-primary" onClick={()=>void saveTextAds()}>حفظ الإعلانات</button></section>}
 
       <section className="tb-section">
         <div className="tb-products-head"><div className="tb-section-title">اكتشف المنتجات</div><span className="tb-muted">تصفح مستمر</span></div>
-        <input id="tb-search" className="tb-field" value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج"/>
+        
         <div className="tb-grid">
           {products.map(product=><article className="tb-product" key={product.id}>
             <img className="tb-product-image" src={product.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||''} alt={product.name} loading="lazy"/>
@@ -164,7 +165,7 @@ export default function EmptyPlatform() {
     <nav className="tb-bottom" aria-label="التنقل الرئيسي">
       <button className="active"><Home/><span>الرئيسية</span></button>
       <button><Store/><span>المتجر</span></button>
-      <button><Megaphone/><span>TRENDS</span></button>
+      <button><Flame className="tb-trends-flame"/><span>TRENDS</span></button>
       <button><ShoppingBag/><span>السلة</span></button>
       <button onClick={()=>setAuthOpen(true)}><UserRound/><span>أنا</span></button>
     </nav>
