@@ -133,7 +133,7 @@ export default function EmptyPlatform() {
       const mapped=(data||[]) as unknown as Product[]
       rows=(ids as string[]).map(id=>mapped.find(product=>product.id===id)).filter((item):item is Product=>Boolean(item))
     }else if(idError){
-      let query=supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,target_gender,product_images(image_url,sort_order)').eq('status','active').gt('stock_quantity',0).order('created_at',{ascending:false}).range(next*pageSize,(next+1)*pageSize-1)
+      let query=supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,category_id,target_gender,product_images(image_url,sort_order)').eq('status','active').gt('stock_quantity',0).order('created_at',{ascending:false}).range(next*pageSize,(next+1)*pageSize-1)
       if(search.trim())query=query.ilike('name',`%${search.trim()}%`)
       const {data}=await query;rows=(data||[]) as unknown as Product[]
       if(buyerGender)rows.sort((a,b)=>Number(b.target_gender===buyerGender)-Number(a.target_gender===buyerGender))
@@ -228,7 +228,7 @@ export default function EmptyPlatform() {
     const observer=new IntersectionObserver(entries=>{if(entries[0]?.isIntersecting&&!loading)void loadProducts()},{rootMargin:'500px'})
     observer.observe(node)
     return()=>observer.disconnect()
-  },[hasMore,loading,loadProducts])
+  },[hasMore,loading,loadProducts,activeView])
 
   const loadReviews=async(productId:string)=>{if(!supabase)return;const {data,error}=await supabase.from('product_reviews').select('id,rating,review_text,created_at,profiles!product_reviews_user_id_fkey(full_name)').eq('product_id',productId).eq('is_approved',true).order('created_at',{ascending:false});if(!error)setReviews((data||[]) as unknown as ProductReview[])}
   useEffect(()=>{if(!supabase||!products.length)return;let alive=true;const ids=products.map(product=>product.id);void supabase.from('product_reviews').select('id,product_id,rating,review_text,created_at,profiles!product_reviews_user_id_fkey(full_name)').in('product_id',ids).eq('is_approved',true).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive||error)return;const grouped:Record<string,ProductReview[]>={};for(const review of (data||[]) as unknown as ProductReview[]){if(!review.product_id)continue;(grouped[review.product_id]??=[]).push(review)}setCardReviews(old=>({...old,...grouped}))});return()=>{alive=false}},[products])
