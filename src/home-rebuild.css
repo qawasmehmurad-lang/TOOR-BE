@@ -539,3 +539,14 @@ html,body,#root{overflow-x:hidden!important}
 .tb-order-timeline,.tb-order-courier,.tb-order-items-detail{padding:15px 0;margin:10px 0;border-top:1px solid rgba(92,83,70,.24)}.tb-order-timeline h2,.tb-order-courier h2,.tb-order-items-detail h2{margin:0 0 16px;font-size:15px;color:#e7e0d6}
 .tb-order-stage{position:relative;display:flex;gap:12px;min-height:68px;padding-bottom:14px}.tb-order-stage:not(:last-child):before{content:"";position:absolute;right:13px;top:28px;bottom:-2px;width:1px;background:#40392f}.tb-order-stage-mark{position:relative;z-index:1;flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#211e19;color:#8f877b;font-size:11px}.tb-order-stage.completed .tb-order-stage-mark{background:#5c5346;color:#fff}.tb-order-stage>div{display:grid;align-content:start;gap:5px;padding-top:2px}.tb-order-stage strong{font-size:12px;color:#aaa196}.tb-order-stage.completed strong{color:#eee8df}.tb-order-stage small{font-size:10px;color:#81796e;line-height:1.5}
 .tb-order-courier{display:grid;gap:8px}.tb-order-courier>strong{font-size:13px;color:#e8e0d4}.tb-order-courier>a{color:#c9bba6;font-size:12px;text-decoration:none}.tb-order-courier p,.tb-order-courier small{margin:0;color:#a9a093;font-size:11px}.tb-order-items-detail>div:not(.tb-account-order-item){display:flex;justify-content:space-between;padding:9px 0;color:#a9a093;font-size:11px}.tb-order-items-detail>div b{color:#e8e0d4}.tb-order-items-detail .tb-order-detail-total{margin-top:5px;padding-top:13px;border-top:1px solid rgba(92,83,70,.24);font-size:14px;font-weight:800}
+
+
+/* Buyer delivery OTP in order tracking */
+.tb-order-delivery-code{display:grid;gap:10px;margin:0 0 16px;padding:16px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(74,67,56,.42),rgba(20,18,15,.72));text-align:center}
+.tb-order-delivery-code>div{display:grid;gap:5px}
+.tb-order-delivery-code>div span{font-size:14px;font-weight:800;color:#eee8df}
+.tb-order-delivery-code>div small{font-size:10px;color:#aaa093}
+.tb-order-code-value{display:block;padding:10px 8px;color:#f1e9de;font-size:30px;letter-spacing:9px;font-weight:900;font-variant-numeric:tabular-nums}
+.tb-order-code-closed{font-size:12px;color:#aaa093}
+.tb-order-delivery-code p,.tb-order-otp-save-warning{margin:0;color:#b5a99a;font-size:11px;line-height:1.7}
+.tb-order-otp-save-warning{padding:8px 0;text-align:center;color:#d1bfa7}
