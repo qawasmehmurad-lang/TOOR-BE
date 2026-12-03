@@ -1,5 +1,4 @@
-import React from 'react'
-import {ArrowLeft,Heart,Search,SlidersHorizontal,Star,Plus,ShoppingBag,Sparkles,ChevronLeft} from 'lucide-react'
+import {ArrowLeft,Heart,SlidersHorizontal,Star,Plus,ShoppingBag,Sparkles,ChevronLeft} from 'lucide-react'
 import ProductImageFrame from './components/ProductImageFrame'
 
 type ProductCardData = {
