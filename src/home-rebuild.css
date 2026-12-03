@@ -398,7 +398,7 @@ html,body,#root{overflow-x:hidden!important}
 .tb-favorite-action.is-favorite{color:#ff263b!important}
 .tb-add-action{color:#eee8df!important}
 .tb-add-action span{font-size:29px!important;font-weight:300!important}
-.tb-sale-badge{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;min-width:54px;padding:6px 10px!important;border:1px solid rgba(255,184,95,.45);border-radius:13px 13px 11px 11px!important;background:linear-gradient(145deg,#ff9d35 0%,#f04422 48%,#a90e1c 100%)!important;color:#fff!important;box-shadow:0 2px 10px rgba(255,65,20,.42),inset 0 1px 2px rgba(255,255,255,.35);text-shadow:0 1px 2px #7b120b}
+.tb-sale-badge{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;width:66px;height:48px;min-width:66px;padding:7px 8px!important;clip-path:polygon(50% 0%,62% 14%,68% 30%,83% 20%,95% 42%,100% 61%,90% 83%,72% 96%,50% 100%,28% 96%,10% 83%,0 61%,5% 42%,17% 20%,32% 30%,38% 14%);border:0!important;border-radius:0!important;background:linear-gradient(145deg,#ffb33d 0%,#f04422 48%,#a90e1c 100%)!important;color:#fff!important;box-shadow:0 2px 10px rgba(255,65,20,.42),inset 0 1px 2px rgba(255,255,255,.35);text-shadow:0 1px 2px #7b120b;font-size:11px!important}
 .tb-sale-badge svg{flex:0 0 auto;filter:drop-shadow(0 0 3px rgba(255,221,125,.8))}
 .tb-card-stock{margin-top:5px;color:#a9a198;font-size:10px}
 .tb-variant-picker{margin:14px 16px 18px;padding:14px 0;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14}
