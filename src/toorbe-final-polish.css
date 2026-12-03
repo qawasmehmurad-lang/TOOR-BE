@@ -1,0 +1,121 @@
+/* TOOR BE final interface polish — scoped overrides, no data or business-logic changes */
+:root{
+  --tb-black:#080808;
+  --tb-panel:#111111;
+  --tb-gold:#d4af37;
+  --tb-gold-soft:#f3d978;
+  --tb-white:#fff;
+  color-scheme:dark;
+}
+html,body,#root{min-height:100%;background:#080808!important}
+html{scroll-padding-top:76px}
+body{margin:0!important;background:#080808!important;color:#f7f4eb!important;overflow-x:hidden}
+.app-shell{position:relative;width:100%;max-width:none;min-height:100dvh;background:#080808!important;color:#f7f4eb;overflow-x:clip;box-shadow:none!important;padding-bottom:0!important}
+main{background:#080808!important;min-height:0;padding-bottom:0!important}
+main>section,main>.section,main>.products-section,main>.account-page,main>.search-page{background:#080808!important;color:#f7f4eb}
+main:after,.app-shell:after{content:none!important;display:none!important}
+
+/* Header sits over the advertising image, scrolls away with the page and stays fully transparent. */
+.site-header.new-store-header{height:64px;min-height:64px;width:100%;padding:0 14px;gap:8px;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:65}
+.site-header.home-overlay-header,.site-header.catalog-glass-header{position:absolute!important;top:0;right:0;left:0}
+.new-store-header .header-actions{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:0;padding:0;background:transparent!important}
+.new-store-header .header-actions .icon-btn,.new-store-header .header-actions .cart-button{width:38px;height:38px;min-width:38px;padding:0;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;display:grid;place-items:center}
+.new-store-header .header-actions .icon-btn svg,.new-store-header .header-actions .cart-button svg{width:21px;height:21px;stroke-width:1.8}
+.new-store-header .header-actions .icon-btn i{top:0;right:0}
+.new-store-header .home-brand-word{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:3px;align-items:center;white-space:nowrap;font-family:'DM Sans',Arial,sans-serif;font-size:23px;font-weight:800;letter-spacing:1.2px;line-height:1}
+.new-store-header .home-brand-word span{color:#d4af37!important}
+.new-store-header .home-brand-word i{color:#fff!important;font-style:normal}
+.new-store-header .cart-button b{position:absolute;top:-2px;right:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:50%;background:#d4af37!important;color:#080808!important;font-size:9px}
+.new-store-header .header-actions .header-back{margin-inline-start:auto}
+.fashion-hero.ad-image-carousel{margin-top:0!important;padding-top:0!important;position:relative;z-index:1}
+.fashion-hero.ad-image-carousel .fashion-hero-image{z-index:0}
+.fashion-hero.ad-image-carousel .fashion-hero-shade{z-index:1}
+.fashion-hero.ad-image-carousel .fashion-hero-copy{z-index:2}
+.fashion-hero.ad-image-carousel .fashion-hero-dots{z-index:3}
+
+/* Consistent full-screen destinations for header actions and account flows. */
+.drawer-backdrop,.seller-onboarding-backdrop{position:fixed!important;inset:0!important;z-index:120!important;display:flex!important;align-items:stretch!important;justify-content:center!important;padding:0!important;background:rgba(0,0,0,.82)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.drawer,.seller-onboarding-drawer,.dashboard-drawer{width:min(100%,900px)!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;overscroll-behavior:contain;background:#090909!important;color:#f7f4eb!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.drawer-head{position:sticky!important;top:calc(-16px - env(safe-area-inset-top))!important;z-index:8!important;min-height:54px;padding:8px 0 13px!important;background:#090909!important;color:#fff!important;border-bottom:1px solid rgba(212,175,55,.2)!important}
+.drawer-head h2,.drawer h2,.drawer h3,.drawer b,.drawer label{color:#f7f4eb}
+.drawer .close-btn,.drawer .drawer-head .close-btn,.delivered-order-page-back,.delivered-order-page-header button,.review-modal-close,.account-benefit-modal .close-btn{width:40px!important;height:40px!important;min-width:40px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;color:#d4af37!important;box-shadow:none!important}
+.drawer .close-btn svg,.drawer .drawer-head .close-btn svg{width:20px;height:20px}
+.drawer .auth-form input,.drawer .auth-form textarea,.drawer input,.drawer textarea,.drawer select{background:#141414!important;color:#fff!important;border:1px solid #35312a!important;border-radius:10px!important}
+.drawer .auth-switch{background:#151515!important;border-color:#34302a!important}
+.drawer .auth-switch button.active{background:#d4af37!important;color:#080808!important}
+.drawer .dashboard-card,.drawer .dashboard-intro,.drawer .order-card,.drawer .product-create,.drawer .account-help,.drawer .account-panel,.drawer .seller-onboarding-card{background:#111!important;color:#f7f4eb!important;border-color:#302a1d!important;box-shadow:none!important}
+.drawer .gold-btn,.drawer button.gold-btn{background:linear-gradient(110deg,#9b741c,#f3d978 50%,#d4af37)!important;color:#080808!important;border:0!important;border-radius:9px!important}
+.drawer .outline-btn{background:transparent!important;color:#f3d978!important;border:1px solid rgba(212,175,55,.55)!important;border-radius:9px!important}
+.drawer .drawer-menu a{color:#f7f4eb!important;border-color:#29251d!important}
+
+/* Shared close/back controls across all pages. */
+button.close-btn,button.modal-close,button.drawer-close,.toor-gift-dialog-close,.review-modal-close,.account-benefit-modal-close,.delivered-order-page-back{border:0!important;border-radius:50%!important;background:#171717!important;color:#d4af37!important;box-shadow:none!important}
+button.close-btn svg,button.modal-close svg,button.drawer-close svg{stroke-width:2.2}
+
+/* Compact footer logo and remove dead space below the footer. */
+.footer{margin:0!important;padding:28px 6% 0!important;background:#080808!important;color:#f7f4eb!important}
+.footer .footer-logo{display:flex!important;align-items:center!important;gap:10px!important;min-height:42px!important}
+.footer .footer-logo img{display:block!important;width:38px!important;height:38px!important;max-width:38px!important;max-height:38px!important;object-fit:contain!important}
+.footer .footer-logo span{display:flex;align-items:center}
+.footer-main{padding-bottom:20px!important}
+.footer-bottom{margin-bottom:0!important;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+.mobile-bottom{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(94vw,520px)!important;height:62px!important;min-height:62px!important;padding:5px 9px!important;display:flex!important;align-items:center!important;justify-content:space-around!important;gap:2px!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:999px!important;background:rgba(15,15,15,.78)!important;backdrop-filter:blur(22px) saturate(160%)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important;box-shadow:0 8px 32px #0009!important;z-index:110!important;transition:opacity .22s ease,visibility .22s ease,transform .22s ease!important}
+.mobile-bottom button{flex:1 1 0!important;min-width:0!important;height:50px!important;padding:3px 0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#c7c2b7!important}
+.mobile-bottom button svg{width:19px!important;height:19px!important;stroke-width:1.8}
+.mobile-bottom button span{font-size:9px!important;line-height:1.2!important}
+.mobile-bottom button.on{color:#d4af37!important;background:transparent!important}
+.mobile-bottom button.on svg{color:#d4af37!important}
+.mobile-bottom button i{top:2px!important;right:calc(50% - 19px)!important}
+.nav-hidden{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translate(-50%,18px)!important}
+main{padding-bottom:0!important}
+.footer+*{margin-top:0!important}
+.toor-gift-float{display:none!important}
+
+/* Black/gold surfaces for account, onboarding, search, and secondary screens. */
+.account-page,.account-content,.account-dashboard,.account-benefits,.account-orders-hub,.account-panel-card,.account-metrics,.account-section,.search-page,.search-results,.search-suggestions,.search-suggest-list,.search-panel,.category-page,.trends-page{background:#080808!important;color:#f7f4eb!important}
+.account-panel-card,.account-orders-hub,.account-metrics>button,.account-benefit-modal,.search-suggestion,.search-suggestions button,.search-results .product-card{background:#111!important;color:#f7f4eb!important;border-color:#302a1d!important}
+.account-page h1,.account-page h2,.account-page h3,.account-page b,.account-page label,.account-content b,.account-content h2,.account-content h3{color:#f7f4eb}
+.account-page p,.account-page small,.account-content small,.account-content p{color:#aaa397}
+.account-page button,.account-content button{max-width:100%}
+.search-page input,.search-panel input,.search-box input{background:#141414!important;color:#fff!important;border-color:#39342a!important}
+.seller-onboarding-drawer .drawer-head{margin-bottom:12px}
+.seller-onboarding-drawer .seller-onboarding-card,.seller-onboarding-drawer form,.seller-onboarding-drawer .onboarding-step{background:#101010!important;color:#fff!important;border-color:#302a1d!important}
+.seller-onboarding-drawer .onboarding-progress,.seller-onboarding-drawer .step-indicator{background:#1a1a1a!important}
+
+/* Coupon ticket popup: only active coupons supplied by the database are shown. */
+.coupon-popup-backdrop{position:fixed!important;inset:0!important;z-index:150!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:20px!important;background:rgba(0,0,0,.78)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.toor-gift-coupon-dialog{position:relative!important;width:min(560px,94vw)!important;max-width:560px!important;max-height:min(78dvh,680px)!important;overflow:auto!important;padding:25px 18px!important;border:1px solid #d4af37!important;border-radius:17px!important;background:linear-gradient(145deg,#17130a,#080808 68%)!important;color:#fff!important;box-shadow:0 24px 90px #000c,0 0 30px #d4af3722!important;animation:toorCouponPop .32s cubic-bezier(.2,.8,.2,1) both}
+.toor-gift-coupon-dialog:before,.toor-gift-coupon-dialog:after{content:"";position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:#080808;transform:translateY(-50%);border:1px solid #d4af37}
+.toor-gift-coupon-dialog:before{right:-12px}.toor-gift-coupon-dialog:after{left:-12px}
+.toor-gift-dialog-close{position:sticky!important;float:left!important;top:0!important;width:36px!important;height:36px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:#252014!important;color:#f3d978!important;z-index:4!important}
+.coupon-popup-cards{display:grid!important;grid-template-columns:1fr!important;gap:13px!important;clear:both}
+.coupon-popup-item{position:relative!important;padding:19px 16px!important;border:1px dashed rgba(243,217,120,.72)!important;border-radius:12px!important;background:linear-gradient(110deg,#201a0d,#0e0e0e)!important;color:#fff!important;box-shadow:inset 0 0 20px #d4af370c!important}
+.coupon-popup-title b{font-size:15px!important;color:#f3d978!important}
+.toor-gift-coupon-description{font-size:11px!important;line-height:1.9!important;color:#d4d0c5!important}
+.coupon-popup-code-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;margin:14px 0!important;padding:12px!important;border:1px dashed #d4af37!important;border-radius:8px!important;background:#080808!important}
+.coupon-popup-code-wrap span{font-size:20px!important;font-weight:800!important;letter-spacing:2px!important;color:#fff!important}
+.coupon-popup-code-wrap small,.coupon-popup-scope,.coupon-popup-expiry{font-size:10px!important;color:#bdb5a2!important}
+.coupon-popup-offer-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+.coupon-popup-offer-row strong{font-size:16px!important;color:#f3d978!important}
+.coupon-popup-offer-row button{min-height:38px!important;padding:0 14px!important;border:0!important;border-radius:8px!important;background:#d4af37!important;color:#080808!important;font-size:11px!important;font-weight:800!important}
+.coupon-popup-scope,.coupon-popup-expiry{display:block!important;margin-top:10px!important}
+@keyframes toorCouponPop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Keep image ad carousel directly under the transparent header and before its video slot. */
+.ad-image-carousel{display:block!important}
+.ad-image-carousel+.ad-video-section{margin-top:0!important}
+@media(max-width:760px){
+ .site-header.new-store-header{height:58px;min-height:58px;padding-inline:10px}
+ .new-store-header .header-actions{gap:5px}
+ .new-store-header .header-actions .icon-btn{width:34px;height:38px;min-width:34px}
+ .new-store-header .home-brand-word{font-size:20px}
+ .fashion-hero.ad-image-carousel{height:clamp(270px,72vw,420px)!important}
+ .footer{padding:23px 16px 0!important}
+ .footer .footer-logo img{width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important}
+ .mobile-bottom{width:calc(100vw - 24px)!important;height:58px!important;min-height:58px!important}
+ .drawer,.seller-onboarding-drawer,.dashboard-drawer{padding:calc(12px + env(safe-area-inset-top)) 13px calc(14px + env(safe-area-inset-bottom))!important}
+ .toor-gift-coupon-dialog{padding:18px 14px!important;max-height:80dvh!important}
+ .coupon-popup-offer-row{align-items:flex-start!important;flex-direction:column!important}
+ .coupon-popup-offer-row button{width:100%!important}
+}
+@media(prefers-reduced-motion:reduce){.toor-gift-coupon-dialog,.mobile-bottom{animation:none!important;transition:none!important}}
