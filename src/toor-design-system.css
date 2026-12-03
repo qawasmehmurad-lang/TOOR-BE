@@ -881,3 +881,60 @@ body{overscroll-behavior-x:none!important}
   opacity:1!important;
   visibility:visible!important;
 }
+
+
+/* TOOR BE — unified pure-black surfaces, borderless containers */
+:root{
+  --toor-black:#000000!important;
+  --toor-bg:#000000!important;
+  --toor-surface:#000000!important;
+  --toor-card:#000000!important;
+  --toor-card-raised:#000000!important;
+  --toor-glass:#000000!important;
+}
+html,body,#root{
+  background:#000000!important;
+  color:var(--toor-text)!important;
+}
+.app-shell,.app-shell>main,.app-shell>header,.app-shell>footer,
+.app-shell :is(main,section,article,aside,nav,header,footer,
+  .section,.page,.page-content,.page-container,.content,.content-wrap,
+  .panel,.card,.surface,.container,.inner-container,.account-panel,
+  .account-page,.account-content,.dashboard,.dashboard-page,.dashboard-panel,
+  .dashboard-section,.dashboard-content,.dashboard-card,.dashboard-widget,
+  .merchant-panel,.merchant-section,.courier-panel,.admin-panel,
+  .order-card,.notification-inbox,.notification-item,.product-card,
+  .product-modal,.review-modal,.policy-dialog,.toor-gift-coupon-dialog,
+  .account-benefit-modal,.delivered-order-page,.toor-welcome-popup,
+  .cart-items,.cart-summary,.cart-page,.search-page,.orders-panel,
+  .benefit-coupon-card,.benefit-reward-card,.benefit-rule-card,
+  .merchant-onboarding-group,.variant-group,.variant-options,
+  .delivery-speed-picker,.admin-ad-form,.announcement-form,.coupon-admin-form,
+  .contextual-bottom-nav,.mobile-bottom,.site-header.new-store-header){
+  background:#000000!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.app-shell :is(.product-modal-backdrop,.review-modal-backdrop,.policy-overlay,
+  .account-benefit-modal-overlay,.delivered-order-page-overlay,.modal-backdrop){
+  background:rgba(0,0,0,.94)!important;
+}
+.app-shell :is(.mobile-bottom,.site-header.new-store-header){
+  border:0!important;
+  background:#000000!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.app-shell :is(.account-panel,.dashboard-card,.dashboard-section,.dashboard-widget,
+  .order-card,.notification-item,.product-card,.benefit-coupon-card,
+  .benefit-reward-card,.benefit-rule-card,.merchant-onboarding-group,
+  .variant-group,.delivery-speed-picker,.contextual-bottom-nav){
+  border-radius:14px!important;
+}
+.app-shell :is(.section-divider,.card-divider,.panel-divider,.dashboard-divider){
+  background:transparent!important;
+  border:0!important;
+}
