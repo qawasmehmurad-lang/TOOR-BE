@@ -91,7 +91,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
         ])
         setShipments((shipmentRows.data||[]) as unknown as CourierShipment[]);setEarnings((earningRows.data||[]) as typeof earnings)
       }
-    }catch(error){notify('تعذر تحميل بعض بيانات لوحة التحكم')}
+    }catch{notify('تعذر تحميل بعض بيانات لوحة التحكم')}
     finally{setBusy(false)}
   },[client,role,userId,selectedRoot])
 
