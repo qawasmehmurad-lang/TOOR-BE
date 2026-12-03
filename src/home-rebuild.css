@@ -303,29 +303,6 @@ html,body,#root{overflow-x:hidden!important}
 
 
 .tb-media-section + .tb-media-section{position:relative}
-/* Small animated flames limited to the four corners of discounted product cards */
-.tb-product.tb-sale-flames{position:relative!important;isolation:isolate;overflow:visible!important;border-radius:14px}
-.tb-product.tb-sale-flames::before,.tb-product.tb-sale-flames::after{content:"";position:absolute;inset:-5px;z-index:-1;pointer-events:none;border-radius:17px;background-repeat:no-repeat}
-.tb-product.tb-sale-flames::before{
- opacity:.95;
- background:
-  radial-gradient(ellipse 5px 15px at 1.5% 4%,#ffe39a 0 10%,#ff8a35 38%,transparent 78%),
-  radial-gradient(ellipse 5px 15px at 98.5% 4%,#ffe39a 0 10%,#ff8a35 38%,transparent 78%),
-  radial-gradient(ellipse 5px 15px at 1.5% 96%,#ffe39a 0 10%,#ff8a35 38%,transparent 78%),
-  radial-gradient(ellipse 5px 15px at 98.5% 96%,#ffe39a 0 10%,#ff8a35 38%,transparent 78%);
- filter:drop-shadow(0 0 3px rgba(255,111,35,.7));animation:tb-corner-flame-a .85s ease-in-out infinite alternate
-}
-.tb-product.tb-sale-flames::after{
- inset:-3px;opacity:.82;
- background:
-  radial-gradient(ellipse 3px 10px at 4% 1%,#fff0b8 0 12%,#ff5425 45%,transparent 80%),
-  radial-gradient(ellipse 3px 10px at 96% 1%,#fff0b8 0 12%,#ff5425 45%,transparent 80%),
-  radial-gradient(ellipse 3px 10px at 4% 99%,#fff0b8 0 12%,#ff5425 45%,transparent 80%),
-  radial-gradient(ellipse 3px 10px at 96% 99%,#fff0b8 0 12%,#ff5425 45%,transparent 80%);
- filter:blur(1px);animation:tb-corner-flame-b .62s ease-in-out infinite alternate
-}
-@keyframes tb-corner-flame-a{from{transform:translateY(1px) scaleY(.92);opacity:.72}to{transform:translateY(-2px) scaleY(1.08);opacity:1}}
-@keyframes tb-corner-flame-b{from{transform:translateY(1px) scale(.9);opacity:.5}to{transform:translateY(-2px) scale(1.08);opacity:.95}}
 .tb-coupon-gift{
  position:absolute;z-index:75;right:12px;bottom:9px;width:42px;height:42px;
  display:grid;place-items:center;padding:0;border:0;border-radius:0;outline:0;
@@ -413,3 +390,18 @@ html,body,#root{overflow-x:hidden!important}
 .tb-variant-stock{margin-top:12px;color:#bdb5aa;font-size:11px}
 .tb-variant-stock strong{color:#eee8df}
 @media(prefers-reduced-motion:reduce){.tb-sale-badge svg{filter:none}}
+
+
+/* Product rating is presented in a dedicated premium modal */
+.tb-sale-badge{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;height:auto!important;padding:5px 9px!important;clip-path:none!important;border:0!important;border-radius:7px!important;background:#e52b3c!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important;font-size:11px!important;font-weight:800!important}
+.tb-rating-backdrop{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tb-rating-dialog{position:relative;width:min(100%,390px);padding:30px 20px 20px;border:1px solid rgba(188,177,158,.2);border-radius:22px;background:linear-gradient(155deg,#29251f 0%,#14120f 58%,#090909 100%);color:#eee8df;box-shadow:0 24px 80px #000b;text-align:center}
+.tb-rating-close{position:absolute;top:12px;left:12px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff12;border-radius:50%;background:#ffffff0b;color:#eee8df}
+.tb-rating-mark{width:48px;height:48px;margin:0 auto 12px;display:grid;place-items:center;border-radius:15px;background:rgba(92,83,70,.3);color:#d8cbb7;font-size:25px}
+.tb-rating-dialog h2{margin:0 0 12px;font-size:18px;font-weight:800}
+.tb-rating-stars{display:flex;justify-content:center;gap:10px;direction:ltr;margin:8px 0 18px}
+.tb-rating-stars button{padding:0;border:0;background:transparent;color:#625c52;font-size:34px;line-height:1}
+.tb-rating-stars button.selected{color:#d5c49f;text-shadow:0 0 12px #d5c49f55}
+.tb-rating-dialog .tb-review-input{min-height:94px;text-align:right}
+.tb-rating-dialog>p{margin:12px 0 17px;color:#aaa39a;font-size:11px}
+.tb-rating-submit{width:100%;height:46px;border:0;border-radius:12px;background:linear-gradient(110deg,#5c5346,#332e26);color:#fff;font:inherit;font-size:13px;font-weight:800}
