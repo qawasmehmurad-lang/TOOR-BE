@@ -1,3 +1,184 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, Truck, Video, Megaphone, LoaderCircle, X } from 'lucide-react'
+import { supabase } from './lib/supabase'
+import './home-rebuild.css'
+
+type Product = { id:string; name:string; price_jod:number; compare_at_price_jod:number|null; description:string|null; stock_quantity:number; store_id:string; image_url?:string|null; product_images?:Array<{image_url:string;sort_order:number}> }
+type Banner = { id:string; image_url:string; title:string; subtitle:string; link_url:string; display_seconds:number }
+type TextAd = { title:string; body:string; kind?:string }
+
 export default function EmptyPlatform() {
-  return <main aria-label="TOOR BE" style={{ minHeight: '100vh', width: '100%', background: '#080808' }} />
+  const [banners,setBanners]=useState<Banner[]>([])
+  const [videoUrl,setVideoUrl]=useState('')
+  const [textAds,setTextAds]=useState<TextAd[]>([])
+  const [products,setProducts]=useState<Product[]>([])
+  const [page,setPage]=useState(0)
+  const [hasMore,setHasMore]=useState(true)
+  const [loading,setLoading]=useState(false)
+  const [bannerIndex,setBannerIndex]=useState(0)
+  const [scrolled,setScrolled]=useState(false)
+  const [search,setSearch]=useState('')
+  const [authOpen,setAuthOpen]=useState(false)
+  const [authMode,setAuthMode]=useState<'signin'|'signup'>('signin')
+  const [email,setEmail]=useState('')
+  const [password,setPassword]=useState('')
+  const [fullName,setFullName]=useState('')
+  const [authBusy,setAuthBusy]=useState(false)
+  const [message,setMessage]=useState('')
+  const [role,setRole]=useState('buyer')
+  const [adminText,setAdminText]=useState('')
+  const [isAdmin,setIsAdmin]=useState(false)
+  const sentinel=useRef<HTMLDivElement|null>(null)
+  const pageSize=24
+
+  const loadProducts=useCallback(async(reset=false)=>{
+    if(!supabase||loading)return
+    setLoading(true)
+    const next=reset?0:page
+    let query=supabase.from('products').select('id,name,price_jod,compare_at_price_jod,description,stock_quantity,store_id,product_images(image_url,sort_order)').eq('status','active').gt('stock_quantity',0).order('created_at',{ascending:false}).range(next*pageSize,(next+1)*pageSize-1)
+    if(search.trim()) query=query.ilike('name',`%${search.trim()}%`)
+    const {data,error}=await query
+    if(!error){
+      const rows=(data||[]) as unknown as Product[]
+      setProducts(old=>reset?rows:[...old,...rows])
+      setPage(next+1);setHasMore(rows.length===pageSize)
+    }else setMessage('تعذر تحميل المنتجات حالياً.')
+    setLoading(false)
+  },[page,loading,search])
+
+  useEffect(()=>{
+    if(!supabase)return
+    let alive=true
+    void Promise.all([
+      supabase.from('ad_banners').select('id,image_url,title,subtitle,link_url,display_seconds').eq('is_active',true).order('sort_order').then(({data})=>{if(alive)setBanners((data||[]) as Banner[])}),
+      supabase.from('ad_video_settings').select('video_url,is_active').eq('id',true).maybeSingle().then(({data})=>{if(alive&&data?.is_active&&data.video_url)setVideoUrl(data.video_url)}),
+      supabase.from('platform_settings').select('value').eq('key','home_text_ads').maybeSingle().then(({data})=>{if(alive&&Array.isArray(data?.value))setTextAds(data.value as TextAd[])}),
+      supabase.auth.getUser().then(async({data})=>{if(!alive||!data.user)return;const {data:profile}=await supabase!.from('profiles').select('role').eq('id',data.user.id).maybeSingle();if(alive)setIsAdmin(profile?.role==='admin')})
+    ])
+    return()=>{alive=false}
+  },[])
+
+  useEffect(()=>{void loadProducts(true)},[search])
+  useEffect(()=>{
+    const onScroll=()=>setScrolled(window.scrollY>48)
+    window.addEventListener('scroll',onScroll,{passive:true})
+    return()=>window.removeEventListener('scroll',onScroll)
+  },[])
+  useEffect(()=>{
+    if(banners.length<2)return
+    const seconds=Math.max(3,Math.min(12,banners[bannerIndex]?.display_seconds||4))
+    const timer=window.setTimeout(()=>setBannerIndex(i=>(i+1)%banners.length),seconds*1000)
+    return()=>window.clearTimeout(timer)
+  },[banners,bannerIndex])
+  useEffect(()=>{
+    const node=sentinel.current
+    if(!node||!hasMore)return
+    const observer=new IntersectionObserver(entries=>{if(entries[0]?.isIntersecting&&!loading)void loadProducts()},{rootMargin:'500px'})
+    observer.observe(node)
+    return()=>observer.disconnect()
+  },[hasMore,loading,loadProducts])
+
+  const submitAuth=async()=>{
+    if(!supabase){setMessage('إعدادات الاتصال بقاعدة البيانات غير مكتملة.');return}
+    setAuthBusy(true);setMessage('')
+    try{
+      if(authMode==='signup'){
+        const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,requested_account_type:role}}})
+        if(error)throw error
+        setMessage('تم إنشاء الحساب. تحقق من بريدك الإلكتروني إذا طُلب منك ذلك.')
+      }else{
+        const {error}=await supabase.auth.signInWithPassword({email,password})
+        if(error)throw error
+        setAuthOpen(false)
+      }
+    }catch(e){setMessage(e instanceof Error?e.message:'تعذر إكمال العملية')}
+    finally{setAuthBusy(false)}
+  }
+
+  const saveTextAds=async()=>{
+    if(!supabase)return
+    const entries=adminText.split('\n').map(line=>line.trim()).filter(Boolean).map(body=>({title:'إعلان من TOOR BE',body}))
+    const {error}=await supabase.from('platform_settings').upsert({key:'home_text_ads',value:entries,updated_at:new Date().toISOString()})
+    if(error)setMessage('تعذر حفظ الإعلانات. تحقق من صلاحيات الإدارة وسياسات قاعدة البيانات.')
+    else{setTextAds(entries);setMessage('تم تحديث الإعلانات الكتابية.')}
+  }
+
+  return <main className="tb-app" dir="rtl">
+    <header className={`tb-top ${scrolled?'scrolled':''}`}>
+      <div className="tb-header-actions">
+        <button className="tb-icon" aria-label="الإشعارات"><Bell size={19}/></button>
+        <button className="tb-icon" aria-label="المفضلة"><Heart size={19}/></button>
+        <button className="tb-icon" aria-label="البحث" onClick={()=>document.getElementById('tb-search')?.focus()}><Search size={20}/></button>
+      </div>
+      <strong className="tb-brand">TOOR BE</strong>
+      <button className="tb-icon" aria-label="الحساب" onClick={()=>setAuthOpen(true)}><UserRound size={20}/></button>
+    </header>
+
+    <div className="tb-content">
+      <section className="tb-section">
+        <div className="tb-section-title">إعلانات TOOR BE</div>
+        <div className="tb-banner">
+          {banners[bannerIndex]?.image_url&&<a href={banners[bannerIndex].link_url||'#'}><img src={banners[bannerIndex].image_url} alt={banners[bannerIndex].title||'إعلان'}/></a>}
+          {!banners.length&&<div className="tb-video-empty"><Megaphone size={30}/><span>مساحة إعلانات الصور</span><small>تظهر هنا الحملات التي تضيفها الإدارة</small></div>}
+          {banners.length>1&&<div className="tb-dots">{banners.map((item,i)=><button key={item.id} className={`tb-dot ${i===bannerIndex?'active':''}`} onClick={()=>setBannerIndex(i)} aria-label={`الإعلان ${i+1}`}/>)}</div>}
+        </div>
+      </section>
+
+      <section className="tb-section">
+        <div className="tb-section-title">شاهد الإعلان</div>
+        <div className="tb-video">
+          {videoUrl?<video src={videoUrl} controls playsInline preload="metadata"/>:<div className="tb-video-empty"><Video size={32}/><span>مساحة الإعلان المرئي</span><small>يظهر الفيديو المنشور من لوحة الإدارة هنا</small></div>}
+        </div>
+      </section>
+
+      <section className="tb-section">
+        <div className="tb-section-title">انضم إلى مجتمع TOOR BE</div>
+        <div className="tb-join-strip">
+          <article className="tb-join-card"><div><strong>هل لديك متجر؟</strong><p>اعرض منتجاتك وابدأ البيع عبر المنصة</p></div><button onClick={()=>{setRole('merchant');setAuthMode('signup');setAuthOpen(true)}}><Store size={15}/> انضم كتاجر</button></article>
+          <article className="tb-join-card"><div><strong>انضم إلى فريق التوصيل</strong><p>كن مندوباً وابدأ باستقبال طلبات التوصيل</p></div><button onClick={()=>{setRole('courier');setAuthMode('signup');setAuthOpen(true)}}><Truck size={15}/> انضم كمندوب</button></article>
+        </div>
+      </section>
+
+      <section className="tb-section tb-text-ad" aria-label="الإعلانات الكتابية">
+        {textAds.map((ad,i)=><article className="tb-text-ad-item" key={i}><strong>{ad.title}</strong><div>{ad.body}</div><small>{ad.kind==='coupon'?'كوبون فعّال':'إعلان من الإدارة'}</small></article>)}
+        {textAds.length===0&&<div className="tb-text-ad-item"><strong>اكتشف الجديد في TOOR BE</strong><div>عروض ومنتجات مختارة تظهر هنا عند نشرها من الإدارة</div></div>}
+      </section>
+
+      {isAdmin&&<section className="tb-admin-text"><strong>إدارة الإعلانات الكتابية</strong><p className="tb-muted">أضف إعلاناً في كل سطر. لا يوجد حد ثابت لعدد الإعلانات.</p><textarea className="tb-field" value={adminText} onChange={e=>setAdminText(e.target.value)} placeholder="اكتب كل إعلان في سطر مستقل"/><button className="tb-primary" onClick={()=>void saveTextAds()}>حفظ الإعلانات</button></section>}
+
+      <section className="tb-section">
+        <div className="tb-products-head"><div className="tb-section-title">اكتشف المنتجات</div><span className="tb-muted">تصفح مستمر</span></div>
+        <input id="tb-search" className="tb-field" value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج"/>
+        <div className="tb-grid">
+          {products.map(product=><article className="tb-product" key={product.id}>
+            <img className="tb-product-image" src={product.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||''} alt={product.name} loading="lazy"/>
+            <div className="tb-product-info"><div className="tb-product-name">{product.name}</div><div className="tb-product-price">{Number(product.price_jod).toFixed(2)} د.أ</div>{product.compare_at_price_jod&&<div className="tb-muted"><s>{Number(product.compare_at_price_jod).toFixed(2)} د.أ</s></div>}</div>
+          </article>)}
+        </div>
+        {loading&&<div className="tb-load"><LoaderCircle className="tb-spin"/> جارٍ تحميل المزيد...</div>}
+        {!loading&&products.length===0&&<div className="tb-empty">لا توجد منتجات منشورة حالياً.</div>}
+        {!hasMore&&products.length>0&&<div className="tb-empty">وصلت إلى نهاية المنتجات المتاحة حالياً.</div>}
+        <div ref={sentinel} style={{height:2}}/>
+      </section>
+      {message&&!authOpen&&<p className="tb-muted">{message}</p>}
+    </div>
+
+    <nav className="tb-bottom" aria-label="التنقل الرئيسي">
+      <button className="active"><Home/><span>الرئيسية</span></button>
+      <button><Store/><span>المتجر</span></button>
+      <button><Megaphone/><span>TRENDS</span></button>
+      <button><ShoppingBag/><span>السلة</span></button>
+      <button onClick={()=>setAuthOpen(true)}><UserRound/><span>أنا</span></button>
+    </nav>
+
+    {authOpen&&<div className="tb-modal-backdrop" onClick={()=>setAuthOpen(false)}><section className="tb-modal" onClick={e=>e.stopPropagation()}>
+      <button className="tb-icon" onClick={()=>setAuthOpen(false)} aria-label="إغلاق"><X/></button>
+      <h2>{authMode==='signin'?'تسجيل الدخول':'إنشاء حساب جديد'}</h2>
+      {authMode==='signup'&&<><input className="tb-field" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="الاسم الكامل"/><select className="tb-field" value={role} onChange={e=>setRole(e.target.value)}><option value="buyer">مشتري</option><option value="merchant">تاجر</option><option value="courier">مندوب</option></select></>}
+      <input className="tb-field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني"/>
+      <input className="tb-field" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="كلمة المرور"/>
+      {message&&<p className="tb-muted">{message}</p>}
+      <div className="tb-modal-actions"><button className="tb-primary" disabled={authBusy} onClick={()=>void submitAuth()}>{authBusy?'جارٍ التنفيذ...':authMode==='signin'?'دخول':'إنشاء الحساب'}</button><button className="tb-link" onClick={()=>{setAuthMode(authMode==='signin'?'signup':'signin');setMessage('')}}>{authMode==='signin'?'إنشاء حساب':'لديك حساب؟ دخول'}</button></div>
+    </section></div>}
+  </main>
 }
