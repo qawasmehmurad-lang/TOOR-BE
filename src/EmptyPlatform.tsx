@@ -35,6 +35,10 @@ export default function EmptyPlatform() {
   const [couponCardOpen,setCouponCardOpen]=useState(false)
   const [appliedCoupon,setAppliedCoupon]=useState<Coupon|null>(null)
   const productsSectionRef=useRef<HTMLElement|null>(null)
+  const giftDragRef=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number;dragging:boolean}|null>(null)
+  const giftLongPressTimer=useRef<number|undefined>(undefined)
+  const suppressGiftClick=useRef(false)
+  const [giftPosition,setGiftPosition]=useState<{x:number;y:number}|null>(null)
   const [actionNotice,setActionNotice]=useState('')
   const [searchDraft,setSearchDraft]=useState('')
   const [authOpen,setAuthOpen]=useState(false)
@@ -148,8 +152,6 @@ export default function EmptyPlatform() {
       <strong className="tb-brand">TOOR BE</strong>
       <button className="tb-icon" aria-label="الحساب" onClick={()=>setAuthOpen(true)}><UserRound size={20}/></button>
     </header>
-    {activeCoupons.length>0&&<button type="button" className="tb-coupon-gift" aria-label="عرض كوبونات الخصم" onClick={()=>setCouponCardOpen(true)}><Gift size={25}/><span>هدية</span>{activeCoupons.length>1&&<small>{activeCoupons.length}</small>}</button>}
-
     <div className="tb-content">
       <section className="tb-section tb-media-section">
         <div className="tb-banner">
@@ -163,6 +165,7 @@ export default function EmptyPlatform() {
         <div className="tb-video">
           {videoUrl?<video src={videoUrl} autoPlay muted loop playsInline preload="auto"/>:<div className="tb-video-empty"><Video size={32}/><span>مساحة الإعلان المرئي</span><small>يظهر الفيديو المنشور من لوحة الإدارة هنا</small></div>}
         </div>
+        {activeCoupons.length>0&&<button type="button" className={`tb-coupon-gift${giftPosition?" is-dragged":""}`} style={giftPosition?{left:giftPosition.x,top:giftPosition.y}:undefined} aria-label="عرض كوبونات الخصم" onPointerDown={event=>{if(event.pointerType==="mouse"&&event.button!==0)return;const rect=event.currentTarget.getBoundingClientRect();event.currentTarget.setPointerCapture(event.pointerId);giftDragRef.current={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:rect.left,originY:rect.top,dragging:false};suppressGiftClick.current=false;giftLongPressTimer.current=window.setTimeout(()=>{if(giftDragRef.current?.pointerId===event.pointerId)giftDragRef.current.dragging=true},360)}} onPointerMove={event=>{const drag=giftDragRef.current;if(!drag||drag.pointerId!==event.pointerId||!drag.dragging)return;const x=Math.max(4,Math.min(window.innerWidth-42,drag.originX+event.clientX-drag.startX));const y=Math.max(4,Math.min(window.innerHeight-42,drag.originY+event.clientY-drag.startY));setGiftPosition({x,y});suppressGiftClick.current=true}} onPointerUp={event=>{if(giftLongPressTimer.current!==undefined)window.clearTimeout(giftLongPressTimer.current);if(giftDragRef.current?.pointerId===event.pointerId){if(giftDragRef.current.dragging)suppressGiftClick.current=true;giftDragRef.current=null}}} onPointerCancel={()=>{if(giftLongPressTimer.current!==undefined)window.clearTimeout(giftLongPressTimer.current);giftDragRef.current=null;suppressGiftClick.current=true}} onClick={()=>{if(suppressGiftClick.current){suppressGiftClick.current=false;return}setCouponCardOpen(true)}}>🎁</button>}
       </section>
       {textAds.length>0&&<section className="tb-section tb-text-ad" aria-label="الإعلانات الكتابية">
         <div className="tb-text-ad-track">{[...textAds,...textAds].map((ad,i)=><article className="tb-text-ad-item" key={i}><strong style={{color:ad.color||'#e8e2d9'}}>{ad.title}</strong><span style={{color:ad.color||'#bdb5aa'}}>{ad.body}</span></article>)}</div>
