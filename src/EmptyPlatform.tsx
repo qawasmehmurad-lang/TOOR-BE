@@ -19,6 +19,7 @@ export default function EmptyPlatform() {
   const [scrolled,setScrolled]=useState(false)
   const [search,setSearch]=useState('')
   const [searchOpen,setSearchOpen]=useState(false)
+  const [demoProductOpen,setDemoProductOpen]=useState(false)
   const [searchDraft,setSearchDraft]=useState('')
   const [authOpen,setAuthOpen]=useState(false)
   const [authMode,setAuthMode]=useState<'signin'|'signup'>('signin')
@@ -135,17 +136,14 @@ export default function EmptyPlatform() {
         {textAds.length===0&&<div className="tb-text-ad-item"><strong>إعلانات TOOR BE</strong><span>تابع أحدث الإعلانات المنشورة</span></div>}
       </section>
 
-      <section className="tb-section tb-join-section">
-        <div className="tb-join-strip">
-          <button className="tb-join-card tb-join-copy-only" onClick={()=>{setRole('courier');setAuthMode('signup');setAuthOpen(true)}}><span>انضم كمندوب وابدء طلباتك</span></button>
-          <button className="tb-join-card tb-join-copy-only" onClick={()=>{setRole('merchant');setAuthMode('signup');setAuthOpen(true)}}><span>انضم كتاجر وابدء البيع</span></button>
-        </div>
-      </section>
-
       {isAdmin&&<section className="tb-admin-text"><strong>إدارة الإعلانات الكتابية</strong><p className="tb-muted">اكتب نص كل إعلان واختر لونه بشكل مستقل.</p>{adminAdsDraft.map((ad,index)=><div className="tb-admin-ad-row" key={index}><input className="tb-field" value={ad.body} onChange={e=>setAdminAdsDraft(rows=>rows.map((row,i)=>i===index?{...row,body:e.target.value}:row))} placeholder="نص الإعلان"/><label className="tb-admin-color"><span>لون النص</span><input type="color" value={ad.color} onChange={e=>setAdminAdsDraft(rows=>rows.map((row,i)=>i===index?{...row,color:e.target.value}:row))}/></label><button type="button" className="tb-admin-remove" onClick={()=>setAdminAdsDraft(rows=>rows.length>1?rows.filter((_,i)=>i!==index):[{body:'',color:'#e8e2d9'}])}>حذف</button></div>)}<div className="tb-admin-actions"><button type="button" className="tb-link" onClick={()=>setAdminAdsDraft(rows=>[...rows,{body:'',color:'#e8e2d9'}])}>إضافة إعلان</button><button className="tb-primary" onClick={()=>void saveTextAds()}>حفظ الإعلانات</button></div></section>}
 
       <section className="tb-section">
         <div className="tb-grid">
+          <article className="tb-product tb-demo-product" role="button" tabIndex={0} onClick={()=>setDemoProductOpen(true)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setDemoProductOpen(true)}}}>
+            <div className="tb-demo-product-art"><span className="tb-demo-product-mark">TOOR BE</span><span className="tb-demo-product-object">✦</span><small>معاينة منتج تجريبي</small></div>
+            <div className="tb-product-info"><div className="tb-product-name">حقيبة يومية أنيقة</div><div className="tb-product-price">18.00 د.أ</div><div className="tb-muted">اضغط لعرض التفاصيل</div></div>
+          </article>
           {products.map(product=><article className="tb-product" key={product.id}>
             <img className="tb-product-image" src={product.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||''} alt={product.name} loading="lazy"/>
             <div className="tb-product-info"><div className="tb-product-name">{product.name}</div><div className="tb-product-price">{Number(product.price_jod).toFixed(2)} د.أ</div>{product.compare_at_price_jod&&<div className="tb-muted"><s>{Number(product.compare_at_price_jod).toFixed(2)} د.أ</s></div>}</div>
@@ -172,6 +170,15 @@ export default function EmptyPlatform() {
       <div className="tb-search-suggestions"><strong>اقتراحات البحث</strong>{products.filter(p=>searchDraft.trim()&&p.name.toLowerCase().includes(searchDraft.trim().toLowerCase())).slice(0,8).map(p=><button className="tb-search-suggestion" key={p.id} onClick={()=>{setSearchDraft(p.name);setSearch(p.name);setSearchOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}><Search size={16}/>{p.name}</button>)}{!searchDraft.trim()&&<p className="tb-muted">ابدأ بكتابة اسم المنتج لعرض الاقتراحات.</p>}</div>
     </div>}
     
+    {demoProductOpen&&<div className="tb-modal-backdrop tb-product-detail-backdrop" onClick={()=>setDemoProductOpen(false)}><section className="tb-modal tb-product-detail" onClick={e=>e.stopPropagation()}>
+      <button className="tb-icon" onClick={()=>setDemoProductOpen(false)} aria-label="إغلاق"><X/></button>
+      <div className="tb-demo-product-art tb-demo-product-art-large"><span className="tb-demo-product-mark">TOOR BE</span><span className="tb-demo-product-object">✦</span><small>صورة المنتج التجريبي</small></div>
+      <h2>حقيبة يومية أنيقة</h2>
+      <div className="tb-product-price">18.00 د.أ</div>
+      <p className="tb-muted">تصميم عملي وأنيق للاستخدام اليومي. هذه شاشة معاينة توضح شكل تفاصيل المنتج عند فتحه.</p>
+      <div className="tb-demo-detail-meta"><span>التوفر</span><strong>متوفر</strong><span>التصنيف</span><strong>حقائب وإكسسوارات</strong></div>
+      <button className="tb-primary tb-demo-close" onClick={()=>setDemoProductOpen(false)}>إغلاق التفاصيل</button>
+    </section></div>}
     {authOpen&&<div className="tb-modal-backdrop" onClick={()=>setAuthOpen(false)}><section className="tb-modal" onClick={e=>e.stopPropagation()}>
       <button className="tb-icon" onClick={()=>setAuthOpen(false)} aria-label="إغلاق"><X/></button>
       <h2>{authMode==='signin'?'تسجيل الدخول':'إنشاء حساب جديد'}</h2>
