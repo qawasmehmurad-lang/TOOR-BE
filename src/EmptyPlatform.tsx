@@ -115,8 +115,7 @@ export default function EmptyPlatform() {
     </header>
 
     <div className="tb-content">
-      <section className="tb-section">
-        <div className="tb-section-title">إعلانات TOOR BE</div>
+      <section className="tb-section tb-media-section">
         <div className="tb-banner">
           {banners[bannerIndex]?.image_url&&<a href={banners[bannerIndex].link_url||'#'}><img src={banners[bannerIndex].image_url} alt={banners[bannerIndex].title||'إعلان'}/></a>}
           {!banners.length&&<div className="tb-video-empty"><Megaphone size={30}/><span>مساحة إعلانات الصور</span><small>تظهر هنا الحملات التي تضيفها الإدارة</small></div>}
@@ -124,18 +123,17 @@ export default function EmptyPlatform() {
         </div>
       </section>
 
-      <section className="tb-section">
-        <div className="tb-section-title">شاهد الإعلان</div>
+      <section className="tb-section tb-media-section">
         <div className="tb-video">
-          {videoUrl?<video src={videoUrl} controls playsInline preload="metadata"/>:<div className="tb-video-empty"><Video size={32}/><span>مساحة الإعلان المرئي</span><small>يظهر الفيديو المنشور من لوحة الإدارة هنا</small></div>}
+          {videoUrl?<video src={videoUrl} autoPlay muted loop playsInline preload="auto"/>:<div className="tb-video-empty"><Video size={32}/><span>مساحة الإعلان المرئي</span><small>يظهر الفيديو المنشور من لوحة الإدارة هنا</small></div>}
         </div>
       </section>
 
       <section className="tb-section">
         <div className="tb-section-title">انضم إلى مجتمع TOOR BE</div>
         <div className="tb-join-strip">
-          <article className="tb-join-card"><div><strong>هل لديك متجر؟</strong><p>اعرض منتجاتك وابدأ البيع عبر المنصة</p></div><button onClick={()=>{setRole('merchant');setAuthMode('signup');setAuthOpen(true)}}><Store size={15}/> انضم كتاجر</button></article>
-          <article className="tb-join-card"><div><strong>انضم إلى فريق التوصيل</strong><p>كن مندوباً وابدأ باستقبال طلبات التوصيل</p></div><button onClick={()=>{setRole('courier');setAuthMode('signup');setAuthOpen(true)}}><Truck size={15}/> انضم كمندوب</button></article>
+          <article className="tb-join-card"><div className="tb-join-copy"><strong>هل لديك متجر؟</strong><p>اعرض منتجاتك وابدأ البيع عبر المنصة</p></div><button onClick={()=>{setRole('merchant');setAuthMode('signup');setAuthOpen(true)}}><Store size={15}/> انضم كتاجر</button></article>
+          <article className="tb-join-card"><div className="tb-join-copy"><strong>انضم إلى فريق التوصيل</strong><p>كن مندوباً وابدأ باستقبال طلبات التوصيل</p></div><button onClick={()=>{setRole('courier');setAuthMode('signup');setAuthOpen(true)}}><Truck size={15}/> انضم كمندوب</button></article>
         </div>
       </section>
 
