@@ -283,3 +283,6 @@ html,body,#root{overflow-x:hidden!important}
 .tb-review-input:focus{border-color:rgba(188,177,158,.45)}
 .tb-detail-no-image{height:100%;min-height:270px;display:grid;place-items:center;background:#12110f;color:#aaa39a;letter-spacing:4px}
 @media(prefers-reduced-motion:reduce){.tb-coupon-flame::before,.tb-coupon-flame::after,.tb-review-track{animation:none!important}}
+
+.tb-cart-count{position:absolute;top:-5px;right:calc(50% - 20px);min-width:16px;height:16px;padding:0 4px;border-radius:10px;background:#e0444e;color:#fff;font-size:9px;line-height:16px;font-weight:800;text-align:center}
+.tb-bottom button{position:relative}
