@@ -440,3 +440,88 @@ button{ -webkit-tap-highlight-color:transparent }
  .mobile-bottom{right:6px!important;left:6px!important}
 }
 @media(prefers-reduced-motion:reduce){.contextual-bottom-nav,.mobile-bottom{transition:none!important}}
+
+/* Final layout corrections for fixed mobile navigation, authentication and role workspaces */
+.mobile-bottom.nav-hidden{transform:translateY(0)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.mobile-bottom.nav-visible{transform:none!important;opacity:1!important;visibility:visible!important}
+.app-shell .account-panel.auth-account-panel{
+  width:min(100% - 28px,480px)!important;max-width:480px!important;margin:22px auto!important;
+  padding:clamp(20px,5vw,32px)!important;background:#0b0b0b!important;
+  border:1px solid var(--toor-line)!important;border-radius:22px!important;
+  box-shadow:0 22px 65px rgba(0,0,0,.55)!important
+}
+.app-shell .auth-brand-logo{display:block;width:68px;height:68px;object-fit:contain;margin:0 auto 8px}
+.app-shell .auth-brand-title,.app-shell .auth-brand-subtitle{display:block;text-align:center}
+.app-shell .auth-brand-title{font-size:24px;font-weight:900;letter-spacing:1px;color:var(--toor-gold-light)!important}
+.app-shell .auth-brand-subtitle{font-size:9px;letter-spacing:2px;color:var(--toor-muted)!important;margin:4px 0 22px}
+.app-shell .account-panel.auth-account-panel>h3{text-align:center;color:var(--toor-gold-light)!important;font-size:20px;margin:10px 0}
+.app-shell .account-panel.auth-account-panel>p{text-align:center;color:var(--toor-muted)!important;font-size:12px;line-height:1.8}
+.app-shell .auth-role-landing{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.app-shell .auth-role-picker{display:grid;gap:10px;padding:0!important;border:0!important;background:transparent!important}
+.app-shell .auth-role-picker button{min-height:52px;display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:#141414!important;color:#f1ead8!important;border:1px solid var(--toor-line)!important;border-radius:13px!important}
+.app-shell .auth-role-picker button svg{color:var(--toor-gold)}
+.app-shell .auth-mode-link,.app-shell .auth-role-back{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;color:var(--toor-gold-light)!important;background:transparent!important;border:0!important;font-size:12px}
+.app-shell .auth-form{display:grid;gap:11px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.app-shell .auth-form>input,.app-shell .auth-password-field input,.app-shell .auth-form>textarea,.app-shell .auth-form>select{
+  width:100%;min-height:46px;padding:11px 13px;background:#080808!important;color:#f7f3e8!important;
+  border:1px solid var(--toor-line)!important;border-radius:12px!important
+}
+.app-shell .auth-password-field{position:relative;display:flex;align-items:center}
+.app-shell .auth-password-field input{padding-inline-end:44px}
+.app-shell .auth-password-toggle{position:absolute;inset-inline-end:8px;color:var(--toor-gold)!important;background:transparent!important;border:0!important}
+.app-shell .auth-form .gold-btn.full{width:100%;min-height:47px}
+.app-shell .account-panel.onboarding-panel{width:min(100% - 24px,640px)!important;max-width:640px!important;margin:12px auto!important;padding:18px!important;background:#090909!important;border:1px solid var(--toor-line)!important;border-radius:20px!important}
+.app-shell .merchant-onboarding-hero{padding:18px!important;background:linear-gradient(130deg,#211a0b,#101010 68%)!important;border:1px solid var(--toor-line)!important;border-radius:17px!important}
+.app-shell .merchant-onboarding-kicker{color:var(--toor-gold)!important;font-size:10px;letter-spacing:1.4px}
+.app-shell .merchant-onboarding-hero h3{color:var(--toor-gold-light)!important;font-size:20px}
+.app-shell .merchant-onboarding-hero p{color:var(--toor-muted)!important;font-size:12px;line-height:1.8}
+.app-shell .merchant-onboarding-benefits{display:flex;flex-wrap:wrap;gap:7px}
+.app-shell .merchant-onboarding-benefits span{padding:6px 9px;background:#090909;border:1px solid var(--toor-line);border-radius:20px;color:#d9cba7;font-size:10px}
+.app-shell .merchant-onboarding-form{display:grid;gap:12px;margin-top:12px;padding:14px!important;background:#101010!important;border:1px solid var(--toor-line)!important;border-radius:16px!important}
+.app-shell .merchant-onboarding-group{display:grid;gap:10px;padding:13px;background:#0b0b0b;border:1px solid rgba(212,175,55,.12);border-radius:13px}
+.app-shell .merchant-onboarding-group>b{color:var(--toor-gold-light)!important;font-size:13px}
+.app-shell .merchant-onboarding-group :is(input,textarea,select){width:100%;min-height:44px;padding:10px 12px;background:#080808!important;border:1px solid var(--toor-line)!important;border-radius:11px!important;color:#f7f3e8!important}
+.app-shell .merchant-main-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.app-shell .merchant-category-check{display:flex;align-items:center;gap:8px;padding:10px;background:#141414!important;border:1px solid var(--toor-line)!important;border-radius:11px;color:#eee!important;font-size:11px}
+.app-shell .merchant-category-check:has(input:checked){border-color:var(--toor-gold)!important;background:#1b170b!important}
+.app-shell .onboarding-upload{display:grid;gap:7px;padding:11px;background:#101010;border:1px dashed var(--toor-line);border-radius:11px;color:#d9cba7;font-size:11px}
+.app-shell .onboarding-progress{padding:12px;background:#111;border:1px solid var(--toor-line);border-radius:12px;color:var(--toor-gold-light)}
+.app-shell .onboarding-progress>div{height:5px;margin-top:8px;background:#29251a;border-radius:10px;overflow:hidden}
+.app-shell .onboarding-progress i{display:block;height:100%;background:var(--toor-gold);border-radius:10px}
+.app-shell .dashboard-panel{min-width:0;color:var(--toor-text)}
+.app-shell .dashboard-role-head{display:flex;align-items:center;gap:12px;padding:15px;margin-bottom:14px;background:linear-gradient(120deg,#20190a,#101010)!important;border:1px solid var(--toor-line)!important;border-radius:17px}
+.app-shell .dashboard-role-head h3{color:var(--toor-gold-light)!important;margin:4px 0;font-size:17px}
+.app-shell .dashboard-role-head p,.app-shell .dashboard-role-head small{color:var(--toor-muted)!important;font-size:10px}
+.app-shell .dashboard-role-mark{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;background:#080808;border:1px solid var(--toor-line);border-radius:13px;color:var(--toor-gold)}
+.app-shell .dashboard-live{margin-inline-start:auto;display:flex;align-items:center;gap:5px;color:#cdbd8e;font-size:10px}
+.app-shell .dashboard-live i{width:7px;height:7px;border-radius:50%;background:#8a9a54;box-shadow:0 0 8px #8a9a54}
+.app-shell .admin-reference-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+.app-shell .admin-reference-kpis>button,.app-shell .admin-reference-kpis>article,.app-shell .admin-reference-kpis>.admin-reference-kpi{
+  min-width:0;padding:12px!important;background:#141414!important;border:1px solid var(--toor-line)!important;border-radius:13px!important;color:#eee!important
+}
+.app-shell .admin-reference-kpi-icon{color:var(--toor-gold)!important}
+.app-shell .admin-reference-kpi-copy :is(b,strong){color:var(--toor-gold-light)!important;font-size:17px}
+.app-shell .admin-reference-kpi-copy small{color:var(--toor-muted)!important;font-size:10px}
+.app-shell .admin-reference-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--toor-gold-light)!important}
+.app-shell .admin-reference-table-wrap{max-width:100%;overflow-x:auto;background:#101010;border:1px solid var(--toor-line);border-radius:13px}
+.app-shell .admin-reference-table-wrap table{min-width:560px;width:100%;border-collapse:collapse;color:#eee}
+.app-shell .admin-reference-table-wrap th{background:#1b170c;color:var(--toor-gold-light);font-size:11px}
+.app-shell .admin-reference-table-wrap td,.app-shell .admin-reference-table-wrap th{padding:10px;border-bottom:1px solid rgba(212,175,55,.12);text-align:right}
+.app-shell .admin-order-filter-grid,.app-shell .admin-product-category-grid,.app-shell .courier-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.app-shell .admin-order-filter-grid button,.app-shell .admin-product-category-grid button,.app-shell .courier-stat-grid>div{min-width:0;padding:10px;background:#141414!important;border:1px solid var(--toor-line)!important;border-radius:12px;color:#eee!important}
+.app-shell .admin-ad-manager,.app-shell .admin-orders-workspace,.app-shell .admin-products-workspace,.app-shell .admin-product-browser{padding:14px!important}
+.app-shell .admin-ad-form,.app-shell .announcement-form,.app-shell .coupon-admin-form{display:grid;gap:11px;padding:14px;background:#111;border:1px solid var(--toor-line);border-radius:14px}
+.app-shell .admin-ad-form label,.app-shell .announcement-form label,.app-shell .coupon-admin-form label{display:grid;gap:6px;color:#d8cba8;font-size:11px}
+.app-shell .admin-ad-form :is(input,textarea,select),.app-shell .announcement-form :is(input,textarea,select),.app-shell .coupon-admin-form :is(input,textarea,select){width:100%;background:#080808!important;border:1px solid var(--toor-line)!important;color:#fff!important;border-radius:10px!important;padding:10px}
+@media(min-width:640px){
+ .app-shell .admin-reference-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .app-shell .merchant-main-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .app-shell .admin-order-filter-grid,.app-shell .admin-product-category-grid,.app-shell .courier-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:380px){
+ .app-shell .account-panel.auth-account-panel{padding:17px!important}
+ .app-shell .dashboard-role-head{gap:8px;padding:11px}
+ .app-shell .dashboard-role-head h3{font-size:14px}
+ .app-shell .admin-reference-kpis{gap:7px!important}
+ .app-shell .admin-reference-kpis>button,.app-shell .admin-reference-kpis>article{padding:9px!important}
+}
