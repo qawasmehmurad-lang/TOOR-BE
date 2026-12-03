@@ -12,13 +12,8 @@ button{transition:background-color .18s ease,border-color .18s ease,color .18s e
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--tb-gold);outline-offset:3px}
 .app-shell{width:100%;max-width:1600px;margin-inline:auto;background:var(--tb-paper);overflow:visible}
 .app-shell>main{min-width:0}
-.site-header,.site-header.new-store-header{
- position:relative!important;top:auto!important;inset:auto!important;z-index:10!important;
- min-height:76px;height:auto;padding:12px clamp(16px,4vw,64px);
- background:#fff!important;border-bottom:1px solid var(--tb-line)!important;
- box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-}
-.site-header.is-scrolled{position:relative!important;box-shadow:none!important}
+.site-header,.site-header.new-store-header{position:relative!important;top:auto!important;inset:auto!important;z-index:20!important;min-height:58px;height:auto;padding:10px clamp(12px,3vw,42px);background:#080808!important;color:#fff!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+.site-header.is-scrolled{position:relative!important;top:auto!important;box-shadow:none!important}
 .top-strip{background:#111!important;color:#e8e5dd!important;min-height:32px;height:auto;padding:6px 12px}
 .brand{color:#111!important;gap:10px}
 .brand-mark{border:1px solid var(--tb-gold)!important;color:#98752c!important;background:#fff!important;border-radius:10px!important}
@@ -876,3 +871,62 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   .app-shell .drawer.seller-onboarding-drawer .merchant-main-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-group>b{font-size:9px!important}
 }
+
+
+/* TOOR BE global layout contract — one scroll owner, no sticky header, scroll-aware navigation. */
+:root{color-scheme:dark;--tb-ink:#f5f2e9;--tb-paper:#080808;--tb-canvas:#080808;--tb-soft:#151515;--tb-line:rgba(255,255,255,.12);--tb-muted:#aaa39a;--tb-gold:#c9a34a;--tb-gold-2:#ead69b}
+html,body,#root{min-height:100%;background:#080808!important;color:#f5f2e9}
+body{margin:0;overflow-x:hidden;background:#080808!important;color:#f5f2e9}
+#root{width:100%;min-height:100vh}
+.app-shell{position:relative!important;display:block!important;width:100%!important;max-width:1600px!important;min-height:100vh!important;margin:0 auto!important;padding:0 0 calc(18px + env(safe-area-inset-bottom,0px))!important;overflow:visible!important;transform:none!important;filter:none!important;contain:none!important;background:#080808!important;color:#f5f2e9!important}
+.app-shell>main{display:block!important;width:100%!important;min-width:0!important;min-height:0!important;padding:0 0 18px!important;margin:0!important;overflow:visible!important;background:#080808!important;color:#f5f2e9!important}
+.app-shell>.site-header,.app-shell>.site-header.new-store-header,.app-shell>.site-header.new-store-header.home-overlay-header,.app-shell>.site-header.new-store-header.storefront-header-visible{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;display:flex!important;float:none!important;transform:none!important;translate:none!important;margin:0!important;z-index:20!important;width:100%!important;min-height:58px!important;height:auto!important;background:#080808!important;color:#fff!important;border:0!important;border-bottom:1px solid rgba(201,163,74,.18)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.app-shell>.site-header.home-overlay-header{background:#080808!important}
+.app-shell .site-header.is-scrolled{position:relative!important;top:auto!important;box-shadow:none!important}
+.app-shell :is(.cart-page,.account-page,.search-page,.categories-page,.trends-page,.favorites-page){background:#080808!important;color:#f5f2e9!important}
+.app-shell :is(.cart-page,.account-page,.search-page,.categories-page,.trends-page,.favorites-page) :is(h1,h2,h3,p,label,small,strong){color:inherit}
+.app-shell :is(.drawer,.product-modal,.review-modal,.account-benefit-modal,.policy-dialog,.delivered-order-page,.toor-gift-coupon-dialog){background:#0b0b0b!important;color:#f5f2e9!important;border-color:rgba(201,163,74,.24)!important}
+.app-shell .drawer:not(.dashboard-drawer) :is(.drawer-head,.account-panel,.account-help){background:#0b0b0b!important;color:#f5f2e9!important;border-color:rgba(255,255,255,.12)!important}
+.app-shell .dashboard-drawer{background:#f3ecd9!important;color:#191711!important}
+.app-shell .dashboard-drawer .drawer-head{background:#f3ecd9!important;color:#191711!important}
+.app-shell .dashboard-drawer .dashboard-panel{background:transparent!important;color:#191711!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+.app-shell .dashboard-drawer :is(h1,h2,h3,p,label,small,strong){color:inherit}
+.app-shell :is(input,select,textarea){max-width:100%;min-width:0}
+.app-shell .drawer-backdrop,.app-shell .modal-backdrop,.app-shell .review-modal-backdrop,.app-shell .account-benefit-modal-overlay,.app-shell .delivered-order-page-overlay,.app-shell .policy-overlay,.app-shell .coupon-popup-backdrop,.app-shell .toor-welcome-overlay,.app-shell .notification-campaign-overlay{position:fixed!important;inset:0!important;z-index:20000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:12px!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:auto!important;background:rgba(0,0,0,.76)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.app-shell .drawer-backdrop{align-items:stretch!important;justify-content:flex-start!important;padding:0!important}
+.app-shell .drawer-backdrop>.drawer,.app-shell .drawer-backdrop>.dashboard-drawer{position:relative!important;display:flex!important;flex-direction:column!important;width:min(480px,100vw)!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;margin:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;border:0!important;border-radius:0!important}
+.app-shell .drawer-backdrop>.dashboard-drawer{width:min(1220px,100vw)!important;max-width:100vw!important}
+.app-shell .drawer>.drawer-head{position:relative!important;top:auto!important;flex:0 0 auto!important}
+.app-shell .drawer>.account-panel{flex:0 0 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important}
+.app-shell .dashboard-drawer .dashboard-panel{flex:1 1 auto!important}
+.app-shell .modal-backdrop>.product-modal,.app-shell .review-modal-backdrop>.review-modal,.app-shell .account-benefit-modal-overlay>.account-benefit-modal,.app-shell .policy-overlay>.policy-dialog,.app-shell .delivered-order-page-overlay>.delivered-order-page{position:relative!important;max-width:min(960px,100%)!important;max-height:calc(100dvh - 24px)!important;min-height:0!important;margin:auto!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+.app-shell .product-modal{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.app-shell .product-modal-media,.app-shell .modal-info{min-width:0!important;min-height:0!important;overflow:visible!important}
+.app-shell .modal-info{overflow-y:visible!important}
+.app-shell .drawer.seller-onboarding-drawer{display:flex!important;flex-direction:column!important;width:min(760px,100vw)!important;height:100dvh!important;max-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;padding:0!important;background:#080808!important}
+.app-shell .drawer.seller-onboarding-drawer>.account-panel{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:14px!important;text-align:right!important}
+.app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;grid-template-rows:none!important;align-content:start!important;align-items:stretch!important;width:100%!important;height:auto!important;min-height:0!important;overflow:visible!important;gap:10px!important}
+.app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-group{min-width:0!important;min-height:0!important;overflow:visible!important}
+.app-shell .drawer.seller-onboarding-drawer :is(.merchant-onboarding-location,.merchant-category-section){grid-column:1/-1!important;grid-row:auto!important}
+.app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-submit,.app-shell .drawer.seller-onboarding-drawer .account-help{grid-column:1/-1!important;grid-row:auto!important}
+.app-shell .mobile-bottom{position:relative!important;inset:auto!important;transform:none!important;translate:none!important}
+@media(max-width:1024px){
+ .app-shell{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+ .app-shell>main{padding-bottom:18px!important}
+ .app-shell>.mobile-bottom{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%) translateY(0)!important;translate:none!important;display:flex!important;align-items:center!important;justify-content:space-around!important;gap:3px!important;width:calc(100% - 24px)!important;max-width:620px!important;height:66px!important;min-height:66px!important;margin:0!important;padding:5px 9px!important;z-index:120!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;border:1px solid rgba(201,163,74,.35)!important;border-radius:20px!important;background:rgba(16,16,16,.9)!important;box-shadow:0 8px 28px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)!important;-webkit-backdrop-filter:blur(18px) saturate(155%)!important;backdrop-filter:blur(18px) saturate(155%)!important;transition:transform .22s ease,opacity .22s ease!important;will-change:transform!important}
+ .app-shell>.mobile-bottom.nav-hidden{transform:translateX(-50%) translateY(calc(100% + 20px))!important;opacity:0!important;pointer-events:none!important}
+ .app-shell>.mobile-bottom.nav-visible{transform:translateX(-50%) translateY(0)!important;opacity:1!important;pointer-events:auto!important}
+ .app-shell>.mobile-bottom button{position:relative!important;display:flex!important;flex:1 1 0!important;min-width:0!important;min-height:48px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:4px 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#d5d1c8!important}
+ .app-shell>.mobile-bottom button.on{background:rgba(201,163,74,.16)!important;color:#ead69b!important}
+ .app-shell>.mobile-bottom button svg{width:21px!important;height:21px!important}
+}
+@media(max-width:760px){
+ .app-shell .product-modal{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;width:100%!important;max-width:100%!important;max-height:calc(100dvh - 12px)!important}
+ .app-shell .product-modal-media{max-height:38dvh!important;min-height:180px!important}
+ .app-shell .product-modal-media .toor-product-image-box{height:36dvh!important;min-height:180px!important}
+ .app-shell .modal-info{padding:16px!important}
+ .app-shell .drawer.seller-onboarding-drawer .merchant-onboarding-form{grid-template-columns:minmax(0,1fr)!important}
+ .app-shell .drawer.seller-onboarding-drawer :is(.merchant-onboarding-location,.merchant-category-section,.merchant-onboarding-submit,.account-help){grid-column:1!important}
+ .app-shell .drawer.seller-onboarding-drawer .merchant-main-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(prefers-reduced-motion:reduce){.app-shell>.mobile-bottom{transition:none!important}}
