@@ -286,3 +286,17 @@ html,body,#root{overflow-x:hidden!important}
 
 .tb-cart-count{position:absolute;top:-5px;right:calc(50% - 20px);min-width:16px;height:16px;padding:0 4px;border-radius:10px;background:#e0444e;color:#fff;font-size:9px;line-height:16px;font-weight:800;text-align:center}
 .tb-bottom button{position:relative}
+
+
+/* Animated customer comments on product cards */
+.tb-card-reviews{position:relative;display:block;width:100%;height:48px;margin:7px 0 0;padding:0 8px 15px;overflow:hidden;text-align:right;border:0;border-radius:8px;background:rgba(74,67,56,.16);color:#d8d0c5;cursor:pointer;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.tb-card-reviews-track{position:absolute;inset:0 8px 14px;display:flex;flex-direction:column;animation:tb-card-review-rise 12s linear infinite}
+.tb-card-review-line{height:34px;min-height:34px;flex:0 0 34px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;font-size:10px;color:#bdb5aa}
+.tb-card-review-line strong{max-width:58px;overflow:hidden;text-overflow:ellipsis;color:#eee8df;font-size:10px}
+.tb-card-review-line>span:last-child{overflow:hidden;text-overflow:ellipsis}
+.tb-card-review-stars{color:#cdbb98;letter-spacing:0;font-size:10px}
+.tb-card-reviews>small{position:absolute;bottom:1px;right:8px;font-size:8px;color:#8f887e;z-index:2}
+.tb-card-reviews:active{background:rgba(74,67,56,.3)}
+@keyframes tb-card-review-rise{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.tb-card-reviews:hover .tb-card-reviews-track{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.tb-card-reviews-track{animation:none!important}}
