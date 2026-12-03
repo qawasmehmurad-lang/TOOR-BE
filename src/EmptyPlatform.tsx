@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, Truck, Video, Megaphone, Flame, LoaderCircle, X } from 'lucide-react'
+import { Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, Video, Megaphone, Flame, LoaderCircle, X } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import './home-rebuild.css'
 
 type Product = { id:string; name:string; price_jod:number; compare_at_price_jod:number|null; description:string|null; stock_quantity:number; store_id:string; image_url?:string|null; product_images?:Array<{image_url:string;sort_order:number}> }
 type Banner = { id:string; image_url:string; title:string; subtitle:string; link_url:string; display_seconds:number }
-type TextAd = { title:string; body:string; kind?:string }
+type TextAd = { title:string; body:string; color?:string; kind?:string }
 
 export default function EmptyPlatform() {
   const [banners,setBanners]=useState<Banner[]>([])
@@ -28,7 +28,7 @@ export default function EmptyPlatform() {
   const [authBusy,setAuthBusy]=useState(false)
   const [message,setMessage]=useState('')
   const [role,setRole]=useState('buyer')
-  const [adminText,setAdminText]=useState('')
+  const [adminAdsDraft,setAdminAdsDraft]=useState<Array<{body:string;color:string}>>([{body:'',color:'#e8e2d9'}])
   const [isAdmin,setIsAdmin]=useState(false)
   const sentinel=useRef<HTMLDivElement|null>(null)
   const pageSize=24
@@ -54,7 +54,7 @@ export default function EmptyPlatform() {
     void Promise.all([
       supabase.from('ad_banners').select('id,image_url,title,subtitle,link_url,display_seconds').eq('is_active',true).order('sort_order').then(({data})=>{if(alive)setBanners((data||[]) as Banner[])}),
       supabase.from('ad_video_settings').select('video_url,is_active').eq('id',true).maybeSingle().then(({data})=>{if(alive&&data?.is_active&&data.video_url)setVideoUrl(data.video_url)}),
-      supabase.from('platform_settings').select('value').eq('key','home_text_ads').maybeSingle().then(({data})=>{if(alive&&Array.isArray(data?.value)){setTextAds(data.value as TextAd[]);setAdminText((data.value as TextAd[]).map(ad=>ad.body).join('\n'))}}),
+      supabase.from('platform_settings').select('value').eq('key','home_text_ads').maybeSingle().then(({data})=>{if(alive&&Array.isArray(data?.value)){const ads=data.value as TextAd[];setTextAds(ads);setAdminAdsDraft(ads.length?ads.map(ad=>({body:ad.body,color:ad.color||'#e8e2d9'})):[{body:'',color:'#e8e2d9'}])}}),
       supabase.auth.getUser().then(async({data})=>{if(!alive||!data.user)return;const {data:profile}=await supabase!.from('profiles').select('role').eq('id',data.user.id).maybeSingle();if(alive)setIsAdmin(profile?.role==='admin')})
     ])
     return()=>{alive=false}
@@ -99,7 +99,7 @@ export default function EmptyPlatform() {
 
   const saveTextAds=async()=>{
     if(!supabase)return
-    const entries=adminText.split('\n').map(line=>line.trim()).filter(Boolean).map(body=>({title:'إعلان من TOOR BE',body}))
+    const entries=adminAdsDraft.filter(ad=>ad.body.trim()).map(ad=>({title:'إعلان من TOOR BE',body:ad.body.trim(),color:ad.color}))
     const {error}=await supabase.from('platform_settings').upsert({key:'home_text_ads',value:entries,updated_at:new Date().toISOString()})
     if(error)setMessage('تعذر حفظ الإعلانات. تحقق من صلاحيات الإدارة وسياسات قاعدة البيانات.')
     else{setTextAds(entries);setMessage('تم تحديث الإعلانات الكتابية.')}
@@ -131,23 +131,20 @@ export default function EmptyPlatform() {
         </div>
       </section>
       <section className="tb-section tb-text-ad" aria-label="الإعلانات الكتابية">
-        <div className="tb-text-ad-track">{[...textAds,...textAds].map((ad,i)=><article className="tb-text-ad-item" key={i}><strong>{ad.title}</strong><span>{ad.body}</span></article>)}</div>
-        {textAds.length===0&&<div className="tb-text-ad-item"><strong>اكتشف الجديد في TOOR BE</strong><span>عروض ومنتجات مختارة تظهر هنا عند نشرها من الإدارة</span></div>}
+        <div className="tb-text-ad-track">{[...textAds,...textAds].map((ad,i)=><article className="tb-text-ad-item" key={i}><strong style={{color:ad.color||'#e8e2d9'}}>{ad.title}</strong><span style={{color:ad.color||'#bdb5aa'}}>{ad.body}</span></article>)}</div>
+        {textAds.length===0&&<div className="tb-text-ad-item"><strong>إعلانات TOOR BE</strong><span>تابع أحدث الإعلانات المنشورة</span></div>}
       </section>
 
-      <section className="tb-section">
-        <div className="tb-section-title">انضم إلى مجتمع TOOR BE</div>
+      <section className="tb-section tb-join-section">
         <div className="tb-join-strip">
-          <article className="tb-join-card"><div className="tb-join-copy"><div className="tb-join-copy-track"><strong>هل لديك متجر؟</strong><p>اعرض منتجاتك وابدأ البيع عبر المنصة</p></div></div><button onClick={()=>{setRole('merchant');setAuthMode('signup');setAuthOpen(true)}}><Store size={15}/> انضم كتاجر</button></article>
-          <article className="tb-join-card"><div className="tb-join-copy"><div className="tb-join-copy-track"><strong>انضم إلى فريق التوصيل</strong><p>كن مندوباً وابدأ باستقبال طلبات التوصيل</p></div></div><button onClick={()=>{setRole('courier');setAuthMode('signup');setAuthOpen(true)}}><Truck size={15}/> انضم كمندوب</button></article>
+          <button className="tb-join-card tb-join-copy-only" onClick={()=>{setRole('courier');setAuthMode('signup');setAuthOpen(true)}}><span>انضم كمندوب وابدء طلباتك</span></button>
+          <button className="tb-join-card tb-join-copy-only" onClick={()=>{setRole('merchant');setAuthMode('signup');setAuthOpen(true)}}><span>انضم كتاجر وابدء البيع</span></button>
         </div>
       </section>
 
-      {isAdmin&&<section className="tb-admin-text"><strong>إدارة الإعلانات الكتابية</strong><p className="tb-muted">أضف إعلاناً في كل سطر. لا يوجد حد ثابت لعدد الإعلانات.</p><textarea className="tb-field" value={adminText} onChange={e=>setAdminText(e.target.value)} placeholder="اكتب كل إعلان في سطر مستقل"/><button className="tb-primary" onClick={()=>void saveTextAds()}>حفظ الإعلانات</button></section>}
+      {isAdmin&&<section className="tb-admin-text"><strong>إدارة الإعلانات الكتابية</strong><p className="tb-muted">اكتب نص كل إعلان واختر لونه بشكل مستقل.</p>{adminAdsDraft.map((ad,index)=><div className="tb-admin-ad-row" key={index}><input className="tb-field" value={ad.body} onChange={e=>setAdminAdsDraft(rows=>rows.map((row,i)=>i===index?{...row,body:e.target.value}:row))} placeholder="نص الإعلان"/><label className="tb-admin-color"><span>لون النص</span><input type="color" value={ad.color} onChange={e=>setAdminAdsDraft(rows=>rows.map((row,i)=>i===index?{...row,color:e.target.value}:row))}/></label><button type="button" className="tb-admin-remove" onClick={()=>setAdminAdsDraft(rows=>rows.length>1?rows.filter((_,i)=>i!==index):[{body:'',color:'#e8e2d9'}])}>حذف</button></div>)}<div className="tb-admin-actions"><button type="button" className="tb-link" onClick={()=>setAdminAdsDraft(rows=>[...rows,{body:'',color:'#e8e2d9'}])}>إضافة إعلان</button><button className="tb-primary" onClick={()=>void saveTextAds()}>حفظ الإعلانات</button></div></section>}
 
       <section className="tb-section">
-        <div className="tb-products-head"><div className="tb-section-title">اكتشف المنتجات</div><span className="tb-muted">تصفح مستمر</span></div>
-        
         <div className="tb-grid">
           {products.map(product=><article className="tb-product" key={product.id}>
             <img className="tb-product-image" src={product.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||''} alt={product.name} loading="lazy"/>
@@ -171,18 +168,8 @@ export default function EmptyPlatform() {
     </nav>
 
     {searchOpen&&<div className="tb-search-page" dir="rtl">
-      <div className="tb-search-header">
-        <button className="tb-icon" onClick={()=>setSearchOpen(false)} aria-label="رجوع"><X/></button>
-        <form className="tb-search-form" onSubmit={e=>{e.preventDefault();setSearch(searchDraft.trim());setSearchOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}>
-          <input autoFocus className="tb-field" value={searchDraft} onChange={e=>setSearchDraft(e.target.value)} placeholder="ابحث عن المنتجات..." />
-          <button className="tb-primary" type="submit">بحث</button>
-        </form>
-      </div>
-      <div className="tb-search-suggestions">
-        <strong>اقتراحات البحث</strong>
-        {products.filter(p=>searchDraft.trim()&&p.name.toLowerCase().includes(searchDraft.trim().toLowerCase())).slice(0,8).map(p=><button key={p.id} onClick={()=>{setSearchDraft(p.name);setSearch(p.name);setSearchOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}>{p.name}</button>)}
-        {!searchDraft.trim()&&<p className="tb-muted">ابدأ بكتابة اسم المنتج لعرض الاقتراحات.</p>}
-      </div>
+      <header className="tb-search-header"><button className="tb-icon tb-search-back" onClick={()=>setSearchOpen(false)} aria-label="رجوع"><X/></button><form className="tb-search-form" onSubmit={e=>{e.preventDefault();setSearch(searchDraft.trim());setSearchOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}><input autoFocus className="tb-search-input" value={searchDraft} onChange={e=>setSearchDraft(e.target.value)} placeholder="ابحث عن المنتجات..."/><button className="tb-search-submit" type="submit" aria-label="بحث"><Search size={19}/></button></form></header>
+      <div className="tb-search-suggestions"><strong>اقتراحات البحث</strong>{products.filter(p=>searchDraft.trim()&&p.name.toLowerCase().includes(searchDraft.trim().toLowerCase())).slice(0,8).map(p=><button className="tb-search-suggestion" key={p.id} onClick={()=>{setSearchDraft(p.name);setSearch(p.name);setSearchOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}><Search size={16}/>{p.name}</button>)}{!searchDraft.trim()&&<p className="tb-muted">ابدأ بكتابة اسم المنتج لعرض الاقتراحات.</p>}</div>
     </div>}
     
     {authOpen&&<div className="tb-modal-backdrop" onClick={()=>setAuthOpen(false)}><section className="tb-modal" onClick={e=>e.stopPropagation()}>
