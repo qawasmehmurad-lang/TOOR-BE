@@ -708,3 +708,89 @@ button{ -webkit-tap-highlight-color:transparent }
   .app-shell>header.site-header.new-store-header{top:14px!important}
   .app-shell>main{padding-top:88px!important}
 }
+
+
+/* Final cross-page consistency pass — visual-only */
+.app-shell :is(.notification-inbox,.notification-item,.order-card,.completed-order-row,
+  .completed-orders-detail,.admin-order-history-card,.admin-order-filter-card,
+  .admin-account-directory-card,.admin-product-detail-card,.admin-product-category-card,
+  .merchant-settlement-card,.merchant-location-card,.courier-earnings-summary,
+  .buyer-order-progress-card,.delivered-order-section,.delivered-order-totals,
+  .benefit-coupon-card,.benefit-reward-card,.benefit-rule-card){
+  color:var(--toor-text)!important;
+  background:linear-gradient(145deg,#151515,#0d0d0d)!important;
+  border:1px solid rgba(212,175,55,.17)!important;
+  border-radius:15px!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.20)!important;
+}
+.app-shell :is(.notification-inbox-head,.admin-workspace-heading,.merchant-section-heading,
+  .courier-delivery-head,.buyer-order-progress-heading,.delivered-order-page-header){
+  color:var(--toor-gold-light)!important;
+}
+.app-shell :is(.notification-item-copy small,.notification-open-hint,.order-eta-note,
+  .delivery-speed-details,.benefit-footnote,.benefit-status-note,.admin-product-select-hint){
+  color:var(--toor-muted)!important;
+}
+.app-shell :is(.product-modal,.review-modal,.policy-dialog,.toor-gift-coupon-dialog,
+  .account-benefit-modal,.delivered-order-page,.toor-welcome-popup){
+  color:var(--toor-text)!important;
+  background:#0b0b0b!important;
+  border:1px solid rgba(212,175,55,.25)!important;
+  border-radius:20px!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.65)!important;
+}
+.app-shell :is(.product-modal-backdrop,.review-modal-backdrop,.policy-overlay,
+  .account-benefit-modal-overlay,.delivered-order-page-overlay,.modal-backdrop){
+  background:rgba(0,0,0,.78)!important;
+  -webkit-backdrop-filter:blur(7px)!important;
+  backdrop-filter:blur(7px)!important;
+}
+.app-shell :is(.variant-group,.variant-options,.variant-presets,.product-quantity-picker,
+  .delivery-speed-picker,.delivery-speed-check,.merchant-onboarding-group,
+  .admin-ad-form,.announcement-form,.coupon-admin-form){
+  background:#101010!important;color:var(--toor-text)!important;
+  border:1px solid rgba(212,175,55,.15)!important;border-radius:14px!important;
+}
+.app-shell :is(.variant-options button,.variant-presets button,.preset-chips button,
+  .delivery-speed-picker button,.merchant-main-category,.category-hierarchy-subnav button){
+  background:#171717!important;color:#e8e0ce!important;
+  border:1px solid rgba(212,175,55,.18)!important;border-radius:11px!important;
+}
+.app-shell :is(.variant-options button.selected,.variant-presets button.selected,
+  .delivery-speed-picker button.selected,.merchant-main-category.selected){
+  background:rgba(212,175,55,.13)!important;color:var(--toor-gold-light)!important;
+  border-color:var(--toor-gold)!important;
+}
+.app-shell :is(.admin-reference-table-wrap,.admin-order-event-list,.reviews-list,
+  .reviews-list-modal,.coupon-ticket-list){min-width:0!important;max-width:100%!important}
+.app-shell :is(.admin-reference-table-wrap,.reviews-list,.reviews-list-modal){overflow-x:auto!important}
+.app-shell :is(.admin-reference-table-wrap table,.reviews-list table){width:100%;border-collapse:collapse}
+.app-shell :is(.admin-reference-table-wrap th,.admin-reference-table-wrap td){
+  border-color:rgba(212,175,55,.12)!important;white-space:normal;overflow-wrap:anywhere;
+}
+.app-shell :is(.gold-btn,.outline-btn,.dark-btn,.danger-outline-btn,.seller-cta,
+  .seller-start-button,.merchant-onboarding-submit,.cart-primary-checkout,
+  .cart-bottom-checkout,.account-close-action){
+  min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-weight:800!important;letter-spacing:0;
+}
+.app-shell :is(button,a,input,select,textarea,[role="button"]):focus-visible{
+  outline:2px solid var(--toor-gold-light)!important;outline-offset:3px!important;
+}
+.app-shell :is(button,input,select,textarea):disabled{
+  opacity:.48!important;cursor:not-allowed!important;filter:saturate(.55);
+}
+.app-shell :is(.toast,.modal-info,.empty-note,.cod-note,.free-delivery-note,
+  .product-inspection-notice,.cash-received-note){
+  border-radius:12px!important;
+}
+.app-shell :is(.toast,.modal-info){background:#151515!important;color:var(--toor-text)!important;border:1px solid var(--toor-line)!important}
+.app-shell :is(.product-inspection-notice,.cod-note,.free-delivery-note,.cash-received-note){
+  background:rgba(212,175,55,.07)!important;color:#e7d9b3!important;border:1px solid rgba(212,175,55,.18)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell *, .app-shell *::before, .app-shell *::after{
+    scroll-behavior:auto!important;animation-duration:.01ms!important;
+    animation-iteration-count:1!important;transition-duration:.01ms!important;
+  }
+}
