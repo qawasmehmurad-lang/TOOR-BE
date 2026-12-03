@@ -150,6 +150,7 @@ export type Database = {
           id: string
           user_id: string
           product_id: string
+          variant_id: string | null
           quantity: number
           created_at: string
           updated_at: string
@@ -158,6 +159,7 @@ export type Database = {
           id?: string
           user_id: string
           product_id: string
+          variant_id?: string | null
           quantity?: number
           created_at?: string
           updated_at?: string
@@ -166,6 +168,7 @@ export type Database = {
           id?: string
           user_id?: string
           product_id?: string
+          variant_id?: string | null
           quantity?: number
           created_at?: string
           updated_at?: string
@@ -183,6 +186,13 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cart_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
             referencedColumns: ["id"]
           },
         ]
