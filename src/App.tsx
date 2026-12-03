@@ -4,6 +4,7 @@ import './App.css'
 import './storefront.css'
 import './delivered-order-page.css'
 import './premium-refresh.css'
+import './viewport-layout-fix.css'
 import SupportCenter from './SupportCenter'
 import { supabase, isSupabaseConfigured } from './lib/supabase'
 import ProductImageFrame from './components/ProductImageFrame'
@@ -32,7 +33,7 @@ useEffect(()=>{if(!startupReady||!startupSplash)return;const timer=window.setTim
 
 // Keep the storefront and bottom navigation visible after sign-out; open account only when the user selects it.
 useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});setNavVisible(true)},[page])
-useEffect(()=>{let lastY=window.scrollY;let idleTimer:number|undefined;const updateScrollState=()=>{const y=window.scrollY;const delta=y-lastY;document.querySelector('.site-header.new-store-header')?.classList.toggle('is-scrolled',y>8);if(Math.abs(delta)>3){setNavVisible(delta<0||y<70)}lastY=y;if(idleTimer!==undefined)window.clearTimeout(idleTimer);idleTimer=window.setTimeout(()=>setNavVisible(true),260)};document.addEventListener('scroll',updateScrollState,{passive:true});updateScrollState();return()=>{document.removeEventListener('scroll',updateScrollState);if(idleTimer!==undefined)window.clearTimeout(idleTimer)}},[page])
+useEffect(()=>{setNavVisible(true)},[])
 // Mobile navigation follows scroll direction and reappears when scrolling stops.
 useEffect(()=>{if(!selected||!selected.images||selected.images.length<2)return;const timer=window.setInterval(()=>setSelectedImageIndex(index=>(index+1)%selected.images!.length),2800);return()=>window.clearInterval(timer)},[selected])
 useEffect(()=>{if(!supabase||!authUser){setFirstOrderEligible(false);setHasPreviousOrder(false);setFreeShippingExpiresAt(null);return}let alive=true;const createdAt=(authUser as any).created_at;const expiresAt=createdAt?new Date(new Date(createdAt).getTime()+7*86400000):null;setFreeShippingExpiresAt(expiresAt?.toISOString()||null);void supabase.from('orders').select('id,status').eq('buyer_id',(authUser as any).id).not('status','in','(cancelled,returned)').limit(1).then(({data,error})=>{if(alive&&!error){const hasOrder=Boolean((data||[]).length);setHasPreviousOrder(hasOrder);setFirstOrderEligible(!hasOrder&&Boolean(expiresAt&&expiresAt.getTime()>Date.now()))}});return()=>{alive=false}},[authUser])
