@@ -156,3 +156,6 @@
  .product-modal .close-btn{position:fixed!important;top:12px!important;left:12px!important;z-index:20!important}
  .modern-shell-cart .cart-bottom-checkout{bottom:calc(70px + env(safe-area-inset-bottom))}
 }
+
+.mr-join-merchant{margin-inline-start:auto;display:inline-flex;align-items:center;gap:9px;padding:12px 18px;background:linear-gradient(110deg,#a67d22,#f0d477);color:#090909;border:0;border-radius:4px;font-weight:900;white-space:nowrap}
+@media(max-width:760px){.mr-join-merchant{padding:10px 12px;font-size:10px}.mr-merchant-callout{flex-wrap:wrap}.mr-merchant-callout>div{flex:1 1 75%}}
