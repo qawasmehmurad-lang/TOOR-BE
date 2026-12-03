@@ -1392,6 +1392,7 @@ export type Database = {
           status: Database["public"]["Enums"]["product_status"]
           stock_quantity: number
           store_id: string
+          target_gender: string
           updated_at: string
         }
         Insert: {
@@ -1409,6 +1410,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["product_status"]
           stock_quantity?: number
           store_id: string
+          target_gender?: string
           updated_at?: string
         }
         Update: {
@@ -1426,6 +1428,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["product_status"]
           stock_quantity?: number
           store_id?: string
+          target_gender?: string
           updated_at?: string
         }
         Relationships: [
@@ -1452,6 +1455,7 @@ export type Database = {
           country: string
           created_at: string
           full_name: string
+          gender: string | null
           id: string
           is_blocked: boolean
           phone: string | null
@@ -1464,6 +1468,7 @@ export type Database = {
           country?: string
           created_at?: string
           full_name?: string
+          gender?: string | null
           id: string
           is_blocked?: boolean
           phone?: string | null
@@ -1476,6 +1481,7 @@ export type Database = {
           country?: string
           created_at?: string
           full_name?: string
+          gender?: string | null
           id?: string
           is_blocked?: boolean
           phone?: string | null
