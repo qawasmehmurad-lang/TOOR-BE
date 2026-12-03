@@ -21,11 +21,12 @@ type Props = {
   activeAdIndex:number
   onAdIndex:(index:number)=>void
   getPrice?:(product:ProductCardData)=>number
+  onMerchantJoin:()=>void
 }
 const money=(n:number)=>n.toFixed(2)+' د.أ'
 
 export default function ModernRoyalExperience(props:Props){
-  const {page,products,categories,selectedCategory,onCategory,favorites,onOpenProduct,onToggleFavorite,onSearch,adBanners,activeAdIndex,onAdIndex,getPrice}=props
+  const {page,products,categories,selectedCategory,onCategory,favorites,onOpenProduct,onToggleFavorite,onSearch,adBanners,activeAdIndex,onAdIndex,getPrice,onMerchantJoin}=props
   if(!['home','categories','trends','favorites'].includes(page)) return null
   const title=page==='categories'?'تسوّق حسب الفئة':page==='trends'?'الأكثر رواجاً':page==='favorites'?'قائمة المفضلة':'اكتشف أسلوبك'
   return <div className={'modern-experience modern-experience-'+page} dir="rtl">
@@ -47,6 +48,6 @@ export default function ModernRoyalExperience(props:Props){
       </article>)}</div>
       {!products.length&&<div className="mr-empty"><ShoppingBag size={28}/><b>{page==='favorites'?'لم تضف منتجات للمفضلة بعد':'لا توجد منتجات متاحة في هذا القسم حالياً'}</b><span>ستظهر هنا المنتجات المنشورة في متاجر TOOR BE</span></div>}
     </section>
-    {page==='home'&&<section className="mr-merchant-callout"><Sparkles size={22}/><div><span className="mr-eyebrow">لأصحاب المتاجر</span><h2>حوّل منتجاتك إلى فرص أكبر</h2><p>انضم إلى شبكة المتاجر الأردنية وابدأ عرض منتجاتك على TOOR BE</p></div><span className="mr-callout-mark">TOOR <b>BE</b></span></section>}
+    {page==='home'&&<section className="mr-merchant-callout"><Sparkles size={22}/><div><span className="mr-eyebrow">لأصحاب المتاجر</span><h2>حوّل منتجاتك إلى فرص أكبر</h2><p>انضم إلى شبكة المتاجر الأردنية وابدأ عرض منتجاتك على TOOR BE</p></div><button type="button" className="mr-join-merchant" onClick={onMerchantJoin}>انضم كتاجر <ArrowLeft size={16}/></button><span className="mr-callout-mark">TOOR <b>BE</b></span></section>}
   </div>
 }
