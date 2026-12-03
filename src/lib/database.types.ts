@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+        buyer_order_delivery_codes: {
+          Row: {
+            buyer_id: string
+            created_at: string
+            delivery_otp: string
+            order_id: string
+          }
+          Insert: {
+            buyer_id: string
+            created_at?: string
+            delivery_otp: string
+            order_id: string
+          }
+          Update: {
+            buyer_id?: string
+            created_at?: string
+            delivery_otp?: string
+            order_id?: string
+          }
+          Relationships: []
+        }
       ad_banners: {
         Row: {
           created_at: string
@@ -1834,27 +1855,7 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-        buyer_order_delivery_codes: {
-          Row: {
-            buyer_id: string
-            created_at: string
-            delivery_otp: string
-            order_id: string
-          }
-          Insert: {
-            buyer_id: string
-            created_at?: string
-            delivery_otp: string
-            order_id: string
-          }
-          Update: {
-            buyer_id?: string
-            created_at?: string
-            delivery_otp?: string
-            order_id?: string
-          }
-          Relationships: []
-        }
+
       }
     }
     Views: {
