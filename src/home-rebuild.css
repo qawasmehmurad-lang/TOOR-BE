@@ -466,3 +466,13 @@ html,body,#root{overflow-x:hidden!important}
 .tb-order-number strong,.tb-order-total strong{color:#eee8df}.tb-order-total{border-top:1px solid rgba(188,177,158,.14);font-weight:700}
 .tb-order-success .tb-cart-checkout{max-width:360px}
 @media(max-width:390px){.tb-cart-item{grid-template-columns:82px minmax(0,1fr) auto;gap:9px;padding:8px}.tb-cart-thumb{width:82px;height:104px}.tb-address-fields{grid-template-columns:1fr}}
+
+
+/* GPS location saved with delivery addresses */
+.tb-address-row{display:flex;flex-direction:column;gap:3px;padding:2px 0 8px}
+.tb-address-row .tb-address-option{padding-bottom:6px}
+.tb-address-map-link{align-self:flex-start;margin-right:32px;padding:5px 0;color:#d0c4b2;font-size:10px;text-decoration:underline;text-underline-offset:3px}
+.tb-address-locate{width:100%;min-height:42px;margin:12px 0 4px;padding:9px 12px;border:0;border-radius:10px;background:rgba(92,83,70,.55);color:#eee8df;font:inherit;font-size:12px;font-weight:700}
+.tb-address-locate:disabled{opacity:.55}
+.tb-address-location-saved{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;color:#d0c4b2;font-size:10px}
+.tb-address-location-saved a{color:#eee8df;text-decoration:underline;text-underline-offset:3px}
