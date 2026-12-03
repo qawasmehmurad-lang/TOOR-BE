@@ -26,7 +26,7 @@ button, a, input, textarea, select{font-family:inherit}
 .new-store-header .search-box button{background:none;border:0;color:#777;padding:4px}
 .new-store-header .header-actions .icon-btn{width:38px;height:38px;border:1px solid #38352d;border-radius:50%;background:transparent;color:#fff;display:grid;place-items:center;position:relative}
 .new-store-header .header-actions .icon-btn svg{width:19px}
-.new-store-header .header-actions .icon-btn i{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#d33;border:1px solid #fff;font-size:0}
+.new-store-header .header-actions .icon-btn i{position:relative;width:9px;height:9px;border-radius:50%;background:#d33;border:1px solid #fff;font-size:0}
 .new-store-header .cart-button{height:40px;border-radius:7px;background:var(--tb-gold);color:#090909;padding:0 12px;gap:7px;font-size:10px}
 .new-store-header .cart-button b{background:#080808;color:#fff0a6;border-radius:20px;min-width:19px;height:19px;display:grid;place-items:center;font-size:10px}
 .mobile-search-row{display:none}
@@ -208,7 +208,7 @@ main{background:#fff}
  .new-store-header .header-actions .icon-btn{width:31px;height:32px;border:0}
  .new-store-header .header-actions .cart-button{width:34px;height:33px;padding:0;justify-content:center;border-radius:5px}
  .new-store-header .header-actions .cart-button span{display:none}
- .new-store-header .header-actions .cart-button b{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;font-size:8px}
+ .new-store-header .header-actions .cart-button b{position:relative;min-width:16px;height:16px;font-size:8px}
  .mobile-search-row{display:flex;align-items:center;gap:7px;background:#080808;padding:5px 9px 9px}
  .mobile-search{height:39px;background:#fff;border-radius:7px;display:flex;align-items:center;gap:7px;padding:0 9px;flex:1;color:#555}
  .mobile-search>svg{width:18px;flex-shrink:0}
@@ -556,7 +556,7 @@ main{background:#fff}
 /* TOOR BE — storefront home redesign: ad-first transparent overlay */
 .app-shell{position:relative}
 .new-store-header{position:relative;top:auto;left:auto;right:auto;width:100%;height:64px;z-index:60;padding:7px clamp(10px,3vw,34px);background:#fff;border:0;box-shadow:none;display:flex;align-items:center}
-.new-store-header.home-overlay-header{position:absolute;top:0;left:0;right:0;background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,0));color:#fff}
+.new-store-header.home-overlay-header{position:relative;background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,0));color:#fff}
 .new-store-header .header-actions{width:100%;display:flex;align-items:center;gap:8px}
 .new-store-header .search-box{flex:1;width:auto;max-width:680px;height:43px;border:1px solid rgba(255,255,255,.52);border-radius:7px;background:rgba(255,255,255,.16);backdrop-filter:blur(5px);color:#fff;gap:8px;padding:0 11px}
 .new-store-header .search-box input{background:transparent;color:inherit;font-size:11px;min-width:0}
@@ -574,7 +574,7 @@ main{background:#fff}
 .new-store-header .header-actions .cart-button b{min-width:18px;height:18px;display:grid;place-items:center;border-radius:20px;background:#d4af37;color:#111;font-size:9px}
 .new-store-header:not(.home-overlay-header) .header-actions .cart-button b{background:#111;color:#fff}
 .store-department-tabs{height:39px;position:relative;z-index:55;justify-content:flex-start;padding:0 clamp(10px,3vw,34px);gap:clamp(8px,2vw,24px);background:#fff;color:#28251f;border:0;box-shadow:none}
-.home-overlay-header+.store-department-tabs{position:absolute;top:64px;left:0;right:0;width:100%;height:39px;background:rgba(255,255,255,.08);backdrop-filter:blur(2px);color:#fff;border:0}
+.home-overlay-header+.store-department-tabs{position:relative;width:100%;height:39px;background:rgba(255,255,255,.08);backdrop-filter:blur(2px);color:#fff;border:0}
 .store-department-tabs button{color:inherit;font-size:11px;padding:0 9px}
 .store-department-tabs button.active, .store-department-tabs button:hover{color:#f2d77b}
 .store-department-tabs button.active:after{bottom:3px;background:#d4af37;height:2px}
@@ -1209,7 +1209,7 @@ to{opacity:1;transform:translateY(0) scale(1)}
 }
 /* Approved reference header: controls sit above the advertising artwork */
 .site-header.home-overlay-header{
- position:absolute!important;top:27px;left:0;right:0;width:100%;height:66px;
+ position:relative!important;width:100%;height:66px;
  z-index:35;background:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.42),transparent);
  color:#fff;padding:0 clamp(14px,4vw,58px);border:0;box-shadow:none;
 }
@@ -1232,7 +1232,7 @@ to{opacity:1;transform:translateY(0) scale(1)}
 .home-overlay-header .header-calendar{order:2}
 .home-overlay-header .header-messages{order:3}
 
-@media(max-width:760px){.site-header.home-overlay-header{top:23px;height:64px;padding:0 12px;position:absolute!important}
+@media(max-width:760px){.site-header.home-overlay-header{height:64px;padding:0 12px;position:relative!important}
 .home-overlay-header .header-actions{gap:7px}
 .home-overlay-header .header-actions .icon-btn{width:34px;height:40px;flex:0 0 34px}
 .home-overlay-header .header-actions .icon-btn svg{width:27px;height:27px}
@@ -1478,8 +1478,8 @@ body{background:#0a0a0a!important}
 }
 /* Keep the landing-page header floating over the editorial artwork */
 .site-header.new-store-header.home-overlay-header{
- position:absolute!important;top:0!important;left:0!important;right:0!important;width:100%!important;
- background:rgba(8,8,8,.18)!important;border-bottom:1px solid rgba(212,175,55,.16)!important;
+ position:relative!important;width:100%!important;
+ background:rgba(8,8,8,.18)!important;border-
  backdrop-filter:blur(8px)!important;box-shadow:none!important
 }
 .home-overlay-header .header-actions .icon-btn{background:rgba(10,10,10,.28)!important;border-color:rgba(212,175,55,.28)!important}
@@ -1487,7 +1487,7 @@ body{background:#0a0a0a!important}
 :root{color-scheme:dark}
 html, body, #root, .app-shell, main{background:#0a0a0a!important;color:#f5f2e9!important}
 .app-shell{max-width:none!important}
-.site-header.new-store-header.home-overlay-header{position:absolute!important;top:0!important;left:0!important;right:0!important;background:rgba(8,8,8,.025)!important;border:0!important;backdrop-filter:none!important;box-shadow:none!important;z-index:45!important}
+.site-header.new-store-header.home-overlay-header{position:relative!important;background:rgba(8,8,8,.025)!important;border:0!important;backdrop-filter:none!important;box-shadow:none!important;z-index:45!important}
 .home-overlay-header .header-actions .icon-btn{background:rgba(8,8,8,.08)!important;border-color:rgba(212,175,55,.18)!important;backdrop-filter:none!important}
 .fashion-hero.ad-image-carousel{width:100%!important;margin:0!important;border-radius:0!important;min-height:clamp(300px,48vw,620px)!important}
 .ad-image-track, .ad-image-slide{min-height:inherit!important;height:inherit!important}
@@ -2456,8 +2456,8 @@ to{stroke-width:4.5;filter:drop-shadow(0 0 6px #fff0a6) drop-shadow(0 0 13px #d4
  border-color:rgba(255,255,255,.24)!important;color:#fff!important
 }
 .site-header.new-store-header.home-overlay-header{
- position:sticky!important;top:0!important;z-index:100!important;
- margin-bottom:-64px!important;
+ position:relative!important;z-index:100!important;
+ 
  background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,0))!important
 }
 .home-brand-word{
