@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Bell, Boxes, Check, ClipboardList, MapPin, Package, Plus, RefreshCw, Store, Truck, Wallet, X } from 'lucide-react'
+import { Bell, Boxes, Check, ClipboardList, MapPin, Package, Plus, RefreshCw, Store, Truck, Wallet, X, ImagePlus, Trash2, CircleDollarSign, Eye, EyeOff } from 'lucide-react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Json } from './lib/database.types'
 
@@ -7,14 +7,17 @@ type Client = SupabaseClient<Database>
 type Role = 'admin' | 'merchant' | 'courier'
 type MerchantApplication = {id:string;user_id:string;proposed_store_name:string;contact_phone:string;city:string;status:string;created_at:string}
 type CourierApplication = {id:string;user_id:string;alternate_phone:string|null;vehicle_type:string;vehicle_plate:string;city:string;status:string;created_at:string}
-type ProductRow = {id:string;name:string;sku:string|null;price_jod:number;stock_quantity:number;status:string;category_id:string;created_at:string}
+type ProductRow = {id:string;name:string;sku:string|null;price_jod:number;stock_quantity:number;status:string;category_id:string|null;created_at:string;product_images?:Array<{image_url:string}>;stores?:{name:string;owner_id:string}|null}
 type MerchantOrderItem = {id:string;order_id:string;product_name:string;quantity:number;merchant_status:string;line_total_jod:number;orders:{order_number:string;status:string;created_at:string}|null}
 type CourierShipment = {id:string;order_id:string;status:string;hub_received_at:string|null;picked_up_at:string|null;delivered_at:string|null;orders:{order_number:string;total_jod:number;addresses:{recipient_name:string;phone:string;city:string;area:string;street:string;building:string|null;latitude:number|null;longitude:number|null}|null}|null}
-type Category = {id:string;name_ar:string;name_en:string|null}
+type Category = {id:string;parent_id:string|null;name_ar:string;name_en:string|null;sort_order:number}
+type Settlement = {id:string;store_id:string;gross_jod:number;commission_jod:number;net_jod:number;status:string;period_start:string;period_end:string;paid_at:string|null;stores?:{name:string}|null}
 type Props = {client:Client;userId:string;role:Role;onClose:()=>void;onOpenStore:()=>void}
-
+type ColorChoice = {name:string;hex:string}
+const COLORS:ColorChoice[]=[{name:'أسود',hex:'#111111'},{name:'أبيض',hex:'#f5f2ed'},{name:'رمادي',hex:'#858585'},{name:'فضي',hex:'#c0c0c0'},{name:'أحمر',hex:'#d62828'},{name:'خمري',hex:'#741b2b'},{name:'وردي',hex:'#e88eaa'},{name:'زهري فاتح',hex:'#f4c2d7'},{name:'برتقالي',hex:'#ed8733'},{name:'أصفر',hex:'#f0d34e'},{name:'ذهبي',hex:'#b99a55'},{name:'أخضر',hex:'#3b8c58'},{name:'زيتي',hex:'#666b3e'},{name:'أزرق',hex:'#2865a6'},{name:'كحلي',hex:'#182a4b'},{name:'سماوي',hex:'#78b9d4'},{name:'بنفسجي',hex:'#8052a0'},{name:'بني',hex:'#79513b'},{name:'بيج',hex:'#c8b99f'},{name:'شفاف',hex:'#d8d8d8'}]
+const SIZES=['XS','S','M','L','XL','XXL','XXXL','4XL','5XL','28','29','30','31','32','33','34','35','36','37','38','39','40','41','42','43','44','45','46','47','48','49','50','مقاس موحد']
 const money=(value:number|string|null|undefined)=>`${Number(value||0).toFixed(2)} د.أ`
-const statusText:Record<string,string>={placed:'جديد',confirmed:'مؤكد',at_hub:'في مركز التجهيز',out_for_delivery:'خرج للتوصيل',delivered:'مكتمل',cancelled:'ملغي',new:'جديد',accepted:'تم القبول',rejected:'مرفوض',preparing:'قيد التجهيز',ready_for_pickup:'جاهز للاستلام',assigned:'تم الإسناد',collecting:'استلام الشحنة'}
+const statusText:Record<string,string>={placed:'جديد',confirmed:'مؤكد',at_hub:'في مركز التجهيز',out_for_delivery:'خرج للتوصيل',delivered:'مكتمل',cancelled:'ملغي',new:'جديد',accepted:'تم القبول',rejected:'مرفوض',preparing:'قيد التجهيز',ready_for_pickup:'جاهز للاستلام',assigned:'تم الإسناد',collecting:'استلام الشحنة',draft:'بانتظار مراجعة الإدارة',active:'منشور',hidden:'مخفي',out_of_stock:'نفد المخزون'}
 
 export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:Props){
   const [busy,setBusy]=useState(false)
@@ -27,64 +30,85 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const [reports,setReports]=useState<Array<{id:string;subject:string;category:string;status:string;priority:string;created_at:string}>>([])
   const [store,setStore]=useState<{id:string;name:string;status:string;commission_percent:number}|null>(null)
   const [products,setProducts]=useState<ProductRow[]>([])
+  const [pendingProducts,setPendingProducts]=useState<ProductRow[]>([])
   const [merchantOrders,setMerchantOrders]=useState<MerchantOrderItem[]>([])
   const [categories,setCategories]=useState<Category[]>([])
   const [shipments,setShipments]=useState<CourierShipment[]>([])
   const [earnings,setEarnings]=useState<Array<{id:string;amount_jod:number;status:string;earned_at:string}>>([])
+  const [settlements,setSettlements]=useState<Settlement[]>([])
   const [otpByShipment,setOtpByShipment]=useState<Record<string,string>>({})
   const [productDraft,setProductDraft]=useState({name:'',sku:'',description:'',price:'',stock:'',category_id:''})
+  const [selectedRoot,setSelectedRoot]=useState('')
+  const [selectedColors,setSelectedColors]=useState<string[]>([])
+  const [selectedSizes,setSelectedSizes]=useState<string[]>([])
+  const [productFiles,setProductFiles]=useState<File[]>([])
   const [showProductForm,setShowProductForm]=useState(false)
   const [adDraft,setAdDraft]=useState<Array<{body:string;color:string}>>([{body:'',color:'#e8e2d9'}])
 
   const load=useCallback(async()=>{
     setBusy(true)
-    if(role==='admin'){
-      const [profiles,stores,productCount,orders,merchantPending,courierPending,appsM,appsC,orderRows,reportRows,ads]=await Promise.all([
-        client.from('profiles').select('id',{count:'exact',head:true}),
-        client.from('stores').select('id',{count:'exact',head:true}),
-        client.from('products').select('id',{count:'exact',head:true}),
-        client.from('orders').select('id',{count:'exact',head:true}),
-        client.from('merchant_applications').select('id',{count:'exact',head:true}).eq('status','pending'),
-        client.from('courier_applications').select('id',{count:'exact',head:true}).eq('status','pending'),
-        client.from('merchant_applications').select('id,user_id,proposed_store_name,contact_phone,city,status,created_at').eq('status','pending').order('created_at',{ascending:true}).limit(30),
-        client.from('courier_applications').select('id,user_id,alternate_phone,vehicle_type,vehicle_plate,city,status,created_at').eq('status','pending').order('created_at',{ascending:true}).limit(30),
-        client.from('orders').select('id,order_number,status,total_jod,created_at').order('created_at',{ascending:false}).limit(12),
-        client.from('support_reports').select('id,subject,category,status,priority,created_at').in('status',['open','in_progress','waiting_user']).order('created_at',{ascending:false}).limit(12),
-        client.from('platform_settings').select('value').eq('key','home_text_ads').maybeSingle()
-      ])
-      setStats([{label:'الحسابات',value:profiles.count||0,icon:'users'},{label:'المتاجر',value:stores.count||0,icon:'store'},{label:'المنتجات',value:productCount.count||0,icon:'package'},{label:'الطلبات',value:orders.count||0,icon:'orders'},{label:'طلبات التجار',value:merchantPending.count||0,icon:'merchant'},{label:'طلبات المناديب',value:courierPending.count||0,icon:'courier'}])
-      setMerchantApps((appsM.data||[]) as MerchantApplication[]);setCourierApps((appsC.data||[]) as CourierApplication[])
-      setRecentOrders((orderRows.data||[]) as typeof recentOrders);setReports((reportRows.data||[]) as typeof reports)
-      const rows=Array.isArray(ads.data?.value)?ads.data.value as Array<{body?:string;color?:string}>:[]
-      setAdDraft(rows.length?rows.map(row=>({body:row.body||'',color:row.color||'#e8e2d9'})):[{body:'',color:'#e8e2d9'}])
-    }else if(role==='merchant'){
-      const {data:storeRow}=await client.from('stores').select('id,name,status,commission_percent').eq('owner_id',userId).maybeSingle()
-      if(storeRow){
-        setStore(storeRow as typeof store)
-        const [productRows,itemRows,categoryRows]=await Promise.all([
-          client.from('products').select('id,name,sku,price_jod,stock_quantity,status,category_id,created_at').eq('store_id',storeRow.id).order('created_at',{ascending:false}).limit(100),
-          client.from('order_items').select('id,order_id,product_name,quantity,merchant_status,line_total_jod,orders(order_number,status,created_at)').eq('store_id',storeRow.id).order('id',{ascending:false}).limit(100),
-          client.from('categories').select('id,name_ar,name_en').eq('is_active',true).order('sort_order')
+    try{
+      if(role==='admin'){
+        const [profiles,stores,productCount,orders,merchantPending,courierPending,appsM,appsC,orderRows,reportRows,ads,draftRows,settlementRows]=await Promise.all([
+          client.from('profiles').select('id',{count:'exact',head:true}),
+          client.from('stores').select('id',{count:'exact',head:true}),
+          client.from('products').select('id',{count:'exact',head:true}),
+          client.from('orders').select('id',{count:'exact',head:true}),
+          client.from('merchant_applications').select('id',{count:'exact',head:true}).eq('status','pending'),
+          client.from('courier_applications').select('id',{count:'exact',head:true}).eq('status','pending'),
+          client.from('merchant_applications').select('id,user_id,proposed_store_name,contact_phone,city,status,created_at').eq('status','pending').order('created_at',{ascending:true}).limit(30),
+          client.from('courier_applications').select('id,user_id,alternate_phone,vehicle_type,vehicle_plate,city,status,created_at').eq('status','pending').order('created_at',{ascending:true}).limit(30),
+          client.from('orders').select('id,order_number,status,total_jod,created_at').order('created_at',{ascending:false}).limit(30),
+          client.from('support_reports').select('id,subject,category,status,priority,created_at').in('status',['open','in_progress','waiting_user']).order('created_at',{ascending:false}).limit(30),
+          client.from('platform_settings').select('value').eq('key','home_text_ads').maybeSingle(),
+          client.from('products').select('id,name,sku,price_jod,stock_quantity,status,category_id,created_at,stores(name,owner_id),product_images(image_url)').eq('status','draft').order('created_at',{ascending:true}).limit(100),
+          client.from('settlements').select('id,store_id,gross_jod,commission_jod,net_jod,status,period_start,period_end,paid_at,stores(name)').order('period_start',{ascending:false}).limit(100)
         ])
-        setProducts((productRows.data||[]) as ProductRow[]);setMerchantOrders((itemRows.data||[]) as unknown as MerchantOrderItem[]);setCategories((categoryRows.data||[]) as Category[])
-      }else setStore(null)
-    }else{
-      const [shipmentRows,earningRows]=await Promise.all([
-        client.from('shipments').select('id,order_id,status,hub_received_at,picked_up_at,delivered_at,orders(order_number,total_jod,addresses(recipient_name,phone,city,area,street,building,latitude,longitude))').eq('courier_id',userId).order('created_at',{ascending:false}).limit(100),
-        client.from('courier_earnings').select('id,amount_jod,status,earned_at').eq('courier_id',userId).order('earned_at',{ascending:false}).limit(50)
-      ])
-      setShipments((shipmentRows.data||[]) as unknown as CourierShipment[]);setEarnings((earningRows.data||[]) as typeof earnings)
-    }
-    setBusy(false)
-  },[client,role,userId])
+        setStats([{label:'الحسابات',value:profiles.count||0,icon:'users'},{label:'المتاجر',value:stores.count||0,icon:'store'},{label:'المنتجات',value:productCount.count||0,icon:'package'},{label:'الطلبات',value:orders.count||0,icon:'orders'},{label:'طلبات التجار',value:merchantPending.count||0,icon:'merchant'},{label:'طلبات المناديب',value:courierPending.count||0,icon:'courier'}])
+        setMerchantApps((appsM.data||[]) as MerchantApplication[]);setCourierApps((appsC.data||[]) as CourierApplication[])
+        setRecentOrders((orderRows.data||[]) as typeof recentOrders);setReports((reportRows.data||[]) as typeof reports)
+        setPendingProducts((draftRows.data||[]) as unknown as ProductRow[]);setSettlements((settlementRows.data||[]) as unknown as Settlement[])
+        const rows=Array.isArray(ads.data?.value)?ads.data.value as Array<{body?:string;color?:string}>:[]
+        setAdDraft(rows.length?rows.map(row=>({body:row.body||'',color:row.color||'#e8e2d9'})):[{body:'',color:'#e8e2d9'}])
+      }else if(role==='merchant'){
+        const {data:storeRow}=await client.from('stores').select('id,name,status,commission_percent').eq('owner_id',userId).maybeSingle()
+        if(storeRow){
+          setStore(storeRow as typeof store)
+          const [productRows,itemRows,categoryRows,settlementRows]=await Promise.all([
+            client.from('products').select('id,name,sku,price_jod,stock_quantity,status,category_id,created_at,product_images(image_url)').eq('store_id',storeRow.id).order('created_at',{ascending:false}).limit(150),
+            client.from('order_items').select('id,order_id,product_name,quantity,merchant_status,line_total_jod,orders(order_number,status,created_at)').eq('store_id',storeRow.id).order('id',{ascending:false}).limit(150),
+            client.from('categories').select('id,parent_id,name_ar,name_en,sort_order').eq('is_active',true).order('sort_order'),
+            client.from('settlements').select('id,store_id,gross_jod,commission_jod,net_jod,status,period_start,period_end,paid_at').eq('store_id',storeRow.id).order('period_start',{ascending:false}).limit(50)
+          ])
+          setProducts((productRows.data||[]) as unknown as ProductRow[]);setMerchantOrders((itemRows.data||[]) as unknown as MerchantOrderItem[]);setCategories((categoryRows.data||[]) as Category[]);setSettlements((settlementRows.data||[]) as Settlement[])
+          const roots=(categoryRows.data||[]).filter((item:any)=>!item.parent_id)
+          if(!selectedRoot&&roots.length)setSelectedRoot(roots[0].id)
+        }else{setStore(null);setProducts([]);setMerchantOrders([])}
+      }else{
+        const [shipmentRows,earningRows]=await Promise.all([
+          client.from('shipments').select('id,order_id,status,hub_received_at,picked_up_at,delivered_at,orders(order_number,total_jod,addresses(recipient_name,phone,city,area,street,building,latitude,longitude))').eq('courier_id',userId).order('created_at',{ascending:false}).limit(100),
+          client.from('courier_earnings').select('id,amount_jod,status,earned_at').eq('courier_id',userId).order('earned_at',{ascending:false}).limit(100)
+        ])
+        setShipments((shipmentRows.data||[]) as unknown as CourierShipment[]);setEarnings((earningRows.data||[]) as typeof earnings)
+      }
+    }catch(error){notify('تعذر تحميل بعض بيانات لوحة التحكم')}
+    finally{setBusy(false)}
+  },[client,role,userId,selectedRoot])
 
   useEffect(()=>{void load()},[load])
-
   const notify=(message:string)=>{setNotice(message);window.setTimeout(()=>setNotice(''),3500)}
+  const roots=categories.filter(category=>!category.parent_id)
+  const children=categories.filter(category=>category.parent_id===selectedRoot)
+  const selectedCategory=categories.find(category=>category.id===productDraft.category_id)
+  const rootForSelected=selectedCategory?categories.find(category=>category.id===selectedCategory.parent_id):null
+  const clothingRoot=roots.find(category=>category.id===(rootForSelected?.id||selectedRoot))
+  const clothingCategory=/(رجالي|نسائي|أطفال)/.test((clothingRoot?.name_ar||'')+' '+(selectedCategory?.name_ar||''))
+  const toggleChoice=(value:string,selected:string[],setter:(next:string[])=>void)=>setter(selected.includes(value)?selected.filter(item=>item!==value):[...selected,value])
+
   const reviewApplication=async(kind:'merchant'|'courier',id:string,user:string,approve:boolean)=>{
     if(kind==='merchant'&&approve){
       const app=merchantApps.find(row=>row.id===id);const base=(app?.proposed_store_name||'store').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)
-      const {error}=await client.rpc('approve_merchant_application',{p_application_id:id,p_store_slug:`${base||'store'}-${user.slice(0,6)}`})
+      const {error}=await client.rpc('approve_merchant_application',{p_application_id:id,p_store_slug:(base||'store')+'-'+user.slice(0,6)})
       if(error){notify('تعذر اعتماد طلب التاجر: '+error.message);return}
     }else if(kind==='courier'&&approve){
       const {error}=await client.rpc('approve_courier_application',{p_application_id:id})
@@ -104,11 +128,8 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     if(recipientError){notify('تم حفظ الإعلانات لكن تعذر تحميل قائمة المستلمين');return}
     const now=new Date().toISOString()
     const messages=entries.length?(recipients||[]).map(row=>({user_id:row.id,title:'إعلان جديد من TOOR BE',body:'تم نشر إعلان جديد. اضغط هنا للانتقال إلى المتجر.',kind:'text_ad',data:{destination:'store',message:entries[0].body} as unknown as Json,created_at:now})):[]
-    for(let i=0;i<messages.length;i+=500){
-      const {error:insertError}=await client.from('notifications').insert(messages.slice(i,i+500))
-      if(insertError){notify('حُفظ الإعلان، لكن تعذر إرسال جميع الإشعارات: '+insertError.message);return}
-    }
-    notify(`تم حفظ ${entries.length} إعلان وإرسال الإشعار إلى ${messages.length} حساب`);void load()
+    for(let i=0;i<messages.length;i+=500){const {error:insertError}=await client.from('notifications').insert(messages.slice(i,i+500));if(insertError){notify('حُفظ الإعلان، لكن تعذر إرسال جميع الإشعارات');return}}
+    notify('تم حفظ الإعلانات وإرسال الإشعارات إلى '+messages.length+' حساب');void load()
   }
   const updateMerchantStatus=async(item:MerchantOrderItem,next:string)=>{
     const {error}=await client.from('order_items').update({merchant_status:next}).eq('id',item.id).eq('order_id',item.order_id)
@@ -117,14 +138,54 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   }
   const createProduct=async()=>{
     if(!store||!productDraft.name.trim()||!productDraft.price||!productDraft.stock||!productDraft.category_id){notify('أكمل اسم المنتج والسعر والمخزون والتصنيف');return}
-    const slug=`${productDraft.name.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'product'}-${Date.now().toString().slice(-6)}`
-    const {error}=await client.from('products').insert({store_id:store.id,category_id:productDraft.category_id,name:productDraft.name.trim(),slug,description:productDraft.description.trim()||null,sku:productDraft.sku.trim()||null,price_jod:Number(productDraft.price),stock_quantity:Math.max(0,Math.floor(Number(productDraft.stock))),status:'draft'})
-    if(error){notify('تعذر إضافة المنتج: '+error.message);return}
-    setProductDraft({name:'',sku:'',description:'',price:'',stock:'',category_id:''});setShowProductForm(false);notify('تمت إضافة المنتج كمسودة، ويمكن نشره بعد مراجعته');void load()
+    if(!selectedColors.length&&!selectedSizes.length){notify('اختر لوناً واحداً أو مقاساً واحداً على الأقل');return}
+    if(clothingCategory&&(!selectedColors.length||!selectedSizes.length)){notify('منتجات الملابس تتطلب اختيار لون ومقاس معاً');return}
+    if(productFiles.length>5){notify('الحد الأعلى خمس صور');return}
+    const quantity=Math.max(0,Math.floor(Number(productDraft.stock)))
+    if(!Number.isFinite(quantity)||quantity<1||!Number.isFinite(Number(productDraft.price))||Number(productDraft.price)<=0){notify('تحقق من السعر والمخزون');return}
+    const slug=(productDraft.name.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'product')+'-'+Date.now().toString().slice(-6)
+    const combinations=selectedColors.length&&selectedSizes.length?selectedColors.flatMap(color=>selectedSizes.map(size=>({color,size}))):selectedColors.length?selectedColors.map(color=>({color,size:null as string|null})):selectedSizes.map(size=>({color:null as string|null,size}))
+    const {data:created,error}=await client.from('products').insert({store_id:store.id,category_id:productDraft.category_id,name:productDraft.name.trim(),slug,description:productDraft.description.trim()||null,sku:productDraft.sku.trim()||null,price_jod:Number(productDraft.price),stock_quantity:quantity*combinations.length,status:'draft'}).select('id').single()
+    if(error||!created){notify('تعذر إضافة المنتج: '+(error?.message||'خطأ غير معروف'));return}
+    const uploaded:string[]=[]
+    for(let index=0;index<productFiles.length;index++){
+      const file=productFiles[index]
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-')
+      const path=store.id+'/'+created.id+'/'+Date.now()+'-'+index+'-'+safeName
+      const {error:uploadError}=await client.storage.from('product-media').upload(path,file,{contentType:file.type,upsert:false})
+      if(uploadError){notify('تم إنشاء المسودة لكن تعذر رفع صورة: '+uploadError.message);return}
+      uploaded.push(client.storage.from('product-media').getPublicUrl(path).data.publicUrl)
+    }
+    if(uploaded.length){
+      const {error:imageError}=await client.from('product_images').insert(uploaded.map((image_url,index)=>({product_id:created.id,image_url,sort_order:index,alt_text:productDraft.name.trim()})))
+      if(imageError){notify('تم إنشاء المسودة لكن تعذر حفظ روابط الصور: '+imageError.message);return}
+    }
+    const variants=combinations.map((option,index)=>({product_id:created.id,option_name:selectedColors.length&&selectedSizes.length?'اللون والمقاس':selectedColors.length?'اللون':'المقاس',option_value:[option.color,option.size].filter(Boolean).join(' - '),color:option.color,size:option.size,stock_quantity:quantity,sku:productDraft.sku.trim()?productDraft.sku.trim()+'-'+(index+1):null}))
+    const {error:variantError}=await client.from('product_variants').insert(variants)
+    if(variantError){notify('تم حفظ المنتج والصور لكن تعذر حفظ الخيارات: '+variantError.message);return}
+    setProductDraft({name:'',sku:'',description:'',price:'',stock:'',category_id:''});setSelectedColors([]);setSelectedSizes([]);setProductFiles([]);setShowProductForm(false)
+    notify('تم إرسال المنتج مع الصور والخيارات إلى الإدارة للمراجعة');void load()
+  }
+  const reviewProduct=async(product:ProductRow,approve:boolean)=>{
+    const {error}=await client.from('products').update({status:approve?'active':'hidden',updated_at:new Date().toISOString()}).eq('id',product.id).eq('status','draft')
+    if(error){notify('تعذر تحديث المنتج: '+error.message);return}
+    const owner=product.stores?.owner_id
+    if(owner)await client.from('notifications').insert({user_id:owner,title:approve?'تم اعتماد منتجك':'لم تتم الموافقة على منتجك',body:approve?'أصبح منتجك منشوراً في المتجر.':'راجع بيانات المنتج ثم تواصل مع الإدارة.',kind:'product_review',data:{product_id:product.id,destination:'store'} as unknown as Json})
+    notify(approve?'تم اعتماد المنتج ونشره':'تم رفض المنتج');void load()
+  }
+  const updateReport=async(id:string,status:string)=>{
+    const {error}=await client.from('support_reports').update({status,updated_at:new Date().toISOString(),resolved_at:status==='resolved'?new Date().toISOString():null}).eq('id',id)
+    if(error){notify('تعذر تحديث البلاغ');return}
+    notify('تم تحديث البلاغ');void load()
+  }
+  const markSettlementPaid=async(id:string)=>{
+    const {error}=await client.rpc('mark_store_settlement_paid',{p_settlement_id:id})
+    if(error){notify('تعذر تأكيد التسوية: '+error.message);return}
+    notify('تم تسجيل التسوية كمدفوعة');void load()
   }
   const updateShipment=async(shipment:CourierShipment,next:string)=>{
     const otp=otpByShipment[shipment.id]||''
-    if(next==='delivered'&& !/^\d{6}$/.test(otp)){notify('أدخل رمز التسليم المكوّن من 6 أرقام');return}
+    if(next==='delivered'&&!/^\d{6}$/.test(otp)){notify('أدخل رمز التسليم المكوّن من 6 أرقام');return}
     const {error}=await client.rpc('courier_update_shipment',{p_shipment_id:shipment.id,p_new_status:next,p_proof_url:null,p_delivery_otp:next==='delivered'?otp:null})
     if(error){notify('تعذر تحديث الشحنة: '+error.message);return}
     notify('تم تحديث حالة الشحنة');setOtpByShipment(old=>({...old,[shipment.id]:''}));void load()
@@ -133,16 +194,30 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   return <section className="tb-dashboard" dir="rtl">
     <header className="tb-dashboard-header"><div><small>TOOR BE · مركز التحكم</small><h1>{role==='admin'?'لوحة الإدارة':role==='merchant'?'لوحة التاجر':'لوحة المندوب'}</h1></div><button type="button" onClick={onClose} aria-label="إغلاق"><X size={19}/></button></header>
     <nav className="tb-dashboard-tabs">
-      {(role==='admin'?[['overview','نظرة عامة'],['applications','طلبات الاعتماد'],['orders','الطلبات'],['support','الدعم'],['ads','الإعلانات']]:role==='merchant'?[['orders','الطلبات'],['products','المنتجات']]:[['deliveries','الشحنات'],['earnings','الأرباح']]).map(([key,label])=><button type="button" key={key} className={tab===key?'selected':''} onClick={()=>setTab(key)}>{label}</button>)}
+      {(role==='admin'?[['overview','نظرة عامة'],['applications','طلبات الاعتماد'],['products','مراجعة المنتجات'],['orders','الطلبات'],['support','الدعم'],['settlements','التسويات'],['ads','الإعلانات']]:role==='merchant'?[['orders','الطلبات'],['products','المنتجات'],['settlements','التسويات']]:[['deliveries','الشحنات'],['earnings','الأرباح']]).map(([key,label])=><button type="button" key={key} className={tab===key?'selected':''} onClick={()=>setTab(key)}>{label}</button>)}
     </nav>
     {busy?<div className="tb-dashboard-empty">جارٍ تحميل بيانات اللوحة من قاعدة البيانات...</div>:<>
-      {role==='admin'&&tab==='overview'&&<><div className="tb-dashboard-stats">{stats.map(item=><article key={item.label}><strong>{item.value.toLocaleString('ar-JO')}</strong><span>{item.label}</span></article>)}</div><section className="tb-dashboard-panel"><h2><ClipboardList size={17}/> أحدث الطلبات</h2>{recentOrders.length?recentOrders.map(order=><div className="tb-dashboard-row" key={order.id}><div><strong>#{order.order_number}</strong><small>{new Date(order.created_at).toLocaleDateString('ar-JO')}</small></div><span>{statusText[order.status]||order.status}</span><b>{money(order.total_jod)}</b></div>):<p className="tb-dashboard-empty">لا توجد طلبات.</p>}</section></>}
+      {role==='admin'&&tab==='overview'&&<><div className="tb-dashboard-stats">{stats.map(item=><article key={item.label}><strong>{item.value.toLocaleString('ar-JO')}</strong><span>{item.label}</span></article>)}</div><section className="tb-dashboard-panel"><h2><ClipboardList size={17}/> أحدث الطلبات</h2>{recentOrders.length?recentOrders.slice(0,12).map(order=><div className="tb-dashboard-row" key={order.id}><div><strong>#{order.order_number}</strong><small>{new Date(order.created_at).toLocaleDateString('ar-JO')}</small></div><span>{statusText[order.status]||order.status}</span><b>{money(order.total_jod)}</b></div>):<p className="tb-dashboard-empty">لا توجد طلبات.</p>}</section><section className="tb-dashboard-panel"><h2><Package size={17}/> منتجات بانتظار المراجعة: {pendingProducts.length}</h2><button type="button" className="tb-dashboard-inline-link" onClick={()=>setTab('products')}>فتح قائمة المراجعة</button></section></>}
       {role==='admin'&&tab==='applications'&&<><section className="tb-dashboard-panel"><h2><Store size={17}/> طلبات التجار ({merchantApps.length})</h2>{merchantApps.map(app=><article className="tb-dashboard-application" key={app.id}><div><strong>{app.proposed_store_name}</strong><small>{app.city} · {app.contact_phone}</small><small>{new Date(app.created_at).toLocaleDateString('ar-JO')}</small></div><div><button type="button" onClick={()=>void reviewApplication('merchant',app.id,app.user_id,true)}><Check size={15}/> اعتماد</button><button type="button" className="danger" onClick={()=>void reviewApplication('merchant',app.id,app.user_id,false)}>رفض</button></div></article>)}{!merchantApps.length&&<p className="tb-dashboard-empty">لا توجد طلبات تجار معلّقة.</p>}</section><section className="tb-dashboard-panel"><h2><Truck size={17}/> طلبات المناديب ({courierApps.length})</h2>{courierApps.map(app=><article className="tb-dashboard-application" key={app.id}><div><strong>{app.vehicle_type} · {app.vehicle_plate}</strong><small>{app.city} · {app.alternate_phone||'لا يوجد هاتف بديل'}</small><small>{new Date(app.created_at).toLocaleDateString('ar-JO')}</small></div><div><button type="button" onClick={()=>void reviewApplication('courier',app.id,app.user_id,true)}><Check size={15}/> اعتماد</button><button type="button" className="danger" onClick={()=>void reviewApplication('courier',app.id,app.user_id,false)}>رفض</button></div></article>)}{!courierApps.length&&<p className="tb-dashboard-empty">لا توجد طلبات مناديب معلّقة.</p>}</section></>}
+      {role==='admin'&&tab==='products'&&<section className="tb-dashboard-panel"><h2><Package size={17}/> المنتجات المرسلة من التجار</h2><p className="tb-dashboard-help">كل منتج يحفظ كمسودة ولا يظهر للمتسوقين حتى تعتمد الإدارة نشره.</p>{pendingProducts.map(product=><article className="tb-dashboard-review-product" key={product.id}><div className="tb-dashboard-review-images">{product.product_images?.slice(0,5).map((item,index)=><img key={index} src={item.image_url} alt=""/> )}</div><strong>{product.name}</strong><small>{product.stores?.name||'متجر'} · {money(product.price_jod)} · مخزون {product.stock_quantity}</small><small>{product.sku||'بدون SKU'} · {new Date(product.created_at).toLocaleDateString('ar-JO')}</small><div className="tb-dashboard-actions"><button type="button" onClick={()=>void reviewProduct(product,true)}><Check size={15}/> اعتماد ونشر</button><button type="button" className="danger" onClick={()=>void reviewProduct(product,false)}>رفض</button></div></article>)}{!pendingProducts.length&&<p className="tb-dashboard-empty">لا توجد منتجات بانتظار المراجعة.</p>}</section>}
       {role==='admin'&&tab==='orders'&&<section className="tb-dashboard-panel"><h2><Package size={17}/> متابعة الطلبات</h2>{recentOrders.map(order=><div className="tb-dashboard-row" key={order.id}><div><strong>#{order.order_number}</strong><small>{new Date(order.created_at).toLocaleString('ar-JO')}</small></div><span>{statusText[order.status]||order.status}</span><b>{money(order.total_jod)}</b></div>)}</section>}
-      {role==='admin'&&tab==='support'&&<section className="tb-dashboard-panel"><h2><Bell size={17}/> بلاغات الدعم المفتوحة</h2>{reports.map(report=><div className="tb-dashboard-row" key={report.id}><div><strong>{report.subject}</strong><small>{report.category} · {new Date(report.created_at).toLocaleDateString('ar-JO')}</small></div><span>{report.priority==='urgent'?'عاجل':report.priority==='high'?'مرتفع':report.status}</span></div>)}{!reports.length&&<p className="tb-dashboard-empty">لا توجد بلاغات مفتوحة.</p>}</section>}
-      {role==='admin'&&tab==='ads'&&<section className="tb-dashboard-panel"><h2><Bell size={17}/> إدارة الإعلان الكتابي</h2><p className="tb-dashboard-help">تظهر الإعلانات بالتتابع في منتصف الشريط أسفل إعلانات الصور والفيديو، ويؤدي الضغط عليها إلى المتجر.</p>{adDraft.map((row,index)=><div className="tb-dashboard-ad" key={index}><input value={row.body} onChange={e=>setAdDraft(old=>old.map((item,i)=>i===index?{...item,body:e.target.value}:item))} placeholder="نص الإعلان"/><input aria-label="لون النص" type="color" value={row.color} onChange={e=>setAdDraft(old=>old.map((item,i)=>i===index?{...item,color:e.target.value}:item))}/><button type="button" onClick={()=>setAdDraft(old=>old.length>1?old.filter((_,i)=>i!==index):[{body:'',color:'#e8e2d9'}])}>حذف</button></div>)}<div className="tb-dashboard-actions"><button type="button" onClick={()=>setAdDraft(old=>[...old,{body:'',color:'#e8e2d9'}])}><Plus size={16}/> إضافة إعلان</button><button type="button" className="primary" onClick={()=>void saveAds()}>حفظ وإرسال الإشعارات</button></div></section>}
-      {role==='merchant'&&<><section className="tb-dashboard-panel tb-dashboard-store"><h2><Store size={17}/> {store?.name||'متجرك'}</h2>{store?<div className="tb-dashboard-store-meta"><span>حالة المتجر: {store.status}</span><span>العمولة: {Number(store.commission_percent).toFixed(1)}%</span><span>عدد المنتجات: {products.length}</span></div>:<p>لا يوجد متجر معتمد مرتبط بهذا الحساب بعد.</p>}</section>{tab==='orders'&&<section className="tb-dashboard-panel"><h2><ClipboardList size={17}/> طلبات متجرك</h2>{merchantOrders.map(item=><article className="tb-dashboard-order-item" key={item.id}><div><strong>{item.product_name} × {item.quantity}</strong><small>طلب #{item.orders?.order_number||item.order_id.slice(0,8)} · {money(item.line_total_jod)}</small><small>حالة التجهيز: {statusText[item.merchant_status]||item.merchant_status||'جديد'}</small></div><div className="tb-dashboard-actions compact">{item.merchant_status==='new'&&<><button type="button" onClick={()=>void updateMerchantStatus(item,'accepted')}>قبول</button><button type="button" className="danger" onClick={()=>void updateMerchantStatus(item,'rejected')}>تعذر التوفير</button></>}{item.merchant_status==='accepted'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'preparing')}>بدء التجهيز</button>}{item.merchant_status==='preparing'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'ready_for_pickup')}>جاهز للاستلام</button>}</div></article>)}{!merchantOrders.length&&<p className="tb-dashboard-empty">لا توجد طلبات لمنتجات متجرك.</p>}</section>}{tab==='products'&&<section className="tb-dashboard-panel"><div className="tb-dashboard-panel-title"><h2><Boxes size={17}/> منتجات المتجر</h2><button type="button" onClick={()=>setShowProductForm(value=>!value)}><Plus size={16}/> إضافة منتج</button></div>{showProductForm&&<div className="tb-dashboard-product-form"><input placeholder="اسم المنتج" value={productDraft.name} onChange={e=>setProductDraft(v=>({...v,name:e.target.value}))}/><input placeholder="SKU (اختياري)" value={productDraft.sku} onChange={e=>setProductDraft(v=>({...v,sku:e.target.value}))}/><textarea placeholder="وصف المنتج" value={productDraft.description} onChange={e=>setProductDraft(v=>({...v,description:e.target.value}))}/><div><input type="number" min="0" step="0.01" placeholder="السعر بالدينار" value={productDraft.price} onChange={e=>setProductDraft(v=>({...v,price:e.target.value}))}/><input type="number" min="0" step="1" placeholder="المخزون" value={productDraft.stock} onChange={e=>setProductDraft(v=>({...v,stock:e.target.value}))}/></div><select value={productDraft.category_id} onChange={e=>setProductDraft(v=>({...v,category_id:e.target.value}))}><option value="">اختر التصنيف</option>{categories.map(category=><option key={category.id} value={category.id}>{category.name_ar||category.name_en||'تصنيف'}</option>)}</select><button type="button" className="primary" onClick={()=>void createProduct()}>حفظ كمسودة</button></div>}{products.map(product=><div className="tb-dashboard-row" key={product.id}><div><strong>{product.name}</strong><small>{product.sku||'بدون SKU'} · المخزون {product.stock_quantity}</small></div><span>{statusText[product.status]||product.status}</span><b>{money(product.price_jod)}</b></div>)}{!products.length&&<p className="tb-dashboard-empty">لا توجد منتجات لهذا المتجر.</p>}</section>}</>}
-      {role==='courier'&&tab==='deliveries'&&<section className="tb-dashboard-panel"><h2><Truck size={17}/> الشحنات المسندة إليك</h2>{shipments.map(shipment=>{const address=shipment.orders?.addresses;const next=shipment.status==='assigned'?'collecting':shipment.status==='collecting'?'at_hub':shipment.status==='at_hub'?'out_for_delivery':shipment.status==='out_for_delivery'?'delivered':null;return <article className="tb-dashboard-shipment" key={shipment.id}><div className="tb-dashboard-row"><div><strong>طلب #{shipment.orders?.order_number||shipment.order_id.slice(0,8)}</strong><small>{statusText[shipment.status]||shipment.status}</small></div><b>{money(shipment.orders?.total_jod)}</b></div>{address&&<div className="tb-dashboard-address"><strong>{address.recipient_name} · {address.phone}</strong><span>{address.city}، {address.area}، {address.street}{address.building?'، '+address.building:''}</span>{address.latitude!=null&&address.longitude!=null&&<a href={`https://www.google.com/maps/dir/?api=1&destination=${address.latitude},${address.longitude}`} target="_blank" rel="noreferrer"><MapPin size={15}/> فتح مسار التوصيل</a>}</div>}{next==='delivered'&&<input className="tb-dashboard-otp" inputMode="numeric" maxLength={6} placeholder="رمز التسليم المكوّن من 6 أرقام" value={otpByShipment[shipment.id]||''} onChange={e=>setOtpByShipment(old=>({...old,[shipment.id]:e.target.value.replace(/\D/g,'').slice(0,6)}))}/>}{next&&<button type="button" className="tb-dashboard-next" onClick={()=>void updateShipment(shipment,next)}>{next==='collecting'?'تأكيد استلام الشحنة':next==='at_hub'?'تأكيد الوصول لمركز التجهيز':next==='out_for_delivery'?'بدء التوصيل':'تأكيد التسليم وإغلاق الطلب'}</button>}</article>})}{!shipments.length&&<p className="tb-dashboard-empty">لا توجد شحنات مسندة إليك حالياً.</p>}</section>}
+      {role==='admin'&&tab==='support'&&<section className="tb-dashboard-panel"><h2><Bell size={17}/> بلاغات الدعم</h2>{reports.map(report=><article className="tb-dashboard-application" key={report.id}><div><strong>{report.subject}</strong><small>{report.category} · {report.priority==='urgent'?'عاجل':report.priority==='high'?'أولوية مرتفعة':'عادي'}</small><small>{new Date(report.created_at).toLocaleDateString('ar-JO')} · {report.status}</small></div><div><button type="button" onClick={()=>void updateReport(report.id,'in_progress')}>قيد المعالجة</button><button type="button" onClick={()=>void updateReport(report.id,'resolved')}>إغلاق البلاغ</button></div></article>)}{!reports.length&&<p className="tb-dashboard-empty">لا توجد بلاغات مفتوحة.</p>}</section>}
+      {role==='admin'&&tab==='settlements'&&<section className="tb-dashboard-panel"><h2><Wallet size={17}/> تسويات المتاجر</h2>{settlements.map(row=><article className="tb-dashboard-settlement" key={row.id}><strong>{row.stores?.name||'متجر'}</strong><small>{row.period_start} — {row.period_end}</small><div><span>المبيعات {money(row.gross_jod)}</span><span>العمولة {money(row.commission_jod)}</span><b>صافي المستحق {money(row.net_jod)}</b></div><div className="tb-dashboard-actions">{row.status==='paid'?<span className="tb-dashboard-paid">تم الدفع</span>:<button type="button" onClick={()=>void markSettlementPaid(row.id)}>تأكيد دفع التسوية</button>}</div></article>)}{!settlements.length&&<p className="tb-dashboard-empty">لا توجد تسويات مسجلة.</p>}</section>}
+      {role==='admin'&&tab==='ads'&&<section className="tb-dashboard-panel"><h2><Bell size={17}/> إدارة الإعلان الكتابي</h2><p className="tb-dashboard-help">يظهر نص الإعلان كاملاً في منتصف الشريط أسفل إعلانات الصور والفيديو، ويؤدي الضغط عليه إلى المتجر.</p>{adDraft.map((row,index)=><div className="tb-dashboard-ad" key={index}><textarea rows={2} value={row.body} onChange={e=>setAdDraft(old=>old.map((item,i)=>i===index?{...item,body:e.target.value}:item))} placeholder="نص الإعلان"/><input aria-label="لون النص" type="color" value={row.color} onChange={e=>setAdDraft(old=>old.map((item,i)=>i===index?{...item,color:e.target.value}:item))}/><button type="button" onClick={()=>setAdDraft(old=>old.length>1?old.filter((_,i)=>i!==index):[{body:'',color:'#e8e2d9'}])}>حذف</button></div>)}<div className="tb-dashboard-actions"><button type="button" onClick={()=>setAdDraft(old=>[...old,{body:'',color:'#e8e2d9'}])}><Plus size={16}/> إضافة إعلان</button><button type="button" className="primary" onClick={()=>void saveAds()}>حفظ وإرسال الإشعارات</button></div></section>}
+      {role==='merchant'&&<><section className="tb-dashboard-panel tb-dashboard-store"><h2><Store size={17}/> {store?.name||'متجرك'}</h2>{store?<div className="tb-dashboard-store-meta"><span>حالة المتجر: {store.status}</span><span>العمولة: {Number(store.commission_percent).toFixed(1)}%</span><span>عدد المنتجات: {products.length}</span><span>بانتظار مراجعة الإدارة: {products.filter(item=>item.status==='draft').length}</span></div>:<p>لا يوجد متجر معتمد مرتبط بهذا الحساب بعد.</p>}</section>{tab==='orders'&&<section className="tb-dashboard-panel"><h2><ClipboardList size={17}/> طلبات متجرك</h2>{merchantOrders.map(item=><article className="tb-dashboard-order-item" key={item.id}><div><strong>{item.product_name} × {item.quantity}</strong><small>طلب #{item.orders?.order_number||item.order_id.slice(0,8)} · {money(item.line_total_jod)}</small><small>حالة التجهيز: {statusText[item.merchant_status]||item.merchant_status||'جديد'}</small></div><div className="tb-dashboard-actions compact">{item.merchant_status==='new'&&<><button type="button" onClick={()=>void updateMerchantStatus(item,'accepted')}>قبول</button><button type="button" className="danger" onClick={()=>void updateMerchantStatus(item,'rejected')}>تعذر التوفير</button></>}{item.merchant_status==='accepted'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'preparing')}>بدء التجهيز</button>}{item.merchant_status==='preparing'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'ready_for_pickup')}>جاهز للاستلام</button>}</div></article>)}{!merchantOrders.length&&<p className="tb-dashboard-empty">لا توجد طلبات لمنتجات متجرك.</p>}</section>}{tab==='products'&&<section className="tb-dashboard-panel"><div className="tb-dashboard-panel-title"><h2><Boxes size={17}/> منتجات المتجر</h2><button type="button" onClick={()=>setShowProductForm(value=>!value)}><Plus size={16}/> إضافة منتج</button></div>{showProductForm&&<div className="tb-dashboard-product-form">
+        <label>اسم المنتج<input placeholder="مثال: بنطال جينز" value={productDraft.name} onChange={e=>setProductDraft(v=>({...v,name:e.target.value}))}/></label>
+        <label>رمز المنتج (اختياري)<input placeholder="SKU" value={productDraft.sku} onChange={e=>setProductDraft(v=>({...v,sku:e.target.value}))}/></label>
+        <label>وصف المنتج<textarea rows={3} placeholder="تفاصيل المنتج" value={productDraft.description} onChange={e=>setProductDraft(v=>({...v,description:e.target.value}))}/></label>
+        <div><label>السعر بالدينار<input type="number" min="0.01" step="0.01" placeholder="السعر" value={productDraft.price} onChange={e=>setProductDraft(v=>({...v,price:e.target.value}))}/></label><label>الكمية لكل خيار<input type="number" min="1" step="1" placeholder="المخزون لكل لون/مقاس" value={productDraft.stock} onChange={e=>setProductDraft(v=>({...v,stock:e.target.value}))}/></label></div>
+        <div className="tb-dashboard-category-picker"><strong>اختر القسم الرئيسي</strong><div className="tb-dashboard-category-roots">{roots.map(root=><button type="button" key={root.id} className={selectedRoot===root.id?'selected':''} onClick={()=>{setSelectedRoot(root.id);setProductDraft(v=>({...v,category_id:''}))}}>{root.name_ar}</button>)}</div><strong>اختر القسم الفرعي</strong><div className="tb-dashboard-category-children">{children.map(child=><button type="button" key={child.id} className={productDraft.category_id===child.id?'selected':''} onClick={()=>setProductDraft(v=>({...v,category_id:child.id}))}>{child.name_ar}</button>)}</div>{productDraft.category_id&&<small>التصنيف: {roots.find(root=>root.id===selectedRoot)?.name_ar} ← {selectedCategory?.name_ar}</small>}</div>
+        <div className="tb-dashboard-option-picker"><strong>الألوان <small>اختر لوناً واحداً أو أكثر</small></strong><div className="tb-dashboard-color-list">{COLORS.map(color=><button type="button" key={color.hex} className={selectedColors.includes(color.name)?'selected':''} title={color.name} aria-label={color.name} onClick={()=>toggleChoice(color.name,selectedColors,setSelectedColors)}><i style={{background:color.hex}}/>{selectedColors.includes(color.name)&&<Check size={12}/>}</button>)}</div><div className="tb-dashboard-selected-label">{selectedColors.join('، ')||'لم يتم اختيار لون'}</div></div>
+        <div className="tb-dashboard-option-picker"><strong>المقاسات <small>اختر المقاسات المتوفرة</small></strong><div className="tb-dashboard-size-list">{SIZES.map(size=><button type="button" key={size} className={selectedSizes.includes(size)?'selected':''} onClick={()=>toggleChoice(size,selectedSizes,setSelectedSizes)}>{size}</button>)}</div><div className="tb-dashboard-selected-label">{selectedSizes.join('، ')||'لم يتم اختيار مقاس'}</div></div>
+        <label className="tb-dashboard-upload"><ImagePlus size={18}/><span>صور المنتج — حتى 5 صور، اختر العدد الذي تريده</span><input type="file" accept="image/*" multiple onChange={e=>{const files=Array.from(e.target.files||[]).filter(file=>file.type.startsWith('image/')).slice(0,5);setProductFiles(files)}}/><small>{productFiles.length} / 5 صور مختارة</small></label>
+        {productFiles.length>0&&<div className="tb-dashboard-file-list">{productFiles.map((file,index)=><div key={index}><span>{file.name}</span><button type="button" onClick={()=>setProductFiles(old=>old.filter((_,i)=>i!==index))}><Trash2 size={14}/></button></div>)}</div>}
+        <p className="tb-dashboard-help">{clothingCategory?'لأن القسم خاص بالملابس، يجب تحديد لون ومقاس واحد على الأقل.':'يجب تحديد لون أو مقاس واحد على الأقل لكل منتج.'} المنتج سيصل إلى الإدارة كمسودة للمراجعة قبل النشر.</p>
+        <button type="button" className="primary" disabled={!productDraft.category_id||!productDraft.name.trim()} onClick={()=>void createProduct()}>حفظ وإرسال إلى الإدارة</button>
+      </div>}{products.map(product=><article className="tb-dashboard-product-row" key={product.id}><div className="tb-dashboard-product-thumb">{product.product_images?.[0]?.image_url&&<img src={product.product_images[0].image_url} alt=""/>}</div><div><strong>{product.name}</strong><small>{product.sku||'بدون SKU'} · المخزون {product.stock_quantity}</small><small>{statusText[product.status]||product.status}</small></div><b>{money(product.price_jod)}</b></article>)}{!products.length&&<p className="tb-dashboard-empty">لا توجد منتجات لهذا المتجر.</p>}</section>}{tab==='settlements'&&<section className="tb-dashboard-panel"><h2><Wallet size={17}/> تسويات متجرك</h2>{settlements.map(row=><article className="tb-dashboard-settlement" key={row.id}><small>{row.period_start} — {row.period_end}</small><div><span>إجمالي المبيعات {money(row.gross_jod)}</span><span>العمولة {money(row.commission_jod)}</span><b>صافي مستحقاتك {money(row.net_jod)}</b></div><span className="tb-dashboard-paid">{row.status==='paid'?'مدفوعة':'قيد التسوية'}</span></article>)}{!settlements.length&&<p className="tb-dashboard-empty">لا توجد تسويات مسجلة حتى الآن.</p>}</section>}</>}
+      {role==='courier'&&tab==='deliveries'&&<section className="tb-dashboard-panel"><h2><Truck size={17}/> الشحنات المسندة إليك</h2>{shipments.map(shipment=>{const address=shipment.orders?.addresses;const next=shipment.status==='assigned'?'collecting':shipment.status==='collecting'?'at_hub':shipment.status==='at_hub'?'out_for_delivery':shipment.status==='out_for_delivery'?'delivered':null;return <article className="tb-dashboard-shipment" key={shipment.id}><div className="tb-dashboard-row"><div><strong>طلب #{shipment.orders?.order_number||shipment.order_id.slice(0,8)}</strong><small>{statusText[shipment.status]||shipment.status}</small></div><b>{money(shipment.orders?.total_jod)}</b></div>{address&&<div className="tb-dashboard-address"><strong>{address.recipient_name} · {address.phone}</strong><span>{address.city}، {address.area}، {address.street}{address.building?'، '+address.building:''}</span>{address.latitude!=null&&address.longitude!=null&&<a href={'https://www.google.com/maps/dir/?api=1&destination='+address.latitude+','+address.longitude} target="_blank" rel="noreferrer"><MapPin size={15}/> فتح مسار التوصيل</a>}</div>}{next==='delivered'&&<input className="tb-dashboard-otp" inputMode="numeric" maxLength={6} placeholder="رمز التسليم المكوّن من 6 أرقام" value={otpByShipment[shipment.id]||''} onChange={e=>setOtpByShipment(old=>({...old,[shipment.id]:e.target.value.replace(/\D/g,'').slice(0,6)}))}/>}{next&&<button type="button" className="tb-dashboard-next" onClick={()=>void updateShipment(shipment,next)}>{next==='collecting'?'تأكيد استلام الشحنة':next==='at_hub'?'تأكيد الوصول لمركز التجهيز':next==='out_for_delivery'?'بدء التوصيل':'تأكيد التسليم وإغلاق الطلب'}</button>}</article>})}{!shipments.length&&<p className="tb-dashboard-empty">لا توجد شحنات مسندة إليك حالياً.</p>}</section>}
       {role==='courier'&&tab==='earnings'&&<section className="tb-dashboard-panel"><h2><Wallet size={17}/> مستحقات التوصيل</h2><div className="tb-dashboard-stats two"><article><strong>{money(earnings.reduce((sum,row)=>sum+Number(row.amount_jod),0))}</strong><span>إجمالي المستحقات المسجلة</span></article><article><strong>{money(earnings.filter(row=>row.status==='pending').reduce((sum,row)=>sum+Number(row.amount_jod),0))}</strong><span>قيد التسوية</span></article></div>{earnings.map(row=><div className="tb-dashboard-row" key={row.id}><div><strong>{money(row.amount_jod)}</strong><small>{new Date(row.earned_at).toLocaleDateString('ar-JO')}</small></div><span>{row.status==='paid'?'مدفوع':'مستحق'}</span></div>)}</section>}
     </>}
     <footer className="tb-dashboard-footer"><button type="button" onClick={onOpenStore}><Store size={16}/> فتح المتجر</button><button type="button" onClick={()=>void load()}><RefreshCw size={15}/> تحديث البيانات</button></footer>
