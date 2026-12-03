@@ -115,6 +115,7 @@ export default function EmptyPlatform() {
       }else{
         const {error}=await supabase.auth.signInWithPassword({email,password})
         if(error)throw error
+        const {data:userData}=await supabase.auth.getUser();if(userData.user){setCurrentUserId(userData.user.id);const {data:favorites}=await supabase.from('favorites').select('product_id').eq('user_id',userData.user.id);setFavoriteIds((favorites||[]).map(row=>row.product_id))}
         setAuthOpen(false)
       }
     }catch(e){setMessage(e instanceof Error?e.message:'تعذر إكمال العملية')}
@@ -187,7 +188,7 @@ export default function EmptyPlatform() {
     
     {detailOpen&&detailProduct&&<div className="tb-product-page" dir="rtl">
 <header className="tb-product-page-header"><button className="tb-icon" onClick={closeProduct} aria-label="العودة"><X/></button><strong>تفاصيل المنتج</strong><span/></header>
-<div className="tb-product-page-content"><div className="tb-detail-gallery">{detailProduct&&detailImageList.length>0?<img className="tb-detail-image" src={detailImageList[Math.min(detailImageIndex,detailImageList.length-1)]} alt={detailProduct.name}/>:<div className="tb-demo-product-art tb-demo-product-art-large"><span className="tb-demo-product-mark">TOOR BE</span><span className="tb-demo-product-object">✦</span><small>صورة المنتج التجريبي</small></div>}
+<div className="tb-product-page-content"><div className="tb-detail-gallery">{detailProduct&&detailImageList.length>0?<img className="tb-detail-image" src={detailImageList[Math.min(detailImageIndex,detailImageList.length-1)]} alt={detailProduct.name}/>:<div className="tb-detail-no-image">TOOR BE</div>}
 {detailProduct&&detailImageList.length>1&&<><button className="tb-gallery-arrow tb-gallery-prev" onClick={()=>setDetailImageIndex(i=>(i-1+detailImageList.length)%detailImageList.length)}>‹</button><button className="tb-gallery-arrow tb-gallery-next" onClick={()=>setDetailImageIndex(i=>(i+1)%detailImageList.length)}>›</button><div className="tb-gallery-dots">{detailImageList.map((_,i)=><button key={i} className={i===detailImageIndex?'active':''} onClick={()=>setDetailImageIndex(i)}/>)}</div></>}</div>
 <div className="tb-detail-heading"><div><h1>{detailProduct.name}</h1><div className="tb-detail-rating"><span>★★★★★</span><small>{reviews.length?`${reviews.length} تقييم`:'لا توجد تقييمات بعد'}</small></div></div><div className="tb-detail-price">{Number(detailProduct.price_jod).toFixed(2)} د.أ{Number(detailProduct.compare_at_price_jod)>Number(detailProduct.price_jod)&&<s>{Number(detailProduct.compare_at_price_jod).toFixed(2)} د.أ</s>}</div></div>
 <p className="tb-detail-description">{detailProduct.description||'لا يوجد وصف لهذا المنتج.'}</p><div className="tb-detail-stock"><span>التوفر</span><strong>{detailProduct.stock_quantity>0?'متوفر':'غير متوفر'}</strong></div>{detailProduct.sku?.startsWith('TOOR-DEMO-')&&<div className="tb-demo-label">منتج تجريبي للمعاينة — ليس منتجاً حقيقياً</div>}
