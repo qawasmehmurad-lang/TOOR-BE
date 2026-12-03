@@ -170,6 +170,21 @@ export default function EmptyPlatform() {
       <button onClick={()=>setAuthOpen(true)}><UserRound/><span>أنا</span></button>
     </nav>
 
+    {searchOpen&&<div className="tb-search-page" dir="rtl">
+      <div className="tb-search-header">
+        <button className="tb-icon" onClick={()=>setSearchOpen(false)} aria-label="رجوع"><X/></button>
+        <form className="tb-search-form" onSubmit={e=>{e.preventDefault();setSearch(searchDraft.trim());setSearchOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}>
+          <input autoFocus className="tb-field" value={searchDraft} onChange={e=>setSearchDraft(e.target.value)} placeholder="ابحث عن المنتجات..." />
+          <button className="tb-primary" type="submit">بحث</button>
+        </form>
+      </div>
+      <div className="tb-search-suggestions">
+        <strong>اقتراحات البحث</strong>
+        {products.filter(p=>searchDraft.trim()&&p.name.toLowerCase().includes(searchDraft.trim().toLowerCase())).slice(0,8).map(p=><button key={p.id} onClick={()=>{setSearchDraft(p.name);setSearch(p.name);setSearchOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}>{p.name}</button>)}
+        {!searchDraft.trim()&&<p className="tb-muted">ابدأ بكتابة اسم المنتج لعرض الاقتراحات.</p>}
+      </div>
+    </div>}
+    
     {authOpen&&<div className="tb-modal-backdrop" onClick={()=>setAuthOpen(false)}><section className="tb-modal" onClick={e=>e.stopPropagation()}>
       <button className="tb-icon" onClick={()=>setAuthOpen(false)} aria-label="إغلاق"><X/></button>
       <h2>{authMode==='signin'?'تسجيل الدخول':'إنشاء حساب جديد'}</h2>
