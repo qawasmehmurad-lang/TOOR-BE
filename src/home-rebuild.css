@@ -302,6 +302,7 @@ html,body,#root{overflow-x:hidden!important}
 @media(prefers-reduced-motion:reduce){.tb-card-reviews-track{animation:none!important}}
 
 
+.tb-media-section + .tb-media-section{position:relative}
 /* Small animated flames limited to the four corners of discounted product cards */
 .tb-product.tb-sale-flames{position:relative!important;isolation:isolate;overflow:visible!important;border-radius:14px}
 .tb-product.tb-sale-flames::before,.tb-product.tb-sale-flames::after{content:"";position:absolute;inset:-5px;z-index:-1;pointer-events:none;border-radius:17px;background-repeat:no-repeat}
