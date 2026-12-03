@@ -130,3 +130,140 @@ body{overflow-x:hidden!important;background-color:#000!important}
  .drawer-backdrop:has(.auth-account-panel) .auth-brand-logo{width:38px!important;height:38px!important}
  .drawer-backdrop:has(.auth-account-panel) .auth-form input{height:34px!important;min-height:34px!important}
 }
+
+
+/* Unified dark interface layer — overrides legacy light surfaces across every app section.
+   Visual-only: no layout state, handlers, data access, or business rules are changed. */
+:root{
+  color-scheme:dark;
+  --tb-ink:#f5f2e9;
+  --tb-ink-2:#dedbd2;
+  --tb-paper:#000;
+  --tb-canvas:#000;
+  --tb-soft:#101010;
+  --tb-line:#292929;
+  --tb-muted:#999;
+  --tb-gold:#e8c96f;
+  --tb-gold-2:#f2d98d;
+  --tb-shadow:0 12px 34px rgba(0,0,0,.42);
+}
+html,body,#root,.app-shell,.app-shell>main{
+  background:#000!important;
+  color:#f5f2e9!important;
+}
+.app-shell :is(header,main,section,article,aside,nav,footer):not(.seller-onboarding-backdrop):not(.seller-onboarding-drawer){
+  color:inherit;
+}
+.app-shell :is(.site-header,.new-store-header,.top-strip,.footer,.footer-main,.footer-bottom){
+  background:#000!important;color:#f5f2e9!important;border-color:#292929!important;
+}
+.app-shell :is(.brand,.brand b,.new-store-header .brand b,.desktop-nav,.desktop-nav a,.header-actions .icon-btn){
+  color:#f5f2e9!important;
+}
+.app-shell .brand-mark{background:#101010!important;color:#e8c96f!important;border-color:#8f7132!important}
+.app-shell :is(.desktop-nav a.active,.desktop-nav a:hover,.brand small){color:#e8c96f!important}
+.app-shell :is(.search-box,.new-store-header .search-box,.search-page-field){
+  background:#101010!important;color:#f5f2e9!important;border-color:#303030!important;
+}
+.app-shell :is(.hero,.benefits,.benefits>div,.section,.section-heading,.category-card,.round-category>span,
+ .category-hierarchy-nav button,.category-pills button,.promo-banner,.seller-cta,.trust-row,
+ .home-coupon-strip,.cart-benefit-strip,.cart-promo-strip,.home-category-scroll,.home-category-subscroll){
+  background:#000!important;background-image:none!important;color:#f5f2e9!important;border-color:#292929!important;
+}
+.app-shell :is(.hero h1,.section-heading h2,.section-heading h2 em,.hero h1 em,.seller-cta h2,
+ .round-category b,.category-card span,.product-info h3,.product-info b,.price-row strong,
+ .product-category,.product-info,.section-sub,.hero p,.seller-cta p){
+  color:#f5f2e9!important;
+}
+.app-shell :is(.eyebrow,.product-category,.hero h1 em,.section-heading h2 em){color:#e8c96f!important}
+.app-shell :is(.product-card,.product-info,.product-image,.product-badge,.favorite,.quick-add){
+  background:#101010!important;color:#f5f2e9!important;border-color:#292929!important;
+}
+.app-shell .product-image{background:#080808!important}
+.app-shell .product-badge{color:#e8c96f!important}
+.app-shell :is(.cart-page,.account-page,.search-page,.categories-page,.trends-page,.favorites-page,
+ .cart-store-group,.cart-checkout-panel,.cart-coupons-rewards,.cart-suggestions,.cart-toolbar,
+ .cart-empty-state,.empty-cart-state,.checkout-form,.cart-product-row,.cart-summary,
+ .account-profile-head,.account-panel-card,.account-benefits-hub,.account-orders-hub,.account-tools-grid,
+ .account-metrics button,.account-benefit-menu>button,.account-benefit-detail,.account-order-card,
+ .buyer-order-progress-card,.completed-order-row,.account-help,.account-settings,
+ .account-benefit-modal,.account-benefit-modal-content,.benefit-rule-card,.benefit-coupon-card,
+ .benefit-reward-card,.drawer,.drawer-head,.search-page,.search-page-field,
+ .product-modal,.modal-info,.review-modal,.delivered-order-page,.order-card,.lifecycle-order-card,
+ .notification-item,.dashboard-role-head,.dashboard-action-grid,.dashboard-metric,
+ .dashboard-intro,.dashboard-card,.courier-stat-grid article,.admin-ad-card){
+  background:#0b0b0b!important;background-image:none!important;color:#f5f2e9!important;
+  border-color:#292929!important;box-shadow:none!important;
+}
+.app-shell :is(.account-identity b,.account-card-title b,.account-benefit-menu>button b,
+ .account-metrics button b,.account-order-card b,.cart-product-name,.cart-checkout-heading,
+ .cart-topbar h1,.cart-topbar h2,.checkout-form h3,.modal-info h2,.modal-price,
+ .dashboard-intro h3,.dashboard-metric b,.dashboard-card b,.dashboard-card strong,
+ .dashboard-role-head h3,.drawer-head h2){
+  color:#f5f2e9!important;
+}
+.app-shell :is(.account-identity small,.account-metrics button small,.account-benefit-menu>button small,
+ .cart-variant,.cart-price-line,.account-help,.section-sub,.dashboard-intro p,
+ .dashboard-metric span,.dashboard-card label,.modal-info p,.drawer-menu a){
+  color:#a7a7a7!important;
+}
+.app-shell :is(.account-metrics button svg,.account-benefit-menu>button svg,.account-tools-grid button svg,
+ .trust-row svg,.cart-empty-state svg){color:#e8c96f!important}
+.app-shell :is(.account-benefit-menu>button:hover,.account-benefit-menu>button.active,
+ .account-metrics button:hover,.account-tools-grid button:hover,.category-hierarchy-nav button:hover,
+ .category-pills button:hover,.variant-options button.active){
+  background:#17140c!important;color:#f2d98d!important;border-color:#8f7132!important;
+}
+.app-shell :is(.account-tools-grid button,.account-card-title button,.account-benefit-menu>button,
+ .cart-product-actions button,.cart-remove,.cart-edit,.cart-back,.filter-btn,
+ .category-hierarchy-nav button,.category-pills button,.variant-options button,
+ .close-btn,.icon-btn,.quantity button){
+  background:#111!important;color:#e8c96f!important;border-color:#333!important;
+}
+.app-shell :is(.drawer,.drawer-head,.dashboard-drawer,.dashboard-drawer .drawer-head){
+  background:#000!important;color:#f5f2e9!important;border-color:#292929!important;
+}
+.app-shell :is(.dashboard-action-grid,.dashboard-metric,.dashboard-intro,.dashboard-card,
+ .dashboard-overview-foot,.admin-reference-table-wrap,.admin-reference-table-wrap th){
+  background:#0b0b0b!important;color:#f5f2e9!important;border-color:#292929!important;
+}
+.app-shell :is(.dashboard-role-head,.dashboard-role-mark){
+  background:#111!important;color:#e8c96f!important;border-color:#333!important;
+}
+.app-shell :is(input,textarea,select,.search-box input,.search-page-field input,
+ .checkout-form input,.checkout-form textarea,.checkout-form select,
+ .dashboard-card input,.dashboard-card select,.dashboard-card textarea,
+ .dashboard-section input,.dashboard-section select,.dashboard-section textarea){
+  background:#101010!important;color:#f5f2e9!important;border-color:#333!important;
+}
+.app-shell :is(input,textarea,select)::placeholder{color:#777!important}
+.app-shell :is(.product-modal-media,.product-modal-media .product-main-image,
+ .cart-product-image,.cart-line>img,.account-avatar,.onboarding-upload){
+  background:#080808!important;border-color:#333!important;
+}
+.app-shell :is(.cart-topbar,.cart-store-heading,.cart-total-line,.cart-bottom-checkout,
+ .cart-product-row,.account-benefit-modal-head,.drawer-head,.products-footer){
+  border-color:#292929!important;
+}
+.app-shell .outline-btn{background:#101010!important;color:#f5f2e9!important;border-color:#444!important}
+.app-shell .dark-btn{background:#171717!important;color:#f5f2e9!important}
+.app-shell .gold-btn,.app-shell .cart-primary-checkout{background:linear-gradient(115deg,#b58d36,#e8c96f 52%,#bd9848)!important;color:#080808!important;border-color:#b58d36!important}
+.app-shell .toast{background:#111!important;color:#f5f2e9!important;border:1px solid #333!important}
+.app-shell .modal-backdrop,.app-shell .drawer-backdrop,.app-shell .account-benefit-modal-overlay{
+  background:rgba(0,0,0,.86)!important;backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important;
+}
+.app-shell :is(.merchant-onboarding-group,.merchant-onboarding-hero,.merchant-onboarding-form,
+ .onboarding-panel,.account-panel,.seller-onboarding-drawer){
+  background:#000!important;color:#f5f2e9!important;border-color:#292929!important;
+}
+.app-shell :is(.merchant-onboarding-group>b,.merchant-section-heading>b,
+ .merchant-onboarding-hero h3,.merchant-onboarding-kicker){color:#e8c96f!important}
+.app-shell .merchant-onboarding-group input,
+.app-shell .merchant-onboarding-group select,
+.app-shell .merchant-onboarding-group textarea{background:#101010!important;color:#f5f2e9!important;border-color:#333!important}
+@media(max-width:640px){
+ .app-shell :is(.account-profile-head,.account-panel-card,.account-benefits-hub,.account-orders-hub,
+  .account-tools-grid,.cart-store-group,.cart-checkout-panel,.cart-coupons-rewards,.cart-suggestions,
+  .dashboard-card,.dashboard-intro){border-radius:12px!important}
+ .app-shell .product-card{background:#0b0b0b!important}
+}
