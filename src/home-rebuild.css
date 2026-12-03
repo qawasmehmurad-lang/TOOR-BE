@@ -476,3 +476,56 @@ html,body,#root{overflow-x:hidden!important}
 .tb-address-locate:disabled{opacity:.55}
 .tb-address-location-saved{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;color:#d0c4b2;font-size:10px}
 .tb-address-location-saved a{color:#eee8df;text-decoration:underline;text-underline-offset:3px}
+
+
+/* Buyer account area */
+.tb-account-page{position:fixed;inset:0;z-index:95;overflow-y:auto;background:#080808;color:#eee9e1;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(92px + env(safe-area-inset-bottom));}
+.tb-account-header{display:flex;align-items:center;justify-content:space-between;min-height:58px;margin-bottom:18px}
+.tb-account-header small{color:#8d8477;font-size:10px;letter-spacing:2px}
+.tb-account-header h1{font-size:21px;margin:3px 0 0;font-weight:650}
+.tb-account-header>button{width:38px;height:38px;border:0;border-radius:50%;background:#191713;color:#ddd6ca;display:grid;place-items:center}
+.tb-account-welcome{display:flex;align-items:center;gap:13px;padding:17px 14px;margin-bottom:15px;border-radius:17px;background:linear-gradient(135deg,#28241e,#171512 70%);border:1px solid rgba(92,83,70,.28)}
+.tb-account-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#393329;color:#d8d0c4}
+.tb-account-welcome>div:last-child{display:grid;gap:4px;min-width:0}
+.tb-account-welcome strong{font-size:15px}
+.tb-account-welcome small{font-size:11px;color:#aaa196;overflow-wrap:anywhere}
+.tb-account-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.tb-account-tabs::-webkit-scrollbar{display:none}
+.tb-account-tabs button{position:relative;flex:0 0 auto;border:0;border-radius:20px;padding:9px 13px;background:#171613;color:#a9a196;font-size:12px}
+.tb-account-tabs button.selected{background:#40392f;color:#f0e9de}
+.tb-account-tabs i{position:absolute;width:6px;height:6px;border-radius:50%;background:#b9a78e;top:5px;left:5px}
+.tb-account-panel{padding:16px 0 8px}
+.tb-account-panel h2{font-size:16px;margin:0 0 14px;color:#e7e0d6}
+.tb-account-detail{display:flex;justify-content:space-between;gap:12px;padding:13px 2px;border-bottom:1px solid rgba(92,83,70,.18);font-size:12px}
+.tb-account-detail span{color:#968d81}
+.tb-account-detail strong{color:#e4ddd2;text-align:left;overflow-wrap:anywhere}
+.tb-account-shortcuts{display:flex;gap:9px;margin:18px 0}
+.tb-account-shortcuts button{flex:1;border:1px solid rgba(92,83,70,.35);border-radius:12px;background:#1b1915;color:#d8d0c4;padding:12px 8px;font-size:12px}
+.tb-account-signout{width:100%;border:1px solid rgba(160,105,91,.35);border-radius:12px;background:#211816;color:#d5a99e;padding:12px}
+.tb-account-order,.tb-account-address{background:#141310;border:1px solid rgba(92,83,70,.22);border-radius:14px;padding:13px;margin-bottom:11px}
+.tb-account-order-head,.tb-account-order-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tb-account-order-head strong{font-size:13px}
+.tb-account-order-head span{font-size:11px;color:#c0b3a1;background:#302a22;padding:5px 8px;border-radius:20px}
+.tb-account-order-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(92,83,70,.14);font-size:11px}
+.tb-account-order-item img{width:38px;height:42px;object-fit:cover;border-radius:7px;background:#080808}
+.tb-account-order-item span{flex:1}
+.tb-account-order-item b{font-size:11px;white-space:nowrap}
+.tb-account-order-foot{padding-top:10px}
+.tb-account-order-foot small{color:#948b80;font-size:10px}
+.tb-account-order-foot strong{font-size:13px}
+.tb-account-favorites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tb-account-favorites button{min-width:0;text-align:right;border:0;border-radius:13px;background:#141310;color:#e6dfd5;padding:9px;display:grid;gap:6px}
+.tb-account-favorites button>span{height:132px;border-radius:9px;overflow:hidden;background:#080808}
+.tb-account-favorites img{width:100%;height:100%;object-fit:contain}
+.tb-account-favorites strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-account-favorites small{font-size:11px;color:#b9ad9d}
+.tb-account-address{display:grid;gap:7px;font-size:12px}
+.tb-account-address span,.tb-account-address small{color:#a49b90}
+.tb-account-address a{color:#c8bba8;font-size:11px;text-decoration:none}
+.tb-account-notification{display:grid;gap:6px;width:100%;text-align:right;border:0;border-radius:12px;padding:13px;margin-bottom:8px;background:#141310;color:#e4ddd2}
+.tb-account-notification.unread{background:#211e18;border-right:2px solid #82735e}
+.tb-account-notification strong{font-size:13px}
+.tb-account-notification span{font-size:12px;color:#b4aa9e}
+.tb-account-notification small{font-size:10px;color:#81796e}
+.tb-account-empty{padding:28px 12px;text-align:center;color:#a79e92;font-size:13px}
+@media(min-width:700px){.tb-account-page{left:50%;right:auto;width:min(560px,100%);transform:translateX(-50%);border-left:1px solid #29251f;border-right:1px solid #29251f}}
