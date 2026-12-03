@@ -258,14 +258,14 @@ html,body,#root{overflow-x:hidden!important}
 .tb-product{position:relative;isolation:isolate}
 .tb-coupon-flame{border-radius:13px;z-index:0}
 .tb-coupon-flame::before{
- content:"";position:absolute;inset:-3px;border-radius:15px;padding:2px;pointer-events:none;z-index:4;
+ content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:5;
  background:conic-gradient(from 0deg,#ff3b16,#ffb12b,#ff4a12,#ffdc62,#ff3b16);
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
  -webkit-mask-composite:xor;mask-composite:exclude;
  filter:drop-shadow(0 0 4px rgba(255,76,20,.9)) drop-shadow(0 0 10px rgba(255,150,28,.55));
  animation:tb-coupon-fire 1.8s linear infinite
 }
-.tb-coupon-flame::after{content:"";position:absolute;inset:-5px;border-radius:17px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,rgba(255,82,18,.22),transparent 68%);filter:blur(7px);animation:tb-coupon-glow 1.2s ease-in-out infinite alternate}
+.tb-coupon-flame::after{content:"";position:absolute;inset:2px;border-radius:11px;z-index:1;pointer-events:none;background:radial-gradient(ellipse,rgba(255,82,18,.12),transparent 72%);filter:blur(7px);animation:tb-coupon-glow 1.2s ease-in-out infinite alternate}
 @keyframes tb-coupon-fire{to{filter:hue-rotate(22deg) drop-shadow(0 0 5px rgba(255,76,20,.95)) drop-shadow(0 0 12px rgba(255,150,28,.65))}}
 @keyframes tb-coupon-glow{from{opacity:.45;transform:scale(.99)}to{opacity:1;transform:scale(1.025)}}
 .tb-demo-chip{position:absolute;top:9px;left:9px;z-index:5;padding:4px 7px;border-radius:6px;background:rgba(74,67,56,.9);color:#eee8df;font-size:9px;font-weight:800}
