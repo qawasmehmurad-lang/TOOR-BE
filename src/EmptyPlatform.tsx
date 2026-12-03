@@ -13,6 +13,8 @@ type Coupon = { id:string; code:string; title:string; description:string|null; d
 type CartAddress = {id:string;label:string;recipient_name:string;phone:string;city:string;area:string;street:string;building:string|null;notes:string|null;latitude:number|null;longitude:number|null;is_default:boolean}
 type CartLine = {id:string;product_id:string;quantity:number;variant_id:string|null;variant:ProductVariant|null;product:Product|null}
 type OrderConfirmation = {order_number:string;delivery_otp:string;total_jod:number;delivery_fee_jod:number}
+type AccountOrder = {id:string;order_number:string;status:string;subtotal_jod:number;delivery_fee_jod:number;discount_jod:number;total_jod:number;placed_at:string|null;created_at:string;delivery_speed:string|null;order_items?:Array<{product_name:string;product_image_url:string|null;quantity:number;unit_price_jod:number;line_total_jod:number}>}
+type AccountNotification = {id:string;title:string;body:string;read_at:string|null;created_at:string}
 
 export default function EmptyPlatform() {
   const [banners,setBanners]=useState<Banner[]>([])
@@ -41,7 +43,7 @@ export default function EmptyPlatform() {
   const [selectedSize,setSelectedSize]=useState('')
   const [selectedOptionValue,setSelectedOptionValue]=useState('')
   const [cartCount,setCartCount]=useState(0)
-  const [activeView,setActiveView]=useState<'home'|'cart'>('home')
+  const [activeView,setActiveView]=useState<'home'|'cart'|'account'>('home')
   const [cartLines,setCartLines]=useState<CartLine[]>([])
   const [cartLoading,setCartLoading]=useState(false)
   const [checkoutOpen,setCheckoutOpen]=useState(false)
@@ -82,6 +84,14 @@ export default function EmptyPlatform() {
   const [role,setRole]=useState('buyer')
   const [adminAdsDraft,setAdminAdsDraft]=useState<Array<{body:string;color:string}>>([{body:'',color:'#e8e2d9'}])
   const [isAdmin,setIsAdmin]=useState(false)
+  const [accountLoading,setAccountLoading]=useState(false)
+  const [accountTab,setAccountTab]=useState<'profile'|'orders'|'favorites'|'addresses'|'notifications'>('profile')
+  const [accountProfile,setAccountProfile]=useState<{full_name:string|null;phone:string|null;role:string}|null>(null)
+  const [accountEmail,setAccountEmail]=useState('')
+  const [accountOrders,setAccountOrders]=useState<AccountOrder[]>([])
+  const [accountFavorites,setAccountFavorites]=useState<Product[]>([])
+  const [accountAddresses,setAccountAddresses]=useState<CartAddress[]>([])
+  const [accountNotifications,setAccountNotifications]=useState<AccountNotification[]>([])
   const sentinel=useRef<HTMLDivElement|null>(null)
   const detailScrollPosition=useRef(0)
   const pageSize=24
@@ -164,6 +174,31 @@ export default function EmptyPlatform() {
   const detailImageList=detailImages.length?detailImages:(detailProduct?.image_url?[detailProduct.image_url]:[])
   useEffect(()=>{if(!detailOpen||detailImageList.length<2)return;const timer=window.setInterval(()=>setDetailImageIndex(index=>(index+1)%detailImageList.length),4000);return()=>window.clearInterval(timer)},[detailOpen,detailProduct?.id,detailImageList.length])
 
+  const loadAccount=async()=>{
+    if(!supabase||!currentUserId){setActiveView('home');setAuthOpen(true);setMessage('سجّل الدخول لعرض حسابك.');return}
+    setAccountLoading(true)
+    const [{data:userData},{data:profile},{data:orders},{data:favorites},{data:addressesData},{data:notifications}]=await Promise.all([
+      supabase.auth.getUser(),
+      supabase.from('profiles').select('full_name,phone,role').eq('id',currentUserId).maybeSingle(),
+      supabase.from('orders').select('id,order_number,status,subtotal_jod,delivery_fee_jod,discount_jod,total_jod,placed_at,created_at,delivery_speed,order_items(product_name,product_image_url,quantity,unit_price_jod,line_total_jod)').eq('buyer_id',currentUserId).order('created_at',{ascending:false}).limit(30),
+      supabase.from('favorites').select('product_id').eq('user_id',currentUserId),
+      supabase.from('addresses').select('id,label,recipient_name,phone,city,area,street,building,notes,latitude,longitude,is_default').eq('user_id',currentUserId).order('is_default',{ascending:false}),
+      supabase.from('notifications').select('id,title,body,read_at,created_at').eq('user_id',currentUserId).order('created_at',{ascending:false}).limit(30)
+    ])
+    setAccountEmail(userData.user?.email||'')
+    setAccountProfile(profile as {full_name:string|null;phone:string|null;role:string}|null)
+    setRole(profile?.role||'buyer');setIsAdmin(profile?.role==='admin')
+    setAccountOrders((orders||[]) as AccountOrder[])
+    setAccountAddresses((addressesData||[]) as CartAddress[])
+    setAccountNotifications((notifications||[]) as AccountNotification[])
+    const favoriteIds=(favorites||[]).map(row=>row.product_id)
+    if(favoriteIds.length){const {data:favoriteProducts}=await supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,product_images(image_url,sort_order)').in('id',favoriteIds);setAccountFavorites((favoriteProducts||[]) as unknown as Product[])}else setAccountFavorites([])
+    setAccountLoading(false)
+  }
+  const openAccount=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض حسابك.');return}setActiveView('account');setAccountTab('profile');void loadAccount()}
+  const markNotificationRead=async(id:string)=>{if(!supabase)return;const {error}=await supabase.from('notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('user_id',currentUserId);if(!error)setAccountNotifications(rows=>rows.map(row=>row.id===id?{...row,read_at:new Date().toISOString()}:row))}
+  const signOut=async()=>{if(!supabase)return;const {error}=await supabase.auth.signOut();if(error){setMessage('تعذر تسجيل الخروج حالياً');return}setCurrentUserId(null);setAccountProfile(null);setFavoriteIds([]);setCartCount(0);setAccountOrders([]);setAccountFavorites([]);setActiveView('home')}
+
   const submitAuth=async()=>{
     if(!supabase){setMessage('إعدادات الاتصال بقاعدة البيانات غير مكتملة.');return}
     setAuthBusy(true);setMessage('')
@@ -200,7 +235,7 @@ export default function EmptyPlatform() {
         <button className="tb-icon" aria-label="البحث" onClick={()=>{setSearchDraft(search);setSearchOpen(true)}}><Search size={20}/></button>
       </div>
       <strong className="tb-brand">TOOR BE</strong>
-      <button className="tb-icon" aria-label="الحساب" onClick={()=>setAuthOpen(true)}><UserRound size={20}/></button>
+      <button className="tb-icon" aria-label="الحساب" onClick={openAccount}><UserRound size={20}/></button>
     </header>
     <div className="tb-content">
       <section className="tb-section tb-media-section">
@@ -241,7 +276,7 @@ export default function EmptyPlatform() {
       <button><Store/><span>المتجر</span></button>
       <button><Flame className="tb-trends-flame"/><span>TRENDS</span></button>
       <button className={activeView==="cart"?"active":""} onClick={()=>setActiveView("cart")}><ShoppingBag/><span>السلة</span>{cartCount>0&&<small className="tb-cart-count">{cartCount}</small>}</button>
-      <button onClick={()=>setAuthOpen(true)}><UserRound/><span>أنا</span></button>
+      <button className={activeView==='account'?'active':''} onClick={openAccount}><UserRound/><span>أنا</span></button>
     </nav>
 
     {activeView==='cart'&&<section className="tb-cart-page" dir="rtl">
@@ -268,6 +303,7 @@ export default function EmptyPlatform() {
       </div>}
     </section>}
 
+    {activeView==='account'&&<section className="tb-account-page" dir="rtl"><header className="tb-account-header"><div><small>TOOR BE</small><h1>حسابي</h1></div><button type="button" onClick={()=>setActiveView('home')} aria-label="إغلاق"><X size={19}/></button></header>{accountLoading?<div className="tb-account-empty">جارٍ تحميل بيانات حسابك...</div>:<><div className="tb-account-welcome"><div className="tb-account-avatar"><UserRound size={25}/></div><div><strong>{accountProfile?.full_name||'مرحباً بك'}</strong><small>{accountEmail}</small><small>{accountProfile?.role==='admin'?'مدير المنصة':accountProfile?.role==='merchant'?'حساب تاجر':accountProfile?.role==='courier'?'حساب مندوب':'حساب مشتري'}</small></div></div><div className="tb-account-tabs">{([{id:'profile',label:'حسابي'},{id:'orders',label:'طلباتي'},{id:'favorites',label:'المفضلة'},{id:'addresses',label:'عناويني'},{id:'notifications',label:'الإشعارات'}] as const).map(tab=><button type="button" key={tab.id} className={accountTab===tab.id?'selected':''} onClick={()=>setAccountTab(tab.id)}>{tab.label}{tab.id==='notifications'&&accountNotifications.some(item=>!item.read_at)?<i/>:null}</button>)}</div>{accountTab==='profile'&&<div className="tb-account-panel"><h2>الملف الشخصي</h2><div className="tb-account-detail"><span>الاسم</span><strong>{accountProfile?.full_name||'غير محدد'}</strong></div><div className="tb-account-detail"><span>البريد الإلكتروني</span><strong>{accountEmail||'—'}</strong></div><div className="tb-account-detail"><span>رقم الهاتف</span><strong>{accountProfile?.phone||'غير مضاف'}</strong></div><div className="tb-account-detail"><span>نوع الحساب</span><strong>{accountProfile?.role||'buyer'}</strong></div><div className="tb-account-shortcuts"><button type="button" onClick={()=>setAccountTab('orders')}>متابعة طلباتي</button><button type="button" onClick={()=>setAccountTab('addresses')}>إدارة العناوين</button></div><button type="button" className="tb-account-signout" onClick={()=>void signOut()}>تسجيل الخروج</button></div>}{accountTab==='orders'&&<div className="tb-account-panel"><h2>طلباتي</h2>{accountOrders.length?accountOrders.map(order=><article className="tb-account-order" key={order.id}><div className="tb-account-order-head"><strong>طلب #{order.order_number}</strong><span>{order.status}</span></div>{order.order_items?.map((item,index)=><div className="tb-account-order-item" key={`${order.id}-${index}`}>{item.product_image_url&&<img src={item.product_image_url} alt=""/>}<span>{item.product_name} × {item.quantity}</span><b>{Number(item.line_total_jod).toFixed(2)} د.أ</b></div>)}<div className="tb-account-order-foot"><small>{new Date(order.placed_at||order.created_at).toLocaleDateString('ar-JO')}</small><strong>{Number(order.total_jod).toFixed(2)} د.أ</strong></div></article>):<p className="tb-account-empty">لا توجد طلبات مسجلة حتى الآن.</p>}</div>}{accountTab==='favorites'&&<div className="tb-account-panel"><h2>المنتجات المفضلة</h2>{accountFavorites.length?<div className="tb-account-favorites">{accountFavorites.map(product=><button type="button" key={product.id} onClick={()=>{setActiveView('home');openProduct(product)}}><span>{product.product_images?.[0]?.image_url?<img src={product.product_images[0].image_url} alt=""/>:null}</span><strong>{product.name}</strong><small>{Number(product.price_jod).toFixed(2)} د.أ</small></button>)}</div>:<p className="tb-account-empty">لم تضف منتجات إلى المفضلة بعد.</p>}</div>}{accountTab==='addresses'&&<div className="tb-account-panel"><h2>عناوين التوصيل</h2>{accountAddresses.length?accountAddresses.map(address=><article className="tb-account-address" key={address.id}><strong>{address.label} · {address.recipient_name}</strong><span>{address.city}، {address.area}، {address.street}</span><small>{address.phone}</small>{address.latitude!=null&&address.longitude!=null&&<a href={`https://www.google.com/maps/search/?api=1&query=${address.latitude},${address.longitude}`} target="_blank" rel="noreferrer">فتح الموقع المثبت</a>}</article>):<p className="tb-account-empty">لا توجد عناوين محفوظة. أضف عنواناً أثناء إتمام الطلب.</p>}</div>}{accountTab==='notifications'&&<div className="tb-account-panel"><h2>الإشعارات</h2>{accountNotifications.length?accountNotifications.map(item=><button type="button" className={'tb-account-notification'+(!item.read_at?' unread':'')} key={item.id} onClick={()=>void markNotificationRead(item.id)}><strong>{item.title}</strong><span>{item.body}</span><small>{new Date(item.created_at).toLocaleString('ar-JO')}</small></button>):<p className="tb-account-empty">لا توجد إشعارات حالياً.</p>}</div>}</>}</section>}
     {searchOpen&&<div className="tb-search-page" dir="rtl">
       <header className="tb-search-header"><button className="tb-icon tb-search-back" onClick={()=>setSearchOpen(false)} aria-label="رجوع"><X/></button><form className="tb-search-form" onSubmit={e=>{e.preventDefault();setSearch(searchDraft.trim());setSearchOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}><input autoFocus className="tb-search-input" value={searchDraft} onChange={e=>setSearchDraft(e.target.value)} placeholder="ابحث عن المنتجات..."/><button className="tb-search-submit" type="submit" aria-label="بحث"><Search size={19}/></button></form></header>
       <div className="tb-search-suggestions"><strong>اقتراحات البحث</strong>{products.filter(p=>searchDraft.trim()&&p.name.toLowerCase().includes(searchDraft.trim().toLowerCase())).slice(0,8).map(p=><button className="tb-search-suggestion" key={p.id} onClick={()=>{setSearchDraft(p.name);setSearch(p.name);setSearchOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}><Search size={16}/>{p.name}</button>)}{!searchDraft.trim()&&<p className="tb-muted">ابدأ بكتابة اسم المنتج لعرض الاقتراحات.</p>}</div>
