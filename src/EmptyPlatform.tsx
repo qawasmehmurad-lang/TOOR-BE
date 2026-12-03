@@ -52,7 +52,7 @@ export default function EmptyPlatform() {
     void Promise.all([
       supabase.from('ad_banners').select('id,image_url,title,subtitle,link_url,display_seconds').eq('is_active',true).order('sort_order').then(({data})=>{if(alive)setBanners((data||[]) as Banner[])}),
       supabase.from('ad_video_settings').select('video_url,is_active').eq('id',true).maybeSingle().then(({data})=>{if(alive&&data?.is_active&&data.video_url)setVideoUrl(data.video_url)}),
-      supabase.from('platform_settings').select('value').eq('key','home_text_ads').maybeSingle().then(({data})=>{if(alive&&Array.isArray(data?.value))setTextAds(data.value as TextAd[])}),
+      supabase.from('platform_settings').select('value').eq('key','home_text_ads').maybeSingle().then(({data})=>{if(alive&&Array.isArray(data?.value)){setTextAds(data.value as TextAd[]);setAdminText((data.value as TextAd[]).map(ad=>ad.body).join('\n'))}}),
       supabase.auth.getUser().then(async({data})=>{if(!alive||!data.user)return;const {data:profile}=await supabase!.from('profiles').select('role').eq('id',data.user.id).maybeSingle();if(alive)setIsAdmin(profile?.role==='admin')})
     ])
     return()=>{alive=false}
@@ -140,7 +140,7 @@ export default function EmptyPlatform() {
       </section>
 
       <section className="tb-section tb-text-ad" aria-label="الإعلانات الكتابية">
-        {textAds.map((ad,i)=><article className="tb-text-ad-item" key={i}><strong>{ad.title}</strong><div>{ad.body}</div><small>{ad.kind==='coupon'?'كوبون فعّال':'إعلان من الإدارة'}</small></article>)}
+        <div className="tb-text-ad-track">{[...textAds,...textAds].map((ad,i)=><article className="tb-text-ad-item" key={i}><strong>{ad.title}</strong><div>{ad.body}</div><small>{ad.kind==='coupon'?'كوبون فعّال':'إعلان من الإدارة'}</small></article>)}</div>
         {textAds.length===0&&<div className="tb-text-ad-item"><strong>اكتشف الجديد في TOOR BE</strong><div>عروض ومنتجات مختارة تظهر هنا عند نشرها من الإدارة</div></div>}
       </section>
 
