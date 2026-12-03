@@ -132,8 +132,8 @@ export default function EmptyPlatform() {
       <section className="tb-section">
         <div className="tb-section-title">انضم إلى مجتمع TOOR BE</div>
         <div className="tb-join-strip">
-          <article className="tb-join-card"><div className="tb-join-copy"><strong>هل لديك متجر؟</strong><p>اعرض منتجاتك وابدأ البيع عبر المنصة</p></div><button onClick={()=>{setRole('merchant');setAuthMode('signup');setAuthOpen(true)}}><Store size={15}/> انضم كتاجر</button></article>
-          <article className="tb-join-card"><div className="tb-join-copy"><strong>انضم إلى فريق التوصيل</strong><p>كن مندوباً وابدأ باستقبال طلبات التوصيل</p></div><button onClick={()=>{setRole('courier');setAuthMode('signup');setAuthOpen(true)}}><Truck size={15}/> انضم كمندوب</button></article>
+          <article className="tb-join-card"><div className="tb-join-copy"><div className="tb-join-copy-track"><strong>هل لديك متجر؟</strong><p>اعرض منتجاتك وابدأ البيع عبر المنصة</p></div></div><button onClick={()=>{setRole('merchant');setAuthMode('signup');setAuthOpen(true)}}><Store size={15}/> انضم كتاجر</button></article>
+          <article className="tb-join-card"><div className="tb-join-copy"><div className="tb-join-copy-track"><strong>انضم إلى فريق التوصيل</strong><p>كن مندوباً وابدأ باستقبال طلبات التوصيل</p></div></div><button onClick={()=>{setRole('courier');setAuthMode('signup');setAuthOpen(true)}}><Truck size={15}/> انضم كمندوب</button></article>
         </div>
       </section>
 
