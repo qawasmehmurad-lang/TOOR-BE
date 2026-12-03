@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, Video, Megaphone, Flame, LoaderCircle, X, Gift } from 'lucide-react'
+import { ArrowRight, Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, Video, Megaphone, Flame, LoaderCircle, X, Gift } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import './home-rebuild.css'
 import RoleDashboard from './RoleDashboard'
