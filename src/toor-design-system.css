@@ -525,3 +525,124 @@ button{ -webkit-tap-highlight-color:transparent }
  .app-shell .admin-reference-kpis{gap:7px!important}
  .app-shell .admin-reference-kpis>button,.app-shell .admin-reference-kpis>article{padding:9px!important}
 }
+
+
+/* TOOR BE — compact, consistent page scale (visual-only; preserves behavior) */
+.app-shell{
+  --tb-content-gap:12px;
+  --tb-card-pad:12px;
+  --tb-control-height:40px;
+  font-size:13px!important;
+}
+.app-shell>main{font-size:13px!important}
+.app-shell :is(.section,.account-page,.cart-page,.search-page,.categories-page,.trends-page,.favorites-page,.dashboard-section){
+  width:min(100% - 24px,1180px)!important;
+}
+.app-shell :is(.section-heading,.admin-reference-section-head,.merchant-section-heading){
+  gap:9px!important;margin:18px 0 10px!important;
+}
+.app-shell :is(.section-heading h2,.section h2,.categories-page h1,.trends-page h1,.favorites-page h1){
+  font-size:clamp(16px,3.8vw,21px)!important;line-height:1.4!important;
+}
+.app-shell :is(.section-sub,.account-page p,.cart-page p,.search-page p){
+  font-size:11px!important;line-height:1.65!important;
+}
+.app-shell .hero.fashion-hero{
+  width:calc(100% - 24px)!important;height:clamp(160px,40vw,360px)!important;
+  min-height:160px!important;margin:10px auto!important;border-radius:17px!important;
+}
+.app-shell :is(.home-category-scroll,.home-category-subscroll){
+  gap:6px!important;margin:8px auto!important;padding:3px 1px 7px!important;
+}
+.app-shell :is(.home-category-scroll button,.home-category-subscroll button,.category-hierarchy-nav button){
+  min-height:32px!important;padding:6px 11px!important;font-size:11px!important;
+}
+.app-shell .round-category-grid{
+  grid-auto-columns:76px!important;gap:8px!important;padding:7px 2px 10px!important;
+}
+.app-shell .round-category>span{width:56px!important;height:56px!important}
+.app-shell .round-category b{font-size:10px!important}
+.app-shell .product-grid{
+  gap:9px!important;margin:10px auto 20px!important;
+}
+.app-shell .product-card.toor-product-card,.app-shell .product-card{
+  border-radius:13px!important;
+}
+.app-shell .product-image{aspect-ratio:.9!important}
+.app-shell .product-info{gap:4px!important;padding:8px 9px 10px!important}
+.app-shell .product-info h3{font-size:11px!important;line-height:1.45!important;min-height:2.7em!important}
+.app-shell .product-info :is(strong,.price,.price-row strong){font-size:13px!important}
+.app-shell .product-category{font-size:9px!important}
+.app-shell .product-image :is(.favorite,.quick-add){
+  width:28px!important;height:28px!important;min-width:28px!important;
+}
+.app-shell :is(.account-page,.cart-page,.search-page,.categories-page,.trends-page,.favorites-page){
+  padding:10px 0 20px!important;
+}
+.app-shell .account-profile-head{
+  gap:10px!important;padding:12px!important;margin:6px 0 10px!important;border-radius:15px!important;
+}
+.app-shell .account-avatar{width:46px!important;height:46px!important;flex-basis:46px!important}
+.app-shell .account-identity b{font-size:13px!important}
+.app-shell .account-metrics{gap:6px!important;margin:9px 0 12px!important}
+.app-shell .account-metrics button{gap:3px!important;padding:9px 3px!important;border-radius:11px!important}
+.app-shell .account-metrics button b{font-size:14px!important}
+.app-shell .account-metrics button small{font-size:9px!important}
+.app-shell :is(.account-panel-card,.account-orders-hub,.account-benefits-hub,.account-order-card,.account-benefit-detail){
+  border-radius:13px!important;
+}
+.app-shell .account-panel-card{padding:11px!important;margin:9px 0!important}
+.app-shell .account-tools-grid{gap:7px!important}
+.app-shell .account-tools-grid button{min-height:38px!important;padding:8px!important;font-size:11px!important}
+.app-shell :is(.cart-toolbar,.cart-topbar,.cart-checkout-heading){padding:10px!important;border-radius:12px!important}
+.app-shell :is(.cart-items,.cart-groups,.cart-summary,.cart-checkout-panel,.cart-coupons-rewards,.cart-suggestions,.cart-store-group){
+  border-radius:13px!important;
+}
+.app-shell :is(.cart-product-row,.cart-line){gap:8px!important;padding:9px!important}
+.app-shell .search-page-head{gap:7px!important;margin:6px 0 12px!important}
+.app-shell .search-page-field{min-height:42px!important;border-radius:12px!important}
+.app-shell .search-suggestions{gap:6px!important}
+.app-shell .search-suggestions button{padding:9px!important;font-size:11px!important}
+.app-shell :is(.dashboard-section,.dashboard-overview,.dashboard-card,.dashboard-metric,.dashboard-intro,.merchant-overview,.merchant-order-card,.courier-delivery-card,.admin-reference-overview,.admin-reference-kpis,.admin-ad-manager,.admin-orders-workspace,.admin-products-workspace){
+  border-radius:13px!important;
+}
+.app-shell .dashboard-metric{padding:10px!important}
+.app-shell .dashboard-role-head{gap:9px!important;padding:11px!important;margin-bottom:10px!important;border-radius:13px!important}
+.app-shell .dashboard-role-head h3{font-size:15px!important}
+.app-shell .admin-reference-kpis{gap:7px!important}
+.app-shell .admin-reference-kpis>button,.app-shell .admin-reference-kpis>article,.app-shell .admin-reference-kpis>.admin-reference-kpi{
+  padding:9px!important;border-radius:11px!important;
+}
+.app-shell .admin-reference-kpi-copy :is(b,strong){font-size:15px!important}
+.app-shell .admin-reference-table-wrap th,
+.app-shell .admin-reference-table-wrap td{padding:8px!important;font-size:10px!important}
+.app-shell :is(.admin-ad-manager,.admin-orders-workspace,.admin-products-workspace,.admin-product-browser){
+  padding:11px!important;
+}
+.app-shell :is(.admin-ad-form,.announcement-form,.coupon-admin-form){
+  gap:8px!important;padding:10px!important;border-radius:12px!important;
+}
+.app-shell :is(.admin-ad-form,.announcement-form,.coupon-admin-form) label{gap:4px!important;font-size:10px!important}
+.app-shell :is(input,select,textarea){font-size:12px!important}
+.app-shell :is(.auth-form>input,.auth-password-field input,.merchant-onboarding-group :is(input,textarea,select)){
+  min-height:40px!important;padding:8px 10px!important;
+}
+.app-shell :is(.gold-btn,.outline-btn,.dark-btn,.seller-cta,.seller-start-button,.merchant-onboarding-submit){
+  min-height:38px!important;padding:8px 12px!important;font-size:11px!important;
+}
+.app-shell .empty-state,.app-shell .empty-cart,.app-shell .cart-empty-state,.app-shell .search-empty,.app-shell .benefit-empty-state{
+  gap:7px!important;padding:23px 14px!important;border-radius:14px!important;
+}
+@media(min-width:600px){
+  .app-shell .products-section .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(min-width:1024px){
+  .app-shell .products-section .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+}
+@media(max-width:380px){
+  .app-shell :is(.section,.account-page,.cart-page,.search-page,.categories-page,.trends-page,.favorites-page){width:calc(100% - 20px)!important}
+  .app-shell .product-grid{gap:7px!important}
+  .app-shell .product-info{padding:7px!important}
+  .app-shell .product-info h3{font-size:10px!important}
+  .app-shell .account-metrics button small{font-size:8px!important}
+}
