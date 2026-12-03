@@ -9,6 +9,7 @@ type ProductVariant = {id:string;product_id:string;option_name:string;option_val
 type Banner = { id:string; image_url:string; title:string; subtitle:string; link_url:string; display_seconds:number }
 type TextAd = { title:string; body:string; color?:string; kind?:string }
 type Coupon = { id:string; code:string; title:string; description:string|null; discount_type:string; discount_value:number; scope:string; minimum_cart_jod:number|null; max_discount_jod:number|null; expires_at:string }
+type CartLine = {id:string;product_id:string;quantity:number;product:Product|null}
 
 export default function EmptyPlatform() {
   const [banners,setBanners]=useState<Banner[]>([])
@@ -37,6 +38,9 @@ export default function EmptyPlatform() {
   const [selectedSize,setSelectedSize]=useState('')
   const [selectedOptionValue,setSelectedOptionValue]=useState('')
   const [cartCount,setCartCount]=useState(0)
+  const [activeView,setActiveView]=useState<'home'|'cart'>('home')
+  const [cartLines,setCartLines]=useState<CartLine[]>([])
+  const [cartLoading,setCartLoading]=useState(false)
   const [activeCoupons,setActiveCoupons]=useState<Coupon[]>([])
   const [couponCardOpen,setCouponCardOpen]=useState(false)
   const [appliedCoupon,setAppliedCoupon]=useState<Coupon|null>(null)
@@ -120,6 +124,11 @@ export default function EmptyPlatform() {
   const variantSizes=Array.from(new Set(productVariants.filter(variant=>!variant.color||!selectedColor||variant.color===selectedColor).map(variant=>variant.size).filter((value):value is string=>Boolean(value))))
   const simpleVariants=productVariants.filter(variant=>!variant.color&&!variant.size)
   const addToCart=async(product:Product)=>{if(!supabase)return;if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لإضافة المنتجات إلى سلتك.');return}const needsVariant=productVariants.length>0;const variant=detailProduct?.id===product.id?selectedVariant:null;if(needsVariant&&!variant){setActionNotice('اختر اللون والمقاس أو الخيار المطلوب أولاً');return}if((variant?.stock_quantity??product.stock_quantity)<1){setActionNotice('هذا الخيار غير متوفر حالياً');return}let query=supabase.from('cart_items').select('id,quantity').eq('user_id',currentUserId).eq('product_id',product.id);query=variant?query.eq('variant_id',variant.id):query.is('variant_id',null);const {data:existing,error:readError}=await query.maybeSingle();if(readError){setActionNotice('تعذر الوصول إلى السلة حالياً');return}const result=existing?await supabase.from('cart_items').update({quantity:existing.quantity+1,updated_at:new Date().toISOString()}).eq('id',existing.id):await supabase.from('cart_items').insert({user_id:currentUserId,product_id:product.id,variant_id:variant?.id||null,quantity:1});if(result.error){setActionNotice('تعذرت إضافة المنتج إلى السلة');return}setCartCount(count=>count+1);setActionNotice('تمت إضافة «'+product.name+'» إلى السلة');window.setTimeout(()=>setActionNotice(''),2400)}
+  const loadCart=async()=>{if(!supabase||!currentUserId){setCartLines([]);return}setCartLoading(true);const {data:items,error}=await supabase.from('cart_items').select('id,product_id,quantity').eq('user_id',currentUserId).order('created_at',{ascending:false});if(error){setActionNotice('تعذر تحميل السلة حالياً');setCartLoading(false);return}const ids=Array.from(new Set((items||[]).map(item=>item.product_id)));let productRows:Product[]=[];if(ids.length){const {data}=await supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,product_images(image_url,sort_order)').in('id',ids);productRows=(data||[]) as unknown as Product[]}const mapped=(items||[]).map(item=>({id:item.id,product_id:item.product_id,quantity:item.quantity,product:productRows.find(product=>product.id===item.product_id)||null}));setCartLines(mapped);setCartCount(mapped.reduce((sum,line)=>sum+line.quantity,0));setCartLoading(false)}
+  const changeCartQuantity=async(line:CartLine,delta:number)=>{if(!supabase)return;const next=line.quantity+delta;if(next<1)return;if(line.product&&next>line.product.stock_quantity){setActionNotice('الكمية المطلوبة تتجاوز المخزون المتاح');return}setCartLines(old=>old.map(item=>item.id===line.id?{...item,quantity:next}:item));const {error}=await supabase.from('cart_items').update({quantity:next,updated_at:new Date().toISOString()}).eq('id',line.id).eq('user_id',currentUserId);if(error){setActionNotice('تعذر تحديث الكمية');void loadCart();return}setCartCount(count=>count+delta)}
+  const removeCartLine=async(line:CartLine)=>{if(!supabase)return;setCartLines(old=>old.filter(item=>item.id!==line.id));const {error}=await supabase.from('cart_items').delete().eq('id',line.id).eq('user_id',currentUserId);if(error){setActionNotice('تعذر حذف المنتج من السلة');void loadCart();return}setCartCount(count=>Math.max(0,count-line.quantity))}
+  useEffect(()=>{if(activeView==='cart')void loadCart()},[activeView,currentUserId])
+
   const detailImages=detailProduct?.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order).map(image=>image.image_url).filter(Boolean)||[]
   const detailImageList=detailImages.length?detailImages:(detailProduct?.image_url?[detailProduct.image_url]:[])
   useEffect(()=>{if(!detailOpen||detailImageList.length<2)return;const timer=window.setInterval(()=>setDetailImageIndex(index=>(index+1)%detailImageList.length),4000);return()=>window.clearInterval(timer)},[detailOpen,detailProduct?.id,detailImageList.length])
@@ -197,12 +206,27 @@ export default function EmptyPlatform() {
     </div>
 
     <nav className="tb-bottom" aria-label="التنقل الرئيسي">
-      <button className="active"><Home/><span>الرئيسية</span></button>
+      <button className={activeView==="home"?"active":""} onClick={()=>setActiveView("home")}><Home/><span>الرئيسية</span></button>
       <button><Store/><span>المتجر</span></button>
       <button><Flame className="tb-trends-flame"/><span>TRENDS</span></button>
-      <button><ShoppingBag/><span>السلة</span>{cartCount>0&&<small className="tb-cart-count">{cartCount}</small>}</button>
+      <button className={activeView==="cart"?"active":""} onClick={()=>setActiveView("cart")}><ShoppingBag/><span>السلة</span>{cartCount>0&&<small className="tb-cart-count">{cartCount}</small>}</button>
       <button onClick={()=>setAuthOpen(true)}><UserRound/><span>أنا</span></button>
     </nav>
+
+    {activeView==='cart'&&<section className="tb-cart-page" dir="rtl">
+      <header className="tb-cart-header"><div><small>TOOR BE</small><h1>سلة التسوق</h1></div><button type="button" className="tb-cart-close" onClick={()=>setActiveView('home')} aria-label="العودة للتسوق"><X size={20}/></button></header>
+      <div className="tb-cart-content">
+        {cartLoading?<div className="tb-cart-empty">جارٍ تحميل سلتك...</div>:!currentUserId?<div className="tb-cart-empty"><ShoppingBag size={34}/><strong>سجّل الدخول لعرض سلتك</strong><button type="button" onClick={()=>{setActiveView('home');setAuthOpen(true)}}>تسجيل الدخول</button></div>:cartLines.length===0?<div className="tb-cart-empty"><ShoppingBag size={38}/><strong>سلتك فارغة حالياً</strong><span>اكتشف المنتجات وأضف ما يعجبك إلى سلتك.</span><button type="button" onClick={()=>setActiveView('home')}>ابدأ التسوق</button></div>:<>
+          <div className="tb-cart-topline"><strong>منتجاتك</strong><span>{cartLines.length} منتجات</span></div>
+          <div className="tb-cart-list">{cartLines.map(line=>{const product=line.product;const image=product?.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||product?.image_url;return <article className="tb-cart-item" key={line.id}>
+            <div className="tb-cart-thumb">{image?<img src={image} alt={product?.name||'منتج'}/>:<span>TOOR BE</span>}</div>
+            <div className="tb-cart-item-info"><strong>{product?.name||'منتج غير متاح'}</strong><small>{product?Number(product.price_jod).toFixed(2)+' د.أ':'تعذر تحميل تفاصيل المنتج'}</small><div className="tb-cart-quantity"><button type="button" onClick={()=>void changeCartQuantity(line,-1)} disabled={line.quantity<=1}>−</button><b>{line.quantity}</b><button type="button" onClick={()=>void changeCartQuantity(line,1)} disabled={!product||line.quantity>=product.stock_quantity}>+</button></div></div>
+            <div className="tb-cart-item-side"><button type="button" className="tb-cart-remove" onClick={()=>void removeCartLine(line)} aria-label="حذف المنتج"><X size={16}/></button><strong>{product?Number(product.price_jod*line.quantity).toFixed(2)+' د.أ':'—'}</strong></div>
+          </article>})}</div>
+          <section className="tb-cart-summary"><h2>ملخص الطلب</h2><div><span>مجموع المنتجات</span><strong>{cartLines.reduce((sum,line)=>sum+(line.product?Number(line.product.price_jod)*line.quantity:0),0).toFixed(2)} د.أ</strong></div><div><span>الشحن</span><small>يُحدد في الخطوة التالية</small></div><div className="tb-cart-total"><span>الإجمالي</span><strong>{cartLines.reduce((sum,line)=>sum+(line.product?Number(line.product.price_jod)*line.quantity:0),0).toFixed(2)} د.أ</strong></div><button type="button" className="tb-cart-checkout" disabled={!cartLines.some(line=>line.product)} onClick={()=>setActionNotice('سنكمل إعداد إتمام الطلب في المرحلة التالية')}>متابعة إتمام الطلب</button><button type="button" className="tb-cart-continue" onClick={()=>setActiveView('home')}>متابعة التسوق</button></section>
+        </>}
+      </div>
+    </section>}
 
     {searchOpen&&<div className="tb-search-page" dir="rtl">
       <header className="tb-search-header"><button className="tb-icon tb-search-back" onClick={()=>setSearchOpen(false)} aria-label="رجوع"><X/></button><form className="tb-search-form" onSubmit={e=>{e.preventDefault();setSearch(searchDraft.trim());setSearchOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}><input autoFocus className="tb-search-input" value={searchDraft} onChange={e=>setSearchDraft(e.target.value)} placeholder="ابحث عن المنتجات..."/><button className="tb-search-submit" type="submit" aria-label="بحث"><Search size={19}/></button></form></header>
