@@ -1050,3 +1050,5 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-dashboard-order-person img{width:32px;height:32px;flex-basis:32px}
 .tb-dashboard-order-person>span{width:32px;height:32px;flex-basis:32px}
 @media(max-width:360px){.tb-dashboard-category-side-layout{grid-template-columns:96px minmax(0,1fr)}}
+
+.tb-auth-role:before{left:auto!important;right:-45%!important}
