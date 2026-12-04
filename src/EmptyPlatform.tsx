@@ -419,7 +419,7 @@ export default function EmptyPlatform() {
     if(!supabase||!currentUserId||!name)return
     const {data,error}=await supabase.from('favorite_groups' as any).insert({user_id:currentUserId,name}).select('id,name').single()
     if(error){setActionNotice(error.code==='23505'?'يوجد مجموعة بهذا الاسم بالفعل':'تعذر إنشاء المجموعة: '+error.message);return}
-    setFavoriteGroups(old=>[...old,data as {id:string;name:string}]);setFavoriteGroupName('');setFavoriteGroupFilter((data as any).id)
+    setFavoriteGroups(old=>[...old,data as unknown as {id:string;name:string}]);setFavoriteGroupName('');setFavoriteGroupFilter((data as any).id)
   }
   const addFavoriteToGroup=async(productId:string,groupId:string)=>{
     if(!supabase||!currentUserId||!groupId)return
@@ -513,7 +513,7 @@ export default function EmptyPlatform() {
     setAccountOrders((orders||[]) as AccountOrder[])
     setAccountAddresses((addressesData||[]) as CartAddress[])
     setAccountNotifications((notifications||[]) as AccountNotification[])
-    setFavoriteGroups((groupRows||[]) as Array<{id:string;name:string}>);setFavoriteGroupItems((groupItemRows||[]) as Array<{group_id:string;product_id:string}>);setProductAlertIds((alertRows||[]).map((row:any)=>row.product_id))
+    setFavoriteGroups((groupRows||[]) as unknown as Array<{id:string;name:string}>);setFavoriteGroupItems((groupItemRows||[]) as unknown as Array<{group_id:string;product_id:string}>);setProductAlertIds((alertRows||[]).map((row:any)=>row.product_id))
     const favoriteIds=(favorites||[]).map(row=>row.product_id)
     if(favoriteIds.length){const {data:favoriteProducts}=await supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,product_images(image_url,sort_order)').in('id',favoriteIds);setAccountFavorites((favoriteProducts||[]) as unknown as Product[])}else setAccountFavorites([])
     setAccountLoading(false)
