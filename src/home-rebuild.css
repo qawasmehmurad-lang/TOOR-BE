@@ -1402,7 +1402,7 @@ textarea{resize:none!important;max-width:100%!important}
     linear-gradient(105deg,transparent 39%,rgba(255,255,255,0) 45%,rgba(255,255,255,.82) 50%,rgba(255,255,255,0) 55%,transparent 61%),
     linear-gradient(110deg,#a87916 0%,#d4af37 24%,#f5df8a 43%,#d4af37 62%,#b88720 100%)!important;
   background-size:220% 100%,100% 100%!important;
-  background-position:120% 0,0 0!important;
+  background-position:120% 0,0 0;
   animation:tb-coupon-gold-sheen 4.2s ease-in-out infinite!important;
 }
 @keyframes tb-coupon-gold-sheen{
