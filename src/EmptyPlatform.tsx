@@ -63,8 +63,6 @@ export default function EmptyPlatform() {
   const [filterSize,setFilterSize]=useState('')
   const [storeColorOptions,setStoreColorOptions]=useState<string[]>([])
   const [storeSizeOptions,setStoreSizeOptions]=useState<string[]>([])
-  const [recentViewedIds,setRecentViewedIds]=useState<string[]>(()=>{try{const value=JSON.parse(localStorage.getItem('toorbe_recent_viewed')||'[]');return Array.isArray(value)?value.filter((id):id is string=>typeof id==='string').slice(0,12):[]}catch{return []}})
-  const [recentViewedProducts,setRecentViewedProducts]=useState<Product[]>([])
   const [compareIds,setCompareIds]=useState<string[]>([])
   const [compareSnapshots,setCompareSnapshots]=useState<Product[]>([])
   const [compareOpen,setCompareOpen]=useState(false)
@@ -330,11 +328,11 @@ export default function EmptyPlatform() {
     return()=>window.clearTimeout(timer)
   },[banners,bannerIndex])
   useEffect(()=>{
-    if(textAds.length===0){setTextAdIndex(0);setTextAdVisible(true);return}
+    if(tickerItems.length===0){setTextAdIndex(0);setTextAdVisible(true);return}
     let hideTimer:number|undefined
-    const showTimer=window.setTimeout(()=>{setTextAdVisible(false);hideTimer=window.setTimeout(()=>{setTextAdIndex(index=>(index+1)%textAds.length);setTextAdVisible(true)},220)},3000)
+    const showTimer=window.setTimeout(()=>{setTextAdVisible(false);hideTimer=window.setTimeout(()=>{setTextAdIndex(index=>(index+1)%tickerItems.length);setTextAdVisible(true)},260)},3000)
     return()=>{window.clearTimeout(showTimer);if(hideTimer!==undefined)window.clearTimeout(hideTimer)}
-  },[textAds,textAdIndex])
+  },[tickerItems.length,textAdIndex])
 
   useEffect(()=>{
     const node=sentinel.current
@@ -372,17 +370,6 @@ export default function EmptyPlatform() {
     return()=>{alive=false}
   },[products])
   useEffect(()=>{
-    if(!supabase||!recentViewedIds.length){setRecentViewedProducts([]);return}
-    let alive=true
-    void supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,category_id,target_gender,product_images(image_url,sort_order)').in('id',recentViewedIds).eq('status','active').gt('stock_quantity',0).then(({data})=>{
-      if(!alive)return
-      const rows=(data||[]) as unknown as Product[]
-      setRecentViewedProducts(recentViewedIds.map(id=>rows.find(row=>row.id===id)).filter((row):row is Product=>Boolean(row)))
-    })
-    return()=>{alive=false}
-  },[recentViewedIds])
-
-  useEffect(()=>{
     if(!supabase||!products.length)return
     let alive=true
     void supabase.from('product_variants').select('color,size').in('product_id',products.map(product=>product.id)).limit(2000).then(({data})=>{
@@ -399,7 +386,7 @@ export default function EmptyPlatform() {
     setCompareIds([...compareIds,product.id]);setCompareSnapshots([...compareSnapshots,product])
   }
   const openCardReviews=async(product:Product)=>{setCardReviewsProduct(product);setCardReviewsOpen(true);if(!supabase)return;const {data,error}=await supabase.from('product_reviews').select('id,product_id,rating,review_text,created_at,profiles!product_reviews_user_id_fkey(full_name)').eq('product_id',product.id).eq('is_approved',true).order('created_at',{ascending:false});if(!error)setCardReviews(old=>({...old,[product.id]:(data||[]) as unknown as ProductReview[]}))}
-  const openProduct=(product:Product)=>{if(supabase&&currentUserId){void supabase.from('product_alert_subscriptions' as any).select('product_id').eq('user_id',currentUserId).eq('product_id',product.id).maybeSingle().then(({data})=>setProductAlertIds(old=>data?[...new Set([...old,product.id])]:old.filter(id=>id!==product.id)))}const nextRecent=[product.id,...recentViewedIds.filter(id=>id!==product.id)].slice(0,12);setRecentViewedIds(nextRecent);try{localStorage.setItem('toorbe_recent_viewed',JSON.stringify(nextRecent))}catch{}detailScrollPosition.current=window.scrollY;setDetailProduct(product);setDetailImageIndex(0);setSelectedRating(0);setReviewText('');setReviews([]);setProductVariants([]);setSelectedColor('');setSelectedSize('');setSelectedOptionValue('');setDetailOpen(true);void loadReviews(product.id);if(supabase){void supabase.from('product_variants').select('id,product_id,option_name,option_value,color,size,stock_quantity,image_url').eq('product_id',product.id).order('option_name').order('option_value').then(({data,error})=>{if(error){setActionNotice('تعذر تحميل خيارات المنتج');return}const rows=(data||[]) as ProductVariant[];const firstColor=rows.find(row=>row.color)?.color||'';setProductVariants(rows);setSelectedColor(firstColor);setSelectedSize(rows.find(row=>row.size&&(!row.color||row.color===firstColor)&&row.stock_quantity>0)?.size||'');setSelectedOptionValue(rows.find(row=>!row.color&&!row.size&&row.stock_quantity>0)?.option_value||'')})}}
+  const openProduct=(product:Product)=>{if(supabase&&currentUserId){void supabase.from('product_alert_subscriptions' as any).select('product_id').eq('user_id',currentUserId).eq('product_id',product.id).maybeSingle().then(({data})=>setProductAlertIds(old=>data?[...new Set([...old,product.id])]:old.filter(id=>id!==product.id)))}detailScrollPosition.current=window.scrollY;setDetailProduct(product);setDetailImageIndex(0);setSelectedRating(0);setReviewText('');setReviews([]);setProductVariants([]);setSelectedColor('');setSelectedSize('');setSelectedOptionValue('');setDetailOpen(true);void loadReviews(product.id);if(supabase){void supabase.from('product_variants').select('id,product_id,option_name,option_value,color,size,stock_quantity,image_url').eq('product_id',product.id).order('option_name').order('option_value').then(({data,error})=>{if(error){setActionNotice('تعذر تحميل خيارات المنتج');return}const rows=(data||[]) as ProductVariant[];const firstColor=rows.find(row=>row.color)?.color||'';setProductVariants(rows);setSelectedColor(firstColor);setSelectedSize(rows.find(row=>row.size&&(!row.color||row.color===firstColor)&&row.stock_quantity>0)?.size||'');setSelectedOptionValue(rows.find(row=>!row.color&&!row.size&&row.stock_quantity>0)?.option_value||'')})}}
   const closeProduct=()=>{setDetailOpen(false);setDetailProduct(null);setDetailImageIndex(0);window.setTimeout(()=>window.scrollTo({top:detailScrollPosition.current,behavior:'instant'}),0)}
   const toggleFavorite=async(id:string)=>{if(!supabase)return;if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لإضافة المنتج إلى المفضلة.');return}const exists=favoriteIds.includes(id);setFavoriteIds(old=>exists?old.filter(x=>x!==id):[...old,id]);const result=exists?await supabase.from('favorites').delete().eq('user_id',currentUserId).eq('product_id',id):await supabase.from('favorites').insert({user_id:currentUserId,product_id:id});if(result.error){setFavoriteIds(old=>exists?[...old,id]:old.filter(x=>x!==id));setMessage('تعذر تحديث المفضلة. حاول مجدداً.')}else if(exists){setFavoriteGroupItems(old=>old.filter(item=>item.product_id!==id));void supabase.from('favorite_group_items' as any).delete().eq('user_id',currentUserId).eq('product_id',id)}}
 
@@ -577,7 +564,7 @@ export default function EmptyPlatform() {
   }
   const openDashboard=()=>{if(!currentUserId||!accountProfile||!['admin','merchant','courier'].includes(accountProfile.role)){setAuthOpen(true);setMessage('سجّل الدخول بالحساب الإداري أو التشغيلي لفتح لوحة التحكم.');return}setActiveView('dashboard')}
   const openStoreFromAd=()=>{setSaleFirst(false);setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}
-  const handleTextAdClick=()=>{const body=textAds[textAdIndex]?.body||'';if(/كوبون|كوبونات/i.test(body)){setCouponCardOpen(true);return}if(/خصم/i.test(body)){setSaleFirst(true);setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'});return}openStoreFromAd()}
+  const handleTextAdClick=()=>{const item=tickerItems[textAdIndex];if(item?.kind==='coupon'){setCouponCardOpen(true);return}if(item?.kind==='discount'){setSaleFirst(true);setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'});return}openStoreFromAd()}
   const openAccount=()=>{if(activeView==='home'||activeView==='store'||activeView==='trends')accountReturnView.current=activeView;setActiveView('account');if(currentUserId)void loadAccount()}
   const openFavoritesPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض المفضلة.');return}if(activeView==='home'||activeView==='store'||activeView==='trends')accountReturnView.current=activeView;accountSubReturnView.current=activeView==='account'?'account':activeView as 'home'|'store'|'trends';setActiveView('favorites');void loadAccount()}
   const openOrdersPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض الطلبات.');return}accountSubReturnView.current='account';setActiveView('orders');void loadAccount()}
@@ -633,8 +620,31 @@ export default function EmptyPlatform() {
   const variantColorHex=(name:string)=>({'أسود':'#111111','أبيض':'#f5f2ed','أوف وايت':'#eee9df','عاجي':'#f3ead5','كريمي':'#e8ddc5','رمادي':'#858585','رصاصي':'#55565a','فحمي':'#343434','فضي':'#c0c0c0','أحمر':'#d62828','خمري':'#741b2b','نبيذي':'#722f37','وردي':'#e88eaa','زهري فاتح':'#f4c2d7','مرجاني':'#f08080','برتقالي':'#ed8733','أصفر':'#f0d34e','خردلي':'#c49a24','ذهبي':'#b99a55','أخضر':'#3b8c58','زيتي':'#666b3e','كاكي':'#8b8a62','نعناعي':'#a8d5ba','أزرق':'#2865a6','كحلي':'#182a4b','سماوي':'#78b9d4','أزرق ملكي':'#2447a8','تركواز':'#36a6a6','بنفسجي':'#8052a0','لافندر':'#b7a4d1','بني':'#79513b','شوكولاتة':'#4b2e23','جملي':'#b58b62','بيج':'#c8b99f','بيج فاتح':'#e3d3bd','بيج غامق':'#a68a6a','سكري':'#f4eddc','لون البشرة':'#d5a58c','سالمون':'#fa8072','مشمشي':'#ffbf9b','موف':'#8e789f','ليلكي':'#c8a2c8','جينز':'#4f6f9f','أزرق فاتح':'#8eb8e5','أخضر غامق':'#1f5b3a','بني فاتح':'#a67c52','نحاسي':'#b87333','متعدد الألوان':'#777777','شفاف':'#d8d8d8'} as Record<string,string>)[name]||'#777777'
   const orderStatusLabel=(status:string)=>({placed:'تم استلام الطلب',confirmed:'تم تأكيد الطلب',at_hub:'وصل مركز التجهيز',out_for_delivery:'خرج للتوصيل',delivered:'تم التسليم',cancelled:'ملغي',return_requested:'طلب إرجاع',returned:'تم الإرجاع'} as Record<string,string>)[status]||status
   const applyCoupon=(coupon:Coupon)=>{setAppliedCoupon(coupon);setCouponCardOpen(false);window.scrollTo({top:productsSectionRef.current?.offsetTop||0,behavior:'smooth'})}
-  const compareProducts=compareIds.map(id=>compareSnapshots.find(product=>product.id===id)||products.find(product=>product.id===id)||recentViewedProducts.find(product=>product.id===id)).filter((product):product is Product=>Boolean(product))
+  const compareProducts=compareIds.map(id=>compareSnapshots.find(product=>product.id===id)||products.find(product=>product.id===id)).filter((product):product is Product=>Boolean(product))
   useEffect(()=>{if(!supabase||!compareIds.length){setCompareVariantDetails({});return}let alive=true;void supabase.from('product_variants').select('product_id,color,size,option_value').in('product_id',compareIds).then(({data})=>{if(!alive)return;const grouped:Record<string,string[]>={};for(const row of data||[]){const label=[row.color,row.size,row.option_value].filter(Boolean).join(' · ');if(label)(grouped[row.product_id]??=[]).push(label)}setCompareVariantDetails(grouped)});return()=>{alive=false}},[compareIds])
+  const [salesTickerProducts,setSalesTickerProducts]=useState<Array<{id:string;name:string;sales:number}>>([])
+  useEffect(()=>{
+    if(!supabase)return
+    let alive=true
+    const loadSalesTicker=async()=>{
+      const {data,error}=await supabase.rpc('get_trending_product_stats' as any,{p_limit:3} as any)
+      if(error||!Array.isArray(data)||!data.length)return
+      const top=(data as Array<{product_id:string;sales:number}>).filter(row=>Number(row.sales)>0).slice(0,3)
+      if(!top.length){if(alive)setSalesTickerProducts([]);return}
+      const {data:rows}=await supabase.from('products').select('id,name').in('id',top.map(row=>row.product_id))
+      if(!alive)return
+      setSalesTickerProducts(top.map(row=>({id:row.product_id,name:rows?.find(product=>product.id===row.product_id)?.name||'منتج مميز',sales:Number(row.sales)})))
+    }
+    void loadSalesTicker()
+    const timer=window.setInterval(()=>void loadSalesTicker(),24*60*60*1000)
+    return()=>{alive=false;window.clearInterval(timer)}
+  },[])
+  const tickerItems=[
+    ...textAds.map(ad=>({label:'إعلان الإدارة',body:ad.body,color:ad.color||'#e8e2d9',kind:'admin'})),
+    ...activeCoupons.map(coupon=>({label:'كوبون فعّال',body:coupon.title+' · '+coupon.code,color:'#e7bd55',kind:'coupon'})),
+    ...salesTickerProducts.map(product=>({label:'الأكثر مبيعاً',body:product.name+' · '+product.sales+' مبيعة',color:'#e8e2d9',kind:'sales'})),
+    ...products.filter(product=>Number(product.compare_at_price_jod)>Number(product.price_jod)).slice(0,6).map(product=>({label:'خصم من التاجر',body:product.name+' · '+Math.round((1-Number(product.price_jod)/Number(product.compare_at_price_jod))*100)+'% خصم',color:'#e7bd55',kind:'discount'}))
+  ]
   const storeVisibleProducts=products.filter(product=>!selectedStoreSubcategory?(selectedStoreRoot==='all'||!selectedStoreRoot||product.category_id===selectedStoreRoot||storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)):product.category_id===selectedStoreSubcategory).sort((a,b)=>saleFirst?(Number(Number(b.compare_at_price_jod)>Number(b.price_jod))-Number(Number(a.compare_at_price_jod)>Number(a.price_jod))):0)
 
   return <main className="tb-app" dir="rtl">
@@ -664,9 +674,7 @@ export default function EmptyPlatform() {
         </div>
         {activeCoupons.length>0&&<button type="button" className={`tb-coupon-gift${giftPosition?" is-dragged":""}`} style={giftPosition?{left:giftPosition.x,top:giftPosition.y}:undefined} aria-label="عرض كوبونات الخصم" onPointerDown={event=>{if(event.pointerType==="mouse"&&event.button!==0)return;const rect=event.currentTarget.getBoundingClientRect();event.currentTarget.setPointerCapture(event.pointerId);giftDragRef.current={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:rect.left,originY:rect.top,dragging:false};suppressGiftClick.current=false;giftLongPressTimer.current=window.setTimeout(()=>{if(giftDragRef.current?.pointerId===event.pointerId)giftDragRef.current.dragging=true},360)}} onPointerMove={event=>{const drag=giftDragRef.current;if(!drag||drag.pointerId!==event.pointerId||!drag.dragging)return;const x=Math.max(4,Math.min(window.innerWidth-42,drag.originX+event.clientX-drag.startX));const y=Math.max(4,Math.min(window.innerHeight-42,drag.originY+event.clientY-drag.startY));setGiftPosition({x,y});suppressGiftClick.current=true}} onPointerUp={event=>{if(giftLongPressTimer.current!==undefined)window.clearTimeout(giftLongPressTimer.current);if(giftDragRef.current?.pointerId===event.pointerId){if(giftDragRef.current.dragging)suppressGiftClick.current=true;giftDragRef.current=null}}} onPointerCancel={()=>{if(giftLongPressTimer.current!==undefined)window.clearTimeout(giftLongPressTimer.current);giftDragRef.current=null;suppressGiftClick.current=true}} onClick={()=>{if(suppressGiftClick.current){suppressGiftClick.current=false;return}setCouponCardOpen(true)}}>🎁</button>}
       </section>
-      {textAds.length>0&&<section className="tb-section tb-text-ad" aria-label="الإعلانات الكتابية"><button type="button" className={'tb-text-ad-item'+(textAdVisible?' is-visible':' is-hidden')} onClick={handleTextAdClick} aria-label="فتح الإعلان" style={{color:textAds[textAdIndex]?.color||'#e8e2d9'}}>{textAds[textAdIndex]?.body?.replace(/\s+/g,' ').trim()}</button></section>}
-
-      {recentViewedProducts.length>0&&<section className="tb-recent-viewed"><div className="tb-recent-viewed-heading"><strong>شاهدتها مؤخراً</strong><small>آخر المنتجات التي فتحتها</small></div><div className="tb-recent-viewed-strip">{recentViewedProducts.map(product=>{const image=product.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||product.image_url||'';return <button type="button" key={product.id} className="tb-recent-viewed-card" onClick={()=>openProduct(product)}>{image?<img src={responsiveProductImage(image,240)} alt={product.name} loading="lazy" decoding="async"/>:<span>TOOR BE</span>}<strong>{product.name}</strong><b>{Number(product.price_jod).toFixed(2)} د.أ</b></button>})}</div></section>}
+      {tickerItems.length>0&&<section className="tb-section tb-text-ad" aria-label="الإعلانات الكتابية"><button type="button" className={'tb-text-ad-item'+(textAdVisible?' is-visible':' is-hidden')} onClick={handleTextAdClick} aria-label="فتح الإعلان"><span className="tb-ticker-segment"><strong>{tickerItems[textAdIndex]?.label}</strong>{tickerItems[textAdIndex]?.kind==='sales'&&<span className="tb-ticker-trend">↗ +</span>}{tickerItems[textAdIndex]?.kind==='coupon'&&<Gift size={15}/>}</span><span className="tb-ticker-separator">|</span><span>{tickerItems[textAdIndex]?.body?.replace(/\\s+/g,' ').trim()}</span></button></section>}
       <section className="tb-section" ref={productsSectionRef}>
         {appliedCoupon&&<div className="tb-applied-coupon"><Gift size={15}/><span>تم تفعيل الكوبون {appliedCoupon.code} · {appliedCoupon.discount_type==='percent'?`${Number(appliedCoupon.discount_value)}% خصم`:`${Number(appliedCoupon.discount_value).toFixed(2)} د.أ خصم`}</span><button onClick={()=>setAppliedCoupon(null)}>إلغاء</button></div>}
         <div className="tb-grid">
@@ -684,13 +692,6 @@ export default function EmptyPlatform() {
         <section className="tb-store-categories">{storeCategoriesLoading?<p className="tb-store-loading">جارٍ تحميل الأقسام...</p>:<div className="tb-store-main-grid"><button type="button" className={'tb-store-main-category'+(selectedStoreRoot==='all'?' selected':'')} onClick={()=>{setSelectedStoreRoot('all');setSelectedStoreSubcategory(null)}}><span className="tb-store-category-image tb-store-all-icon"><img src={categoryPhoto('كل المنتجات',0)} alt="كل المنتجات" loading="lazy" decoding="async"/></span><strong>الكل</strong></button>{storeCategories.filter(category=>!category.parent_id).slice().sort((a,b)=>a.sort_order-b.sort_order||(categoryRanking[b.id]??0)-(categoryRanking[a.id]??0)).map((category,index)=>{const fallback=category.image_url||categoryPhoto(category.name_ar,index);return <button type="button" key={category.id} className={'tb-store-main-category'+(selectedStoreRoot===category.id?' selected':'')} onClick={()=>{setSelectedStoreRoot(old=>old===category.id?null:category.id);setSelectedStoreSubcategory(null);setSaleFirst(false)}}><span className="tb-store-category-image"><img src={fallback} alt={category.name_ar} loading="lazy" decoding="async"/></span><strong>{category.name_ar}</strong></button>})}</div>}</section>
         {selectedStoreRoot&&storeCategories.some(category=>category.parent_id===selectedStoreRoot)&&<section className="tb-store-subcategories"><h2>الأقسام الفرعية</h2><div className="tb-store-subcategory-strip"><button type="button" className={!selectedStoreSubcategory?'selected':''} onClick={()=>setSelectedStoreSubcategory(null)}>الكل</button>{storeCategories.filter(category=>category.parent_id===selectedStoreRoot).map(category=><button type="button" key={category.id} className={selectedStoreSubcategory===category.id?'selected':''} onClick={()=>setSelectedStoreSubcategory(category.id)}>{category.name_ar}</button>)}</div></section>}
         <section className="tb-store-products">
-        <div className="tb-store-filter-bar">
-          <label>السعر من<input type="number" min="0" inputMode="decimal" placeholder="0" value={filterMinPrice} onChange={e=>setFilterMinPrice(e.target.value)}/></label>
-          <label>إلى<input type="number" min="0" inputMode="decimal" placeholder="بلا حد" value={filterMaxPrice} onChange={e=>setFilterMaxPrice(e.target.value)}/></label>
-          <label>اللون<select value={filterColor} onChange={e=>setFilterColor(e.target.value)}><option value="">كل الألوان</option>{storeColorOptions.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-          <label>المقاس<select value={filterSize} onChange={e=>setFilterSize(e.target.value)}><option value="">كل المقاسات</option>{storeSizeOptions.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-          <button type="button" onClick={()=>{setFilterMinPrice('');setFilterMaxPrice('');setFilterColor('');setFilterSize('')}}>مسح الفلاتر</button>
-        </div>
         {compareIds.length>0&&<div className="tb-compare-toolbar"><span>{compareIds.length} من 3 منتجات للمقارنة</span><button type="button" onClick={()=>setCompareOpen(true)}>عرض المقارنة</button><button type="button" onClick={()=>{setCompareIds([]);setCompareSnapshots([])}}>مسح</button></div>}
           <div className="tb-store-product-grid">{storeVisibleProducts.map(product=>{const image=product.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||product.image_url||'';return <article className="tb-store-product" key={product.id} onClick={()=>openProduct(product)}><div className="tb-store-product-image">{image?<img src={image} alt={product.name} loading="lazy" decoding="async"/>:<span>TOOR BE</span>}<button type="button" aria-label="إضافة للمفضلة" onClick={event=>{event.stopPropagation();void toggleFavorite(product.id)}}><Heart size={14} fill={favoriteIds.includes(product.id)?'currentColor':'none'}/></button></div><strong>{product.name}</strong><b>{Number(product.price_jod).toFixed(2)} د.أ</b><button type="button" className="tb-store-compare-button" onClick={event=>{event.stopPropagation();toggleCompare(product)}}>{compareIds.includes(product.id)?'تمت الإضافة للمقارنة':'مقارنة'}</button><button type="button" className="tb-card-reviews tb-store-card-reviews" onClick={event=>{event.stopPropagation();void openCardReviews(product)}} aria-label="عرض تعليقات المنتج"><span className="tb-card-review-summary"><b>★ {(cardReviewCounts[product.id]??(cardReviews[product.id]||[]).length)}</b><span>{(cardReviews[product.id]||[])[0]?.review_text||'لا توجد تعليقات بعد'}</span></span><small>{(cardReviewCounts[product.id]??(cardReviews[product.id]||[]).length)} تعليق · عرض الكل</small></button></article>})}</div>
           {loading&&<div className="tb-load"><LoaderCircle className="tb-spin"/> جارٍ تحميل المزيد...</div>}{!loading&&products.length===0&&<div className="tb-empty">لا توجد منتجات منشورة حالياً.</div>}{!loading&&products.length>0&&selectedStoreRoot&&products.every(product=>selectedStoreSubcategory?product.category_id!==selectedStoreSubcategory:(product.category_id!==selectedStoreRoot&&!storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)))&&<div className="tb-empty">لا توجد منتجات ظاهرة في هذا القسم ضمن النتائج المحملة.</div>}<div ref={sentinel} style={{height:2}}/>
