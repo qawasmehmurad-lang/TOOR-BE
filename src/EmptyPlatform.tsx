@@ -699,6 +699,7 @@ export default function EmptyPlatform() {
       </section>
       <section className="tb-home-categories" aria-label="الأقسام الرئيسية والفئات الفرعية">
         <div className="tb-home-category-strip">
+          <div className="tb-home-category-group"><button type="button" className="tb-home-category-title" onClick={()=>{setSelectedStoreRoot('all');setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}}>الكل</button></div>
           {storeCategories.filter(category=>!category.parent_id).slice().sort((a,b)=>a.sort_order-b.sort_order).map(category=><div className="tb-home-category-group" key={category.id}>
             <button type="button" className="tb-home-category-title" onClick={()=>{setSelectedStoreRoot(category.id);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}}>{category.name_ar}</button>
             <div className="tb-home-subcategory-strip">{storeCategories.filter(child=>child.parent_id===category.id).map(child=><button type="button" key={child.id} onClick={()=>{setSelectedStoreRoot(category.id);setSelectedStoreSubcategory(child.id);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}}>{child.name_ar}</button>)}</div>
