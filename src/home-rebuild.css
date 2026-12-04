@@ -853,7 +853,7 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-dashboard-header>button{margin-inline-start:auto!important;align-self:center!important;flex:0 0 38px!important;}
 .tb-dashboard-tabs{flex:0 0 auto!important;max-width:100%!important;touch-action:pan-x!important;}
 .tb-dashboard-panel{flex-shrink:0!important;}
-.tb-text-ad-item{color:inherit!important;-webkit-text-fill-color:currentColor!important;}
+.tb-text-ad-item{-webkit-text-fill-color:currentColor;}
 .tb-account-header>button,.tb-trends-header>button,.tb-cart-header>button,.tb-product-page-header>.tb-icon{flex:0 0 auto!important;margin-inline-start:auto!important;align-self:center!important;}
 .tb-action-toast{animation:tb-toast-out .35s ease 2.2s forwards;pointer-events:none!important;}
 @keyframes tb-toast-out{to{opacity:0;transform:translateY(8px);visibility:hidden}}
