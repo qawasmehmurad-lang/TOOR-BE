@@ -601,7 +601,7 @@ export default function EmptyPlatform() {
 
   const categoryPhoto=(name:string,index:number)=>{const value=name.toLowerCase();const sets:[RegExp,string][]=[
     [/^(الكل|كل المنتجات|all)$|رجال ونساء|men and women/,'photo-1483985988355-763728e1935b'],
-    [/ملابس داخلية.*(نساء|نسائي)|(نساء|نسائي).*ملابس داخلية|underwear.*women/,'photo-1583846783214-7229a91b20ed'],
+    [/ملابس داخلية.*(نساء|نسائي|ستاتي)|(نساء|نسائي|ستاتي).*ملابس داخلية|underwear.*women/,'photo-1583846783214-7229a91b20ed'],
     [/ملابس داخلية.*(رجال|رجالي)|(رجال|رجالي).*ملابس داخلية|underwear.*men/,'photo-1618354691373-d851c5c3a990'],
     [/ملابس داخلية.*(أطفال|طفل)|(أطفال|طفل).*ملابس داخلية|underwear.*kids/,'photo-1519238263530-99bdd11df2ea'],
     [/ستاتي|نسائ|نساء|women|female|ladies/,'photo-1539109136881-3be0616acf4b'],
@@ -665,9 +665,10 @@ export default function EmptyPlatform() {
 
   const activeStoreHeroCategory=selectedStoreRoot==='all'?{name_ar:'الكل',name_en:'all'}:selectedStoreSubcategory?storeCategories.find(category=>category.id===selectedStoreSubcategory):storeCategories.find(category=>category.id===selectedStoreRoot)
   const storeHeroTheme=activeStoreHeroCategory?(()=>{
-    const name=(activeStoreHeroCategory.name_ar+' '+(activeStoreHeroCategory.name_en||'')).toLowerCase()
+    const heroParent=selectedStoreSubcategory?storeCategories.find(category=>category.id===activeStoreHeroCategory.parent_id):null
+    const name=(activeStoreHeroCategory.name_ar+' '+(activeStoreHeroCategory.name_en||'')+' '+(heroParent?.name_ar||'')).toLowerCase()
     const color=/^(الكل|all)$/.test(name)?'#244c78':/ستاتي|نسائ|نساء|women|female/.test(name)?'#bd668c':/رجال|رجالي|men|male/.test(name)?'#b18b35':/أطفال|طفل|kids|children/.test(name)?'#c5a12e':/أحذي|حذاء|shoe/.test(name)?'#76533d':/حقائب|شنط|bag/.test(name)?'#77627d':/إكسسوارات|سنسال|طوق|necklace/.test(name)?'#a77d55':/عطور|perfume/.test(name)?'#956477':/إلكترون|منزل|electronics|home/.test(name)?'#31566d':/مكياج|makeup/.test(name)?'#956477':/هاتف|ايفون|آيفون|phone/.test(name)?'#31566d':/عناية|سشوار|hair/.test(name)?'#8c6b52':'#6b5b3e'
-    return {color,image:categoryPhoto(activeStoreHeroCategory.name_ar,0)}
+    return {color,image:categoryPhoto(activeStoreHeroCategory.name_ar+' '+(heroParent?.name_ar||''),0)}
   })():null
   return <main className="tb-app" dir="rtl">{cartFlyImage&&<div className="tb-cart-fly"><img src={cartFlyImage} alt=""/></div>}
     {(['home','store','trends'] as string[]).includes(activeView)&&<header className={`tb-top ${scrolled?'scrolled':''} ${headerHidden?'is-hidden':''}`}>
