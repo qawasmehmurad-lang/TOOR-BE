@@ -397,7 +397,7 @@ export default function EmptyPlatform() {
     const {data,error}=await supabase.rpc('regenerate_delivery_otp' as any,{p_order_id:selectedOrder.id} as any)
     setOtpRegenerating(false)
     if(error){setOtpNotice('تعذر إصدار رمز جديد: '+error.message);return}
-    if(typeof data!=='string'||!/^\\d{6}$/.test(data)){setOtpNotice('تم تنفيذ الطلب لكن لم يصل رمز صالح. حدّث تفاصيل الطلب.');return}
+    if(typeof data!=='string'||!/^\d{6}$/.test(data)){setOtpNotice('تم تنفيذ الطلب لكن لم يصل رمز صالح. حدّث تفاصيل الطلب.');return}
     setOrderDeliveryOtp(data);setOtpNotice('تم إصدار رمز جديد. الرمز السابق لم يعد صالحاً.')
   }
   const markNotificationRead=async(id:string)=>{if(!supabase)return;const now=new Date().toISOString();const {error}=await supabase.from('notifications').update({read_at:now}).eq('id',id).eq('user_id',currentUserId);if(!error)setAccountNotifications(rows=>rows.map(row=>row.id===id?{...row,read_at:now}:row))}
