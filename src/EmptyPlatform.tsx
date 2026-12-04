@@ -149,6 +149,8 @@ export default function EmptyPlatform() {
     setLoading(false)
   },[page,loading,search,buyerGender])
 
+  useEffect(()=>{if(authOpen)setAuthStep('choice')},[authOpen])
+
   useEffect(()=>{
     if(!supabase)return
     let alive=true
@@ -310,10 +312,10 @@ export default function EmptyPlatform() {
       if(!avatarFile.type.startsWith('image/')){setProfileSaving(false);setActionNotice('اختر ملف صورة صالحاً');return}
       if(avatarFile.size>5*1024*1024){setProfileSaving(false);setActionNotice('حجم الصورة يجب ألا يتجاوز 5 ميجابايت');return}
       const extension=(avatarFile.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'')||'jpg'
-      const path=`avatars/${currentUserId}/${Date.now()}.${extension}`
-      const {error:uploadError}=await supabase.storage.from('product-media').upload(path,avatarFile,{contentType:avatarFile.type,upsert:true})
+      const path=`${currentUserId}/${Date.now()}.${extension}`
+      const {error:uploadError}=await supabase.storage.from('profile-avatars').upload(path,avatarFile,{contentType:avatarFile.type,upsert:true})
       if(uploadError){setProfileSaving(false);setActionNotice('تعذر رفع الصورة من الهاتف: '+uploadError.message);return}
-      avatarUrl=supabase.storage.from('product-media').getPublicUrl(path).data.publicUrl
+      avatarUrl=supabase.storage.from('profile-avatars').getPublicUrl(path).data.publicUrl
     }
     const {error:profileError}=await supabase.from('profiles').update({full_name:profileDraft.full_name.trim(),phone:profileDraft.phone.trim()||null,country:profileDraft.country.trim()||'الأردن',city:profileDraft.city.trim()||null,avatar_url:avatarUrl,gender:signupGender||accountProfile?.gender||null,updated_at:new Date().toISOString()} as any).eq('id',currentUserId)
     if(profileError){setProfileSaving(false);setActionNotice('تعذر حفظ البيانات الشخصية');return}
