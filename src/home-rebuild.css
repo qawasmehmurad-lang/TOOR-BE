@@ -1427,3 +1427,20 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-store-subcategory-strip::before,.tb-store-subcategory-strip::after{
   content:none!important;display:none!important;
 }
+
+
+/* Remove the surface beneath the floating gift and disable the plus-icon sheen only */
+.tb-coupon-gift,.tb-coupon-gift::before,.tb-coupon-gift::after{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
+.tb-add-action::after{content:none!important;display:none!important;animation:none!important}
+
+/* Account deletion controls */
+.tb-account-delete-button{display:block;width:100%;margin:18px 0 4px;padding:12px;border:1px solid rgba(220,65,65,.5);border-radius:10px;background:rgba(125,24,24,.12);color:#ff8585;font:inherit;font-size:12px;font-weight:800}
+.tb-account-delete-backdrop{position:fixed;inset:0;z-index:260;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.84);backdrop-filter:blur(8px)}
+.tb-account-delete-dialog{width:min(100%,420px);padding:20px;border:1px solid rgba(212,175,55,.25);border-radius:16px;background:#080808;color:#eee8df;box-shadow:0 20px 70px #000}
+.tb-account-delete-dialog h2{margin:0 0 10px;font-size:16px;color:#F2D675}
+.tb-account-delete-dialog p{margin:0;color:#c3bbae;font-size:12px;line-height:1.9}
+.tb-account-delete-error{display:block;margin-top:12px;color:#ff8989;font-size:11px;line-height:1.8}
+.tb-account-delete-dialog>div{display:flex;gap:9px;margin-top:18px}
+.tb-account-delete-dialog button{flex:1;min-height:42px;border:1px solid rgba(220,65,65,.5);border-radius:9px;background:#7d1818;color:#fff;font:inherit;font-size:11px;font-weight:800}
+.tb-account-delete-dialog button+button{border-color:rgba(212,175,55,.3);background:#171717;color:#eee8df}
+.tb-account-delete-dialog button:disabled{opacity:.55}
