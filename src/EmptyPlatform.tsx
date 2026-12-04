@@ -125,6 +125,7 @@ export default function EmptyPlatform() {
   const [accountEmail,setAccountEmail]=useState('')
   const [profileDraft,setProfileDraft]=useState({full_name:'',phone:'',country:'الأردن',city:'',avatar_url:'',email:''})
   const [avatarFile,setAvatarFile]=useState<File|null>(null)
+  const [merchantLogoFile,setMerchantLogoFile]=useState<File|null>(null)
   const [authStep,setAuthStep]=useState<'choice'|'role'|'form'>('choice')
   const [accountStore,setAccountStore]=useState<MerchantStoreProfile|null>(null)
   const [courierApplication,setCourierApplication]=useState<CourierApplicationProfile|null>(null)
@@ -420,12 +421,25 @@ export default function EmptyPlatform() {
       if(uploadError){setProfileSaving(false);setActionNotice('تعذر رفع الصورة من الهاتف: '+uploadError.message);return}
       avatarUrl=supabase.storage.from('profile-avatars').getPublicUrl(path).data.publicUrl
     }
+    let merchantLogoUrl=merchantDraft.logo_url.trim()||null
+    if(accountProfile?.role==='merchant'&&accountStore&&merchantLogoFile){
+      if(!['image/jpeg','image/png','image/webp'].includes(merchantLogoFile.type)){setProfileSaving(false);setActionNotice('اختر شعاراً بصيغة JPG أو PNG أو WEBP');return}
+      if(merchantLogoFile.size>5*1024*1024){setProfileSaving(false);setActionNotice('حجم شعار المتجر يجب ألا يتجاوز 5 ميجابايت');return}
+      const extension=merchantLogoFile.type==='image/png'?'png':merchantLogoFile.type==='image/webp'?'webp':'jpg'
+      const path=`${currentUserId}/${accountStore.id}/${Date.now()}.${extension}`
+      const {error:logoUploadError}=await supabase.storage.from('merchant-logos').upload(path,merchantLogoFile,{contentType:merchantLogoFile.type,upsert:false})
+      if(logoUploadError){setProfileSaving(false);setActionNotice('تعذر رفع شعار المتجر: '+logoUploadError.message);return}
+      merchantLogoUrl=supabase.storage.from('merchant-logos').getPublicUrl(path).data.publicUrl
+    }
     const {error:profileError}=await supabase.from('profiles').update({full_name:profileDraft.full_name.trim(),phone:profileDraft.phone.trim()||null,country:profileDraft.country.trim()||'الأردن',city:profileDraft.city.trim()||null,avatar_url:avatarUrl,gender:signupGender||accountProfile?.gender||null,updated_at:new Date().toISOString()} as any).eq('id',currentUserId)
     if(profileError){setProfileSaving(false);setActionNotice('تعذر حفظ البيانات الشخصية');return}
     if(accountProfile?.role==='merchant'){
       if(accountStore){
-        const {error}=await supabase.from('stores').update({name:merchantDraft.name.trim(),description:merchantDraft.description.trim()||null,logo_url:merchantDraft.logo_url.trim()||null,contact_phone:merchantDraft.contact_phone.trim()||null,alternate_phone:merchantDraft.alternate_phone.trim()||null,city:merchantDraft.city.trim()||null,address:merchantDraft.address.trim()||null}).eq('id',accountStore.id).eq('owner_id',currentUserId)
+        const {error}=await supabase.from('stores').update({name:merchantDraft.name.trim(),description:merchantDraft.description.trim()||null,logo_url:merchantLogoUrl,contact_phone:merchantDraft.contact_phone.trim()||null,alternate_phone:merchantDraft.alternate_phone.trim()||null,city:merchantDraft.city.trim()||null,address:merchantDraft.address.trim()||null}).eq('id',accountStore.id).eq('owner_id',currentUserId)
         if(error){setProfileSaving(false);setActionNotice('تم حفظ الملف الشخصي لكن تعذر تحديث بيانات المتجر');return}
+        setAccountStore(current=>current?{...current,logo_url:merchantLogoUrl}:current)
+        setMerchantDraft(current=>({...current,logo_url:merchantLogoUrl||''}))
+        setMerchantLogoFile(null)
       }else if(merchantApplication){
         const {error}=await supabase.rpc('update_merchant_application_personal_details',{p_proposed_store_name:merchantDraft.name,p_contact_phone:merchantDraft.contact_phone,p_alternate_phone:merchantDraft.alternate_phone,p_city:merchantDraft.city,p_business_description:merchantDraft.description,p_street_address:merchantDraft.address})
         if(error){setProfileSaving(false);setActionNotice('تم حفظ الملف الشخصي لكن تعذر تحديث طلب التاجر');return}
@@ -620,7 +634,7 @@ export default function EmptyPlatform() {
 <label>المدينة<input value={merchantDraft.city} onChange={e=>setMerchantDraft(v=>({...v,city:e.target.value}))}/></label>
 <label className="tb-profile-edit-wide">العنوان<input value={merchantDraft.address} onChange={e=>setMerchantDraft(v=>({...v,address:e.target.value}))}/></label>
 <label className="tb-profile-edit-wide">وصف النشاط<textarea value={merchantDraft.description} onChange={e=>setMerchantDraft(v=>({...v,description:e.target.value}))} rows={3}/></label>
-{accountStore&&<label className="tb-profile-edit-wide">رابط شعار المتجر<input value={merchantDraft.logo_url} onChange={e=>setMerchantDraft(v=>({...v,logo_url:e.target.value}))} dir="ltr"/></label>}
+{accountStore&&<div className="tb-profile-edit-wide tb-merchant-logo-upload"><strong>شعار المتجر</strong><div className="tb-merchant-logo-current">{merchantDraft.logo_url?<img src={merchantDraft.logo_url} alt="شعار المتجر الحالي" loading="lazy" decoding="async"/>:<span>TOOR BE</span>}</div><label className="tb-merchant-logo-picker">اختيار صورة من الهاتف<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setMerchantLogoFile(e.target.files?.[0]||null)}/></label><small>{merchantLogoFile?merchantLogoFile.name:'JPG أو PNG أو WEBP · حتى 5 ميجابايت'}</small></div>}
 </div><small className="tb-profile-note">حالة المتجر: {accountStore?.status||merchantApplication?.status||'غير محددة'} · لا يمكن تعديل حالة الاعتماد أو نسبة العمولة من هنا.</small></section>}
 {accountProfile?.role==='courier'&&courierApplication&&<section className="tb-role-profile"><h3>بيانات المندوب والمركبة</h3><div className="tb-profile-edit-grid">
 <label>هاتف بديل<input value={courierDraft.alternate_phone} onChange={e=>setCourierDraft(v=>({...v,alternate_phone:e.target.value}))} inputMode="tel"/></label>
