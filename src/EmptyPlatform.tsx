@@ -673,7 +673,7 @@ export default function EmptyPlatform() {
 
   const activeStoreHeroCategory=selectedStoreSubcategory?storeCategories.find(category=>category.id===selectedStoreSubcategory):storeCategories.find(category=>category.id===selectedStoreRoot)
   const storeHeroTheme=activeStoreHeroCategory?(()=>{
-    const name=(activeStoreHeroCategory.name_ar+' '+(activeStoreHeroCategory.name_en||'')).toLowerCase()
+    const rootName=storeCategories.find(category=>category.id===selectedStoreRoot)?.name_ar||'';const name=(activeStoreHeroCategory.name_ar+' '+(activeStoreHeroCategory.name_en||'')+' '+rootName).toLowerCase()
     const themes:[RegExp,{color:string;image:string}][]=[
       [/نسائ|women|female|ladies|fashion woman/,{color:'#a94f78',image:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85'}],
       [/رجال|men|male|menswear/,{color:'#263d59',image:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85'}],
@@ -740,7 +740,7 @@ export default function EmptyPlatform() {
           <div className="tb-store-category-content">
             {storeCategoriesLoading?<p className="tb-store-loading">جارٍ تحميل الأقسام...</p>:selectedStoreSubcategory?<>
               <button type="button" className="tb-store-back-categories" onClick={()=>setSelectedStoreSubcategory(null)}>‹ العودة إلى فئات {storeCategories.find(category=>category.id===selectedStoreRoot)?.name_ar||''}</button>
-              <div className="tb-store-category-hero" style={{'--category-accent':storeHeroTheme?.color||'#d4af37',backgroundImage:`linear-gradient(180deg,rgba(0,0,0,.03) 30%,rgba(0,0,0,.2) 60%,rgba(0,0,0,.82) 100%),url("${categoryPhoto(storeCategories.find(category=>category.id===selectedStoreSubcategory)?.name_ar||'',0)}")`}}><strong>{storeCategories.find(category=>category.id===selectedStoreSubcategory)?.name_ar}</strong></div>
+              <div className="tb-store-category-hero" style={{'--category-accent':storeHeroTheme?.color||'#d4af37',backgroundImage:`linear-gradient(180deg,rgba(0,0,0,.03) 30%,rgba(0,0,0,.2) 60%,rgba(0,0,0,.82) 100%),url("${storeHeroTheme?.image||categoryPhoto('ملابس نسائية',0)}")`}}><strong>{storeCategories.find(category=>category.id===selectedStoreSubcategory)?.name_ar}</strong></div>
             </>:<>
               {selectedStoreRoot!=='all'&&storeHeroTheme&&<div className="tb-store-root-hero" style={{'--category-accent':storeHeroTheme.color,backgroundImage:`linear-gradient(180deg,rgba(0,0,0,.02) 35%,rgba(0,0,0,.72) 100%),url("${categoryPhoto(storeCategories.find(category=>category.id===selectedStoreRoot)?.name_ar||'',0)}")`}}><strong>{storeCategories.find(category=>category.id===selectedStoreRoot)?.name_ar}</strong></div>}
               <div className="tb-store-subcategory-cards">
@@ -749,11 +749,11 @@ export default function EmptyPlatform() {
             </>}
           </div>
         </div>
-        <section className="tb-store-products">
+        {(selectedStoreRoot==='all'||selectedStoreSubcategory||!storeCategories.some(category=>category.parent_id===selectedStoreRoot))&&<section className="tb-store-products">
         
           <div className="tb-store-product-grid">{storeVisibleProducts.map(product=>{const image=product.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||product.image_url||'';const sale=Number(product.compare_at_price_jod)>Number(product.price_jod);return <article className="tb-store-product" key={product.id} onClick={()=>openProduct(product)}><div className="tb-store-product-image">{image?<img src={responsiveProductImage(image,320)} srcSet={`${responsiveProductImage(image,160)} 160w, ${responsiveProductImage(image,320)} 320w, ${responsiveProductImage(image,480)} 480w`} sizes="24vw" alt={product.name} loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=image;event.currentTarget.removeAttribute("srcset")}}/>:<span>TOOR BE</span>}{sale&&<span className="tb-sale-badge">خصم</span>}<div className="tb-product-card-actions"><button type="button" className={'tb-card-action tb-favorite-action '+(favoriteIds.includes(product.id)?'is-favorite':'')} aria-label="إضافة للمفضلة" onClick={event=>{event.stopPropagation();void toggleFavorite(product.id)}}><Heart size={14} fill={favoriteIds.includes(product.id)?'currentColor':'none'}/></button><button type="button" className="tb-card-action tb-add-action" aria-label="اختيار خيارات المنتج" onClick={event=>{event.stopPropagation();openProduct(product)}}><span>+</span></button></div></div><strong>{product.name}</strong><b>{Number(product.price_jod).toFixed(2)} د.أ</b><button type="button" className="tb-card-reviews tb-store-card-reviews" onClick={event=>{event.stopPropagation();void openCardReviews(product)}} aria-label="عرض تعليقات المنتج"><span className="tb-card-review-summary"><b>★ {(cardReviewCounts[product.id]??(cardReviews[product.id]||[]).length)}</b><span>{(cardReviews[product.id]||[])[0]?.review_text||'لا توجد تعليقات بعد'}</span></span><small>{(cardReviewCounts[product.id]??(cardReviews[product.id]||[]).length)} تعليق · عرض الكل</small></button></article>})}</div>
           {loading&&<div className="tb-load"><LoaderCircle className="tb-spin"/> جارٍ تحميل المزيد...</div>}{!loading&&products.length===0&&<div className="tb-empty">لا توجد منتجات منشورة حالياً.</div>}{!loading&&products.length>0&&selectedStoreRoot&&products.every(product=>selectedStoreSubcategory?product.category_id!==selectedStoreSubcategory:(product.category_id!==selectedStoreRoot&&!storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)))&&<div className="tb-empty">لا توجد منتجات ظاهرة في هذا القسم ضمن النتائج المحملة.</div>}<div ref={sentinel} style={{height:2}}/>
-        </section>
+        </section>}
       </section>}
     </div>
 
