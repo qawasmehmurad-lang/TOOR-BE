@@ -857,3 +857,15 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-account-header>button,.tb-trends-header>button,.tb-cart-header>button,.tb-product-page-header>.tb-icon{flex:0 0 auto!important;margin-inline-start:auto!important;align-self:center!important;}
 .tb-action-toast{animation:tb-toast-out .35s ease 2.2s forwards;pointer-events:none!important;}
 @keyframes tb-toast-out{to{opacity:0;transform:translateY(8px);visibility:hidden}}
+
+
+/* Independent address editor and branded delete confirmation */
+.tb-address-editor-page{min-height:100dvh;padding-bottom:calc(34px + env(safe-area-inset-bottom))!important}
+.tb-address-editor-page .tb-address-form{display:grid;gap:13px;margin-top:18px;padding:16px;border-radius:16px;background:linear-gradient(145deg,rgba(74,67,56,.22),rgba(20,20,20,.7))}
+.tb-address-editor-page .tb-address-fields{display:grid;grid-template-columns:1fr;gap:9px}
+.tb-address-editor-page input,.tb-address-editor-page textarea{width:100%;min-width:0;min-height:44px;padding:11px 12px;border:1px solid rgba(188,177,158,.13);border-radius:10px;background:#11100e;color:#eee8df;font:inherit;font-size:12px}
+.tb-address-editor-page textarea{min-height:82px;resize:vertical}
+.tb-address-delete-dialog{background:linear-gradient(145deg,#29241e,#0c0c0c 82%)!important;border:1px solid rgba(188,177,158,.18)!important;color:#eee8df!important}
+.tb-address-delete-dialog p{color:#bdb4a8;font-size:12px;line-height:1.8}
+.tb-address-delete-dialog .tb-modal-actions{display:flex;gap:9px}
+.tb-address-delete-dialog .tb-primary{background:rgba(92,55,48,.5)!important;color:#f0d6ce!important}
