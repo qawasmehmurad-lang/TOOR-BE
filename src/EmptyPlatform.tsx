@@ -57,12 +57,10 @@ export default function EmptyPlatform() {
   const [scrolled,setScrolled]=useState(false)
   const [search,setSearch]=useState('')
   const [searchOpen,setSearchOpen]=useState(false)
-  const [filterMinPrice,setFilterMinPrice]=useState('')
-  const [filterMaxPrice,setFilterMaxPrice]=useState('')
-  const [filterColor,setFilterColor]=useState('')
-  const [filterSize,setFilterSize]=useState('')
-  const [storeColorOptions,setStoreColorOptions]=useState<string[]>([])
-  const [storeSizeOptions,setStoreSizeOptions]=useState<string[]>([])
+  const [filterMinPrice]=useState('')
+  const [filterMaxPrice]=useState('')
+  const [filterColor]=useState('')
+  const [filterSize]=useState('')
   const [compareIds,setCompareIds]=useState<string[]>([])
   const [compareSnapshots,setCompareSnapshots]=useState<Product[]>([])
   const [compareOpen,setCompareOpen]=useState(false)
@@ -362,17 +360,6 @@ export default function EmptyPlatform() {
     })
     return()=>{alive=false}
   },[products])
-  useEffect(()=>{
-    if(!supabase||!products.length)return
-    let alive=true
-    void supabase.from('product_variants').select('color,size').in('product_id',products.map(product=>product.id)).limit(2000).then(({data})=>{
-      if(!alive)return
-      setStoreColorOptions(Array.from(new Set((data||[]).map(row=>row.color).filter((value):value is string=>Boolean(value)))).sort())
-      setStoreSizeOptions(Array.from(new Set((data||[]).map(row=>row.size).filter((value):value is string=>Boolean(value)))).sort())
-    })
-    return()=>{alive=false}
-  },[products])
-
   const toggleCompare=(product:Product)=>{
     if(compareIds.includes(product.id)){setCompareIds(compareIds.filter(id=>id!==product.id));setCompareSnapshots(compareSnapshots.filter(item=>item.id!==product.id));return}
     if(compareIds.length>=3){setActionNotice('يمكنك مقارنة 3 منتجات كحد أقصى');return}
@@ -557,7 +544,6 @@ export default function EmptyPlatform() {
   }
   const openDashboard=()=>{if(!currentUserId||!accountProfile||!['admin','merchant','courier'].includes(accountProfile.role)){setAuthOpen(true);setMessage('سجّل الدخول بالحساب الإداري أو التشغيلي لفتح لوحة التحكم.');return}setActiveView('dashboard')}
   const openStoreFromAd=()=>{setSaleFirst(false);setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}
-  const handleTextAdClick=()=>{const item=textAds[textAdIndex%Math.max(1,textAds.length)];if(item)openStoreFromAd()}
   const openAccount=()=>{if(activeView==='home'||activeView==='store'||activeView==='trends')accountReturnView.current=activeView;setActiveView('account');if(currentUserId)void loadAccount()}
   const openFavoritesPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض المفضلة.');return}if(activeView==='home'||activeView==='store'||activeView==='trends')accountReturnView.current=activeView;accountSubReturnView.current=activeView==='account'?'account':activeView as 'home'|'store'|'trends';setActiveView('favorites');void loadAccount()}
   const openOrdersPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض الطلبات.');return}accountSubReturnView.current='account';setActiveView('orders');void loadAccount()}
