@@ -921,3 +921,12 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-password-eye{display:flex;align-items:center;justify-content:center;min-width:34px;min-height:32px}
 .tb-trends-preview-copy{color:#9a8f80!important;font-size:8px!important;opacity:.8}
 .tb-trends-product{flex-shrink:0}
+
+
+/* Merchant discount requests and admin coupon management */
+.tb-dashboard-pick-list{display:grid;gap:8px;max-height:220px;overflow:auto;padding:10px;border:1px solid rgba(188,177,158,.12);border-radius:12px;background:#10100f}
+.tb-dashboard-pick-list label{display:flex;align-items:center;gap:9px;min-height:34px;color:#d8d0c4;font-size:11px}
+.tb-dashboard-pick-list input,.tb-dashboard-check input{width:17px;height:17px;accent-color:#8d806c}
+.tb-dashboard-check{display:flex;align-items:center;gap:9px;color:#d8d0c4;font-size:12px}
+.tb-dashboard-product-form input[type="datetime-local"],.tb-dashboard-product-form select{width:100%;min-height:42px;padding:9px 11px;border:1px solid rgba(188,177,158,.16);border-radius:10px;background:#151411;color:#eee8df;font:inherit;font-size:12px}
+.tb-dashboard-product-form .tb-dashboard-pick-list{grid-column:1/-1}
