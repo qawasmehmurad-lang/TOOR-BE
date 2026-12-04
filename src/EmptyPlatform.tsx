@@ -484,7 +484,7 @@ export default function EmptyPlatform() {
   const loadAccount=async()=>{
     if(!supabase||!currentUserId){setActiveView('home');setAuthOpen(true);setMessage('سجّل الدخول لعرض حسابك.');return}
     setAccountLoading(true)
-    const [{data:userData},{data:profile},{data:orders},{data:favorites},{data:addressesData},{data:notifications},{data:groupRows},{data:groupItemRows},{data:store},{data:courierApp},{data:merchantApp}]=await Promise.all([
+    const [{data:userData},{data:profile},{data:orders},{data:favorites},{data:addressesData},{data:notifications},{data:groupRows},{data:groupItemRows},{data:alertRows},{data:store},{data:courierApp},{data:merchantApp}]=await Promise.all([
       supabase.auth.getUser(),
       supabase.from('profiles').select('full_name,phone,role,avatar_url,country,city,gender').eq('id',currentUserId).maybeSingle(),
       supabase.from('orders').select('id,order_number,status,subtotal_jod,delivery_fee_jod,discount_jod,total_jod,placed_at,created_at,delivery_speed,order_items(product_name,product_image_url,quantity,unit_price_jod,line_total_jod)').eq('buyer_id',currentUserId).order('created_at',{ascending:false}).limit(30),
@@ -493,6 +493,7 @@ export default function EmptyPlatform() {
       supabase.from('notifications').select('id,title,body,kind,data,read_at,created_at').eq('user_id',currentUserId).order('created_at',{ascending:false}).limit(30),
       supabase.from('favorite_groups' as any).select('id,name').eq('user_id',currentUserId).order('created_at'),
       supabase.from('favorite_group_items' as any).select('group_id,product_id').eq('user_id',currentUserId),
+      supabase.from('product_alert_subscriptions' as any).select('product_id').eq('user_id',currentUserId),
       supabase.from('stores').select('id,name,description,logo_url,contact_phone,alternate_phone,city,address,latitude,longitude,status').eq('owner_id',currentUserId).maybeSingle(),
       supabase.from('courier_applications').select('alternate_phone,vehicle_type,vehicle_plate,city,status').eq('user_id',currentUserId).maybeSingle(),
       supabase.from('merchant_applications').select('proposed_store_name,contact_phone,alternate_phone,city,business_description,street_address,status').eq('user_id',currentUserId).maybeSingle()
@@ -511,7 +512,7 @@ export default function EmptyPlatform() {
     setAccountOrders((orders||[]) as AccountOrder[])
     setAccountAddresses((addressesData||[]) as CartAddress[])
     setAccountNotifications((notifications||[]) as AccountNotification[])
-    setFavoriteGroups((groupRows||[]) as Array<{id:string;name:string}>);setFavoriteGroupItems((groupItemRows||[]) as Array<{group_id:string;product_id:string}>)
+    setFavoriteGroups((groupRows||[]) as Array<{id:string;name:string}>);setFavoriteGroupItems((groupItemRows||[]) as Array<{group_id:string;product_id:string}>);setProductAlertIds((alertRows||[]).map((row:any)=>row.product_id))
     const favoriteIds=(favorites||[]).map(row=>row.product_id)
     if(favoriteIds.length){const {data:favoriteProducts}=await supabase.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,product_images(image_url,sort_order)').in('id',favoriteIds);setAccountFavorites((favoriteProducts||[]) as unknown as Product[])}else setAccountFavorites([])
     setAccountLoading(false)
