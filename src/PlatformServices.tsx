@@ -90,9 +90,9 @@ export default function PlatformServices({client,userId,role,onClose}:Props) {
   if(approve){
    const d=row.requested_data||{}
    const result=row.account_role==='merchant'
-    ? await client.from('stores').update({name:d.name,description:d.description||null,contact_phone:d.contact_phone,alternate_phone:d.alternate_phone||null,city:d.city,address:d.address,updated_at:new Date().toISOString()}).eq('owner_id',row.user_id)
-    : await client.from('courier_applications').update({alternate_phone:d.alternate_phone,vehicle_type:d.vehicle_type,vehicle_plate:d.vehicle_plate,city:d.city,updated_at:new Date().toISOString()}).eq('user_id',row.user_id)
-   if(result.error){setBusy(false);notify('تعذر تطبيق التعديلات: '+result.error.message);return}
+    ? await client.from('stores').update({name:d.name,description:d.description||null,contact_phone:d.contact_phone,alternate_phone:d.alternate_phone||null,city:d.city,address:d.address,updated_at:new Date().toISOString()}).eq('owner_id',row.user_id).select('id').maybeSingle()
+    : await client.from('courier_applications').update({alternate_phone:d.alternate_phone,vehicle_type:d.vehicle_type,vehicle_plate:d.vehicle_plate,city:d.city,updated_at:new Date().toISOString()}).eq('user_id',row.user_id).select('id').maybeSingle()
+   if(result.error||!result.data){setBusy(false);notify('تعذر تطبيق التعديلات: '+(result.error?.message||'لم يتم العثور على سجل الحساب'));return}
   }
   const {error}=await client.from('account_change_requests').update({status:approve?'approved':'rejected',admin_note:requestNote[row.id]||null,reviewed_by:userId,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',row.id).eq('status','pending')
   setBusy(false);if(error){notify('تعذر تحديث الطلب: '+error.message);return}notify(approve?'تم اعتماد التعديلات':'تم رفض الطلب');void load()
