@@ -1057,3 +1057,6 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-trends-header{display:none!important}
 .tb-variant-options button.selected,.tb-dashboard-size-list button.selected{background:transparent!important;color:#b8aa91!important;font-weight:800!important;box-shadow:none!important}
 .tb-variant-options button.selected{border:0!important}
+
+.tb-top,.tb-bottom{z-index:35!important}
+.tb-app:has(.tb-trends-page) .tb-top,.tb-app:has(.tb-trends-page) .tb-bottom{z-index:150!important}
