@@ -1314,7 +1314,7 @@ textarea{resize:none!important;max-width:100%!important}
     linear-gradient(110deg,#a87916 0%,#d4af37 24%,#f5df8a 43%,#d4af37 62%,#b88720 100%),
     linear-gradient(105deg,transparent 38%,rgba(255,255,255,0) 44%,rgba(255,255,255,.78) 50%,rgba(255,255,255,0) 56%,transparent 62%);
   background-size:100% 100%,220% 100%;
-  background-position:0 0,-120% 0;
+  background-position:0 0,120% 0;
   animation:tb-coupon-gold-sheen 4.2s ease-in-out infinite;
   color:#17130a;
 }
@@ -1325,7 +1325,11 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-coupon-ticket em{border-top-color:rgba(72,49,8,.25);color:#49360c}
 .tb-coupon-ticket em span{color:#17130a}
 @keyframes tb-coupon-gold-sheen{
-  0%,18%{background-position:0 0,-120% 0}
-  78%,100%{background-position:0 0,120% 0}
+  0%,18%{background-position:0 0,120% 0}
+  78%,100%{background-position:0 0,-120% 0}
 }
+/* Different timing per coupon; shimmer begins at the RTL text start */
+.tb-coupon-ticket:nth-of-type(2n){animation-duration:5.1s;animation-delay:-1.4s}
+.tb-coupon-ticket:nth-of-type(3n){animation-duration:6.2s;animation-delay:-3.1s}
+.tb-coupon-ticket:nth-of-type(4n){animation-duration:4.7s;animation-delay:-2.2s}
 @media(prefers-reduced-motion:reduce){.tb-coupon-ticket{animation:none;background-position:0 0,50% 0}}
