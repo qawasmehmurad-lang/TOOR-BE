@@ -798,3 +798,40 @@ textarea{resize:none!important;max-width:100%!important}
 /* Allow the written ad to grow naturally for balanced multi-line copy */
 .tb-text-ad{height:auto!important;min-height:54px!important;max-height:none!important;overflow:visible!important;padding:4px 10px!important}
 .tb-text-ad-item{height:auto!important;min-height:54px!important;max-height:none!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;line-height:1.65!important}
+
+/* Account menu layout */
+.tb-account-header{justify-content:flex-start!important;margin-bottom:18px!important}.tb-account-brand{font-size:20px;letter-spacing:1.2px;color:#e8e2d9}
+.tb-account-menu{display:flex;flex-direction:column;gap:2px;margin-top:18px}
+.tb-account-menu-button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border:0!important;border-bottom:1px solid rgba(188,177,158,.1)!important;border-radius:0!important;background:transparent!important;color:#e8e2d9;font:inherit;font-size:14px;text-align:right}
+.tb-account-menu-button svg{color:#aaa196}.tb-account-menu-button:active{background:rgba(74,67,56,.2)!important}
+.tb-account-menu .tb-account-signout{justify-content:center;margin-top:14px;min-height:48px;border:0!important;background:rgba(92,55,48,.25)!important;color:#d8aaa0!important;border-radius:10px!important}
+.tb-account-welcome{margin-bottom:12px!important}
+.tb-account-shortcuts,.tb-account-tabs{display:none!important}
+.tb-account-settings-page .tb-account-panel>h2{display:none}
+.tb-gender-field{display:flex;flex-direction:column;gap:8px}
+.tb-gender-select{width:100%;min-height:46px;padding:0 13px;border:1px solid rgba(188,177,158,.2)!important;border-radius:10px!important;background:linear-gradient(145deg,rgba(74,67,56,.38),rgba(20,18,15,.95))!important;color:#eee8df!important;font:inherit;font-size:13px;appearance:none}
+.tb-gender-select:focus{outline:1px solid rgba(188,177,158,.45)}
+.tb-address-management{display:grid;gap:10px}
+.tb-address-actions{display:flex;gap:8px;margin-top:10px}
+.tb-address-actions button,.tb-address-add-button{min-height:38px;padding:8px 14px;border:1px solid rgba(188,177,158,.18);border-radius:9px;background:rgba(74,67,56,.28);color:#e8e2d9;font:inherit;font-size:12px}
+.tb-address-actions button:last-child{color:#d8aaa0;background:rgba(92,55,48,.2)}
+.tb-address-add-button{width:100%;margin:12px 0}
+.tb-account-address{display:grid;gap:7px}
+.tb-shortcut-page{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.tb-text-ad{height:42px!important;min-height:42px!important;max-height:42px!important;overflow:hidden!important;padding:0 10px!important}
+.tb-text-ad-item{height:42px!important;min-height:42px!important;max-height:42px!important;display:block!important;line-height:42px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;word-break:keep-all!important;padding:0 8px!important}
+.tb-text-ad-item.is-hidden{transform:translateY(-3px)!important}
+.tb-store-main-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px 9px!important;align-items:start!important}
+.tb-store-main-category{min-width:0!important;width:100%!important}
+.tb-store-main-category strong{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;min-height:2.6em;font-size:10px!important;line-height:1.35!important}
+.tb-store-category-image{aspect-ratio:1/1!important;border-radius:8px!important}
+.tb-product-page{z-index:500!important}
+.tb-trends-page{z-index:120!important}
+.tb-dashboard{overflow:visible!important;isolation:isolate!important}
+.tb-dashboard-header,.tb-dashboard-tabs{transform:none!important;backface-visibility:hidden}
+.tb-dashboard-header>button,.tb-account-header>button,.tb-cart-close,.tb-trends-header>button,.tb-product-page-header .tb-icon{display:grid!important;place-items:center!important;align-self:center!important;line-height:1!important}
+.tb-dashboard-header>button svg,.tb-account-header>button svg,.tb-cart-close svg,.tb-trends-header>button svg,.tb-product-page-header .tb-icon svg{display:block!important;vertical-align:middle!important}
+.tb-dashboard-panel{margin-bottom:14px!important}
+.tb-dashboard-row,.tb-dashboard-application,.tb-dashboard-shipment,.tb-dashboard-settlement{min-width:0!important;overflow-wrap:anywhere}
+.tb-dashboard-panel h2{line-height:1.45!important}
+.tb-dashboard-help,.tb-store-heading>span,.tb-trends-header p{display:none!important}
