@@ -39,7 +39,7 @@ export default function PlatformServices({client,userId,role,onClose}:Props) {
     ])
     setLoyalty(a||{balance:0,lifetime_earned:0});setTransactions(t||[]);setRewards(r||[]);setAddresses(ad||[])
     if(ad?.length)setAddressId(ad.find(x=>x.is_default)?.id||ad[0].id)
-    const email=u.user?.email||'',{data:c}=await client.from('marketing_contacts' as any).select('email,email_consent').eq('user_id',userId).maybeSingle()
+    const email=u.user?.email||'',{data:c}=await (client as any).from('marketing_contacts').select('email,email_consent').eq('user_id',userId).maybeSingle()
     setMarketing({email:c?.email||email,consent:!!c?.email_consent,exists:!!c})
    }
    if(role==='merchant'&&storeId){
@@ -52,8 +52,8 @@ export default function PlatformServices({client,userId,role,onClose}:Props) {
    if(role==='admin'){
     setSettingsLoaded(false)
     const [{data:q},{data:c},{data:co},{data:b},{data:cr},{data:s},{data:st,error:settingsError},{data:pr},{data:rw},{data:ca},{data:mp},{data:lr}]=await Promise.all([
-     client.from('account_change_requests').select('*').order('created_at',{ascending:false}).limit(150),
-     client.from('marketing_contacts' as any).select('user_id,email,email_consent,created_at').order('created_at',{ascending:false}).limit(500),
+     (client as any).from('account_change_requests').select('*').order('created_at',{ascending:false}).limit(150),
+     (client as any).from('marketing_contacts').select('user_id,email,email_consent,created_at').order('created_at',{ascending:false}).limit(500),
      client.from('coupons').select('id,code,title,is_active').order('created_at',{ascending:false}).limit(300),
      client.from('profiles').select('id,full_name,phone').eq('role','buyer').order('full_name').limit(500),
      client.from('coupon_redemptions').select('id,coupon_id,user_id,order_id,discount_jod,redeemed_at,coupons(title,code)').order('redeemed_at',{ascending:false}).limit(500),
@@ -71,7 +71,7 @@ export default function PlatformServices({client,userId,role,onClose}:Props) {
     const {data:pa}=storeIds.length?await client.from('merchant_program_acceptances').select('store_id,loyalty_accepted').in('store_id',storeIds):{data:[]}
     const allowed=new Set((pa||[]).filter(x=>x.loyalty_accepted).map(x=>x.store_id));setRewardProducts(((pr||[]).filter(x=>allowed.has(x.store_id))) as Row[])
    }
-   if(role==='merchant'||role==='courier'){const {data:q}=await client.from('account_change_requests').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(30);setRequests((q||[]) as Row[]);if(role==='courier'){const {data:app}=await client.from('courier_applications').select('alternate_phone,vehicle_type,vehicle_plate,city').eq('user_id',userId).maybeSingle();if(app)setRequestDraft(v=>Object.keys(v).length?v:{alternate_phone:app.alternate_phone||'',vehicle_type:app.vehicle_type||'',vehicle_plate:app.vehicle_plate||'',city:app.city||''})}}
+   if(role==='merchant'||role==='courier'){const {data:q}=await (client as any).from('account_change_requests').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(30);setRequests((q||[]) as Row[]);if(role==='courier'){const {data:app}=await client.from('courier_applications').select('alternate_phone,vehicle_type,vehicle_plate,city').eq('user_id',userId).maybeSingle();if(app)setRequestDraft(v=>Object.keys(v).length?v:{alternate_phone:app.alternate_phone||'',vehicle_type:app.vehicle_type||'',vehicle_plate:app.vehicle_plate||'',city:app.city||''})}}
   }catch{notify('تعذر تحميل بعض بيانات البرامج والخدمات')}
   finally{setBusy(false)}
  },[client,role,userId,storeId])
@@ -86,7 +86,7 @@ export default function PlatformServices({client,userId,role,onClose}:Props) {
   const required=role==='merchant'?['name','contact_phone','city','address']:['alternate_phone','vehicle_type','vehicle_plate','city']
   if(required.some(k=>!(requestDraft[k]||'').trim())){notify('أكمل الحقول الأساسية قبل إرسال الطلب');return}
   const payload=role==='merchant'?{name:requestDraft.name,description:requestDraft.description||'',contact_phone:requestDraft.contact_phone,alternate_phone:requestDraft.alternate_phone||'',city:requestDraft.city,address:requestDraft.address}:{alternate_phone:requestDraft.alternate_phone,vehicle_type:requestDraft.vehicle_type,vehicle_plate:requestDraft.vehicle_plate,city:requestDraft.city}
-  const {error}=await client.from('account_change_requests').insert({user_id:userId,account_role:role,requested_data:payload as unknown as Json})
+  const {error}=await (client as any).from('account_change_requests').insert({user_id:userId,account_role:role,requested_data:payload as unknown as Json})
   if(error){notify('تعذر إرسال طلب التعديل: '+error.message);return}setRequestDraft({});notify('تم إرسال طلب التعديل إلى الإدارة');void load()
  }
  const reviewChange=async(row:Row,approve:boolean)=>{
@@ -98,14 +98,14 @@ export default function PlatformServices({client,userId,role,onClose}:Props) {
     : await client.from('courier_applications').update({alternate_phone:d.alternate_phone,vehicle_type:d.vehicle_type,vehicle_plate:d.vehicle_plate,city:d.city,updated_at:new Date().toISOString()}).eq('user_id',row.user_id).select('id').maybeSingle()
    if(result.error||!result.data){setBusy(false);notify('تعذر تطبيق التعديلات: '+(result.error?.message||'لم يتم العثور على سجل الحساب'));return}
   }
-  const {error}=await client.from('account_change_requests').update({status:approve?'approved':'rejected',admin_note:requestNote[row.id]||null,reviewed_by:userId,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',row.id).eq('status','pending')
+  const {error}=await (client as any).from('account_change_requests').update({status:approve?'approved':'rejected',admin_note:requestNote[row.id]||null,reviewed_by:userId,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',row.id).eq('status','pending')
   setBusy(false);if(error){notify('تعذر تحديث الطلب: '+error.message);return}notify(approve?'تم اعتماد التعديلات':'تم رفض الطلب');void load()
  }
  const saveMarketing=async()=>{
   const email=marketing.email.trim()
   if(marketing.consent&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){notify('أدخل بريداً إلكترونياً صحيحاً');return}
   const payload={email:email||'no-reply@invalid.local',email_consent:marketing.consent,updated_at:new Date().toISOString()}
-  const result=marketing.exists?await client.from('marketing_contacts' as any).update(payload).eq('user_id',userId):marketing.consent?await client.from('marketing_contacts' as any).insert({user_id:userId,...payload}):{error:null}
+  const result=marketing.exists?await (client as any).from('marketing_contacts').update(payload).eq('user_id',userId):marketing.consent?await (client as any).from('marketing_contacts').insert({user_id:userId,...payload}):{error:null}
   if(result.error){notify('تعذر حفظ التفضيلات: '+result.error.message);return}
   setMarketing(v=>({...v,exists:v.exists||v.consent}));notify(marketing.consent?'تم تفعيل الموافقة التسويقية':'تم إلغاء الموافقة التسويقية');void load()
  }
