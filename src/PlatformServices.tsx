@@ -23,7 +23,7 @@ export default function PlatformServices({client,userId,role,onClose}:Props) {
  const [requests,setRequests]=useState<Row[]>([]),[requestDraft,setRequestDraft]=useState<Record<string,string>>({}),[requestNote,setRequestNote]=useState<Record<string,string>>({})
  const [marketing,setMarketing]=useState({email:'',consent:false,exists:false}),[contacts,setContacts]=useState<Row[]>([])
  const [coupons,setCoupons]=useState<Row[]>([]),[buyers,setBuyers]=useState<Row[]>([]),[selectedCoupon,setSelectedCoupon]=useState(''),[selectedBuyer,setSelectedBuyer]=useState(''),[couponReport,setCouponReport]=useState<Row[]>([]),[couponAssignments,setCouponAssignments]=useState<Row[]>([]),[programAcceptances,setProgramAcceptances]=useState<Row[]>([])
- const [sales,setSales]=useState<Row[]>([]),[settings,setSettings]=useState<Record<string,any>>({}),[settingKeys,setSettingKeys]=useState<string[]>([])
+ const [sales,setSales]=useState<Row[]>([]),[settings,setSettings]=useState<Record<string,any>>({}),[settingKeys,setSettingKeys]=useState<string[]>([]),[settingsLoaded,setSettingsLoaded]=useState(false)
  const notify=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(''),3500)}
  const load=useCallback(async()=>{
   setBusy(true)
@@ -50,7 +50,8 @@ export default function PlatformServices({client,userId,role,onClose}:Props) {
     setAcceptance({platform_terms_accepted:!!p?.platform_terms_accepted,coupons_accepted:!!p?.coupons_accepted,loyalty_accepted:!!p?.loyalty_accepted});setRedemptions((r||[]) as Row[])
    }
    if(role==='admin'){
-    const [{data:q},{data:c},{data:co},{data:b},{data:cr},{data:s},{data:st},{data:pr},{data:rw},{data:ca},{data:mp},{data:lr}]=await Promise.all([
+    setSettingsLoaded(false)
+    const [{data:q},{data:c},{data:co},{data:b},{data:cr},{data:s},{data:st,error:settingsError},{data:pr},{data:rw},{data:ca},{data:mp},{data:lr}]=await Promise.all([
      client.from('account_change_requests').select('*').order('created_at',{ascending:false}).limit(150),
      client.from('marketing_contacts' as any).select('user_id,email,email_consent,created_at').order('created_at',{ascending:false}).limit(500),
      client.from('coupons').select('id,code,title,is_active').order('created_at',{ascending:false}).limit(300),
@@ -65,7 +66,7 @@ export default function PlatformServices({client,userId,role,onClose}:Props) {
      client.from('loyalty_redemptions').select('id,user_id,reward_id,points_spent,status,merchant_note,created_at,order_id,loyalty_rewards(products(name),stores(name))').order('created_at',{ascending:false}).limit(500)
     ])
     setRequests((q||[]) as Row[]);setContacts((c||[]) as Row[]);setCoupons((co||[]) as Row[]);setBuyers((b||[]) as Row[]);setCouponReport((cr||[]) as Row[]);setSales((s||[]) as Row[]);setRewards((rw||[]) as Row[]);setCouponAssignments((ca||[]) as Row[]);setProgramAcceptances((mp||[]) as Row[]);setRedemptions((lr||[]) as Row[])
-    const sm:Record<string,any>={};for(const x of st||[])sm[x.key]=x.value;setSettings(sm);setSettingKeys((st||[]).map(x=>x.key))
+    const sm:Record<string,any>={};for(const x of st||[])sm[x.key]=x.value;setSettings(sm);setSettingKeys((st||[]).map(x=>x.key));setSettingsLoaded(!settingsError&&!!sm.delivery_options&&!!sm.delivery)
     const storeIds=Array.from(new Set((pr||[]).map(x=>x.store_id)))
     const {data:pa}=storeIds.length?await client.from('merchant_program_acceptances').select('store_id,loyalty_accepted').in('store_id',storeIds):{data:[]}
     const allowed=new Set((pa||[]).filter(x=>x.loyalty_accepted).map(x=>x.store_id));setRewardProducts(((pr||[]).filter(x=>allowed.has(x.store_id))) as Row[])
@@ -122,6 +123,7 @@ export default function PlatformServices({client,userId,role,onClose}:Props) {
  }
  const assignCoupon=async()=>{if(!selectedCoupon||!selectedBuyer){notify('اختر كوبوناً ومشترياً');return}const {error}=await client.from('coupon_assignments').insert({coupon_id:selectedCoupon,user_id:selectedBuyer});if(error){notify('تعذر تخصيص الكوبون: '+error.message);return}notify('تم تخصيص الكوبون');void load()}
  const saveSettings=async()=>{
+  if(!settingsLoaded||!settings.delivery_options||!settings.delivery){notify('تعذر تحميل إعدادات التوصيل الأصلية؛ أعد تحديث البيانات قبل الحفظ');return}
   if(Number(settings.delivery_options?.standard_fee_jod??3)<=0){notify('رسوم التوصيل العادي يجب أن تكون أكبر من صفر للحفاظ على تمييز التوصيل المجاني');return}
   const {error}=await client.from('platform_settings').upsert({key:'delivery_options',value:(settings.delivery_options||{}) as Json,updated_at:new Date().toISOString()})
   if(error){notify('تعذر حفظ خيارات التوصيل: '+error.message);return}
