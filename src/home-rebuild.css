@@ -917,3 +917,7 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-account-header>button,.tb-cart-close,.tb-trends-header>button{margin-inline-start:auto!important}
 .tb-text-ad-item{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;display:block!important;width:100%!important;line-height:1.5!important}
 @media(max-width:480px){.tb-auth-modal{padding:24px 16px 16px}.tb-auth-role{min-height:47px}.tb-guest-banner{font-size:10px}.tb-card-demo-rating{gap:4px}}
+
+.tb-password-eye{display:flex;align-items:center;justify-content:center;min-width:34px;min-height:32px}
+.tb-trends-preview-copy{color:#9a8f80!important;font-size:8px!important;opacity:.8}
+.tb-trends-product{flex-shrink:0}
