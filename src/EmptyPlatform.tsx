@@ -452,7 +452,7 @@ export default function EmptyPlatform() {
     let cancelled=false
     const refreshCourierLocation=async()=>{
       const {data}=await supabase.from('courier_live_locations' as any).select('latitude,longitude,updated_at').eq('shipment_id',orderShipment.id).eq('is_active',true).maybeSingle()
-      if(!cancelled)setOrderCourierLocation(data as {latitude:number;longitude:number;updated_at:string}|null)
+      if(!cancelled)setOrderCourierLocation(data as unknown as {latitude:number;longitude:number;updated_at:string}|null)
     }
     void refreshCourierLocation()
     const timer=window.setInterval(()=>void refreshCourierLocation(),15000)
