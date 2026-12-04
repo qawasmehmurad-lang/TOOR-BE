@@ -3,6 +3,7 @@ import { ArrowRight, Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, V
 import { supabase } from './lib/supabase'
 import './home-rebuild.css'
 import RoleDashboard from './RoleDashboard'
+import PlatformServices from './PlatformServices'
 import type { Json } from './lib/database.types'
 
 type Product = { id:string; name:string; sku:string|null; price_jod:number; compare_at_price_jod:number|null; description:string|null; stock_quantity:number; store_id:string; category_id?:string|null; target_gender?:'male'|'female'|'unisex'; image_url?:string|null; product_images?:Array<{image_url:string;sort_order:number}> }
@@ -82,6 +83,7 @@ export default function EmptyPlatform() {
   const [hasPreviousOrders,setHasPreviousOrders]=useState(false)
   const [activeCoupons,setActiveCoupons]=useState<Coupon[]>([])
   const [couponCardOpen,setCouponCardOpen]=useState(false)
+  const [servicesOpen,setServicesOpen]=useState(false)
   const [appliedCoupon,setAppliedCoupon]=useState<Coupon|null>(null)
   const productsSectionRef=useRef<HTMLElement|null>(null)
   const giftDragRef=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number;dragging:boolean}|null>(null)
@@ -521,6 +523,7 @@ export default function EmptyPlatform() {
           {['admin','merchant','courier'].includes(accountProfile?.role||'')&&<button type="button" className="tb-account-menu-button" onClick={openDashboard}>فتح لوحة التحكم <ArrowRight size={16}/></button>}
           <button type="button" className="tb-account-menu-button" onClick={()=>{setActiveView('account-settings');void loadAccount()}}>إعدادات الحساب <ArrowRight size={16}/></button>
           <button type="button" className="tb-account-menu-button" onClick={openOrdersPage}>طلباتي <ArrowRight size={16}/></button>
+          <button type="button" className="tb-account-menu-button" onClick={()=>setServicesOpen(true)}>النقاط والبرامج والدعم <ArrowRight size={16}/></button>
           <button type="button" className="tb-account-menu-button" onClick={openAddressesPage}>إدارة العناوين <ArrowRight size={16}/></button>
           <button type="button" className="tb-account-menu-button" onClick={openFavoritesPage}>المفضلة <ArrowRight size={16}/></button>
           <button type="button" className="tb-account-menu-button tb-account-signout" onClick={()=>void signOut()}>تسجيل الخروج</button>
@@ -572,5 +575,6 @@ export default function EmptyPlatform() {
         <div className="tb-modal-actions"><button className="tb-primary" disabled={authBusy} onClick={()=>void submitAuth()}>{authBusy?'جارٍ التنفيذ...':authMode==='signin'?'متابعة الدخول':'إنشاء الحساب'}</button></div>
       </>}
     </section></div>}
+    {servicesOpen&&supabase&&currentUserId&&<PlatformServices client={supabase} userId={currentUserId} role={(accountProfile?.role||'buyer') as 'buyer'|'merchant'|'courier'|'admin'} onClose={()=>setServicesOpen(false)}/>}
   </main>
 }
