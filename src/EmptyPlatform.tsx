@@ -10,7 +10,6 @@ type Product = { id:string; name:string; sku:string|null; price_jod:number; comp
 type ProductReview = { id:string; product_id?:string; rating:number; review_text:string|null; created_at:string; profiles?:{full_name:string}|null }
 type ProductVariant = {id:string;product_id:string;option_name:string;option_value:string;color:string|null;size:string|null;stock_quantity:number;image_url:string|null}
 type Banner = { id:string; image_url:string; title:string; subtitle:string; link_url:string; display_seconds:number }
-type TextAd = { body:string; color?:string; kind?:string }
 type Coupon = { id:string; code:string; title:string; description:string|null; discount_type:string; discount_value:number; scope:string; minimum_cart_jod:number|null; max_discount_jod:number|null; expires_at:string }
 type CartAddress = {id:string;label:string;recipient_name:string;phone:string;city:string;area:string;street:string;building:string|null;notes:string|null;latitude:number|null;longitude:number|null;is_default:boolean}
 type CartLine = {id:string;product_id:string;quantity:number;variant_id:string|null;variant:ProductVariant|null;product:Product|null}
@@ -38,9 +37,6 @@ const responsiveProductImage=(url:string,width:number)=>{
 export default function EmptyPlatform() {
   const [banners,setBanners]=useState<Banner[]>([])
   const [videoUrl,setVideoUrl]=useState('')
-  const [textAds,setTextAds]=useState<TextAd[]>([])
-  const [textAdIndex,setTextAdIndex]=useState(0)
-  const [textAdVisible,setTextAdVisible]=useState(true)
   const [saleFirst,setSaleFirst]=useState(false)
   const [products,setProducts]=useState<Product[]>([])
   const [trendGroups,setTrendGroups]=useState<Array<{id:string;name:string;products:Array<Product & {sales:number;reviewCount:number;ratingPercent:number;comments:ProductReview[]}>}>>([])
@@ -211,7 +207,6 @@ export default function EmptyPlatform() {
     void Promise.all([
       supabase.from('ad_banners').select('id,image_url,title,subtitle,link_url,display_seconds').eq('is_active',true).order('sort_order').then(({data})=>{if(alive)setBanners((data||[]) as Banner[])}),
       supabase.from('ad_video_settings').select('video_url,is_active').eq('id',true).maybeSingle().then(({data})=>{if(alive&&data?.is_active&&data.video_url)setVideoUrl(data.video_url)}),
-      supabase.from('platform_settings').select('value').eq('key','home_text_ads').maybeSingle().then(({data})=>{if(alive&&Array.isArray(data?.value)){const ads=(data.value as Array<{body?:string;color?:string}>).filter(ad=>typeof ad.body==='string'&&ad.body.trim()).map(ad=>({body:ad.body||'',color:ad.color||'#e8e2d9'}));setTextAds(ads)}}),
       supabase.auth.getUser().then(async({data})=>{if(!alive||!data.user)return;setCurrentUserId(data.user.id);const [{data:favorites},{data:cart},{data:profile}]=await Promise.all([supabase!.from('favorites').select('product_id').eq('user_id',data.user.id),supabase!.from('cart_items').select('quantity').eq('user_id',data.user.id),supabase!.from('profiles').select('gender').eq('id',data.user.id).maybeSingle()]);if(alive){setBuyerGender(profile?.gender==='male'||profile?.gender==='female'?profile.gender:null);setFavoriteIds((favorites||[]).map(row=>row.product_id));setCartCount((cart||[]).reduce((sum,row)=>sum+row.quantity,0))}})
     ])
     return()=>{alive=false}
@@ -626,41 +621,6 @@ export default function EmptyPlatform() {
   const applyCoupon=(coupon:Coupon)=>{setAppliedCoupon(coupon);setCouponCardOpen(false);window.scrollTo({top:productsSectionRef.current?.offsetTop||0,behavior:'smooth'})}
   const compareProducts=compareIds.map(id=>compareSnapshots.find(product=>product.id===id)||products.find(product=>product.id===id)).filter((product):product is Product=>Boolean(product))
   useEffect(()=>{if(!supabase||!compareIds.length){setCompareVariantDetails({});return}let alive=true;void supabase.from('product_variants').select('product_id,color,size,option_value').in('product_id',compareIds).then(({data})=>{if(!alive)return;const grouped:Record<string,string[]>={};for(const row of data||[]){const label=[row.color,row.size,row.option_value].filter(Boolean).join(' · ');if(label)(grouped[row.product_id]??=[]).push(label)}setCompareVariantDetails(grouped)});return()=>{alive=false}},[compareIds])
-  const [salesTickerProducts,setSalesTickerProducts]=useState<Array<{id:string;name:string;sales:number}>>([])
-  const [discountTickerProducts,setDiscountTickerProducts]=useState<Array<{id:string;name:string;price:number;oldPrice:number}>>([])
-  useEffect(()=>{
-    if(!supabase)return
-    let alive=true
-    const loadTickerData=async()=>{
-      const [{data:stats,error:statsError},{data:discountRows}] = await Promise.all([
-        supabase.rpc('get_trending_product_stats' as any,{p_limit:3} as any),
-        supabase.from('products').select('id,name,price_jod,compare_at_price_jod').eq('status','active').gt('stock_quantity',0).not('compare_at_price_jod','is',null).limit(100)
-      ])
-      if(alive&&!statsError&&Array.isArray(stats)){
-        const top=(stats as Array<{product_id:string;sales:number}>).filter(row=>Number(row.sales)>0).slice(0,3)
-        if(top.length){
-          const {data:rows}=await supabase.from('products').select('id,name').in('id',top.map(row=>row.product_id))
-          if(alive)setSalesTickerProducts(top.map(row=>({id:row.product_id,name:rows?.find(product=>product.id===row.product_id)?.name||'منتج مميز',sales:Number(row.sales)})))
-        }else setSalesTickerProducts([])
-      }
-      if(alive)setDiscountTickerProducts((discountRows||[]).filter(row=>Number(row.compare_at_price_jod)>Number(row.price_jod)).slice(0,12).map(row=>({id:row.id,name:row.name,price:Number(row.price_jod),oldPrice:Number(row.compare_at_price_jod)})))
-    }
-    void loadTickerData()
-    const timer=window.setInterval(()=>void loadTickerData(),24*60*60*1000)
-    return()=>{alive=false;window.clearInterval(timer)}
-  },[])
-  const tickerColumns=[
-    [...textAds.map(ad=>({label:'إعلان الإدارة',body:ad.body,kind:'admin'})),...activeCoupons.map(coupon=>({label:'كوبونات الإدارة',body:coupon.title+' · '+coupon.code,kind:'coupon'}))],
-    salesTickerProducts.map(product=>({label:'الأكثر مبيعاً',body:product.name+' · '+product.sales+' مبيعة',kind:'sales'})),
-    discountTickerProducts.map(product=>({label:'خصم التاجر',body:product.name+' · '+Math.round((1-product.price/product.oldPrice)*100)+'% خصم',kind:'discount'}))
-  ].map(column=>column.length?column:[{label:'TOOR BE',body:'تابع أحدث العروض والمنتجات',kind:'empty'}])
-  const tickerCycleLength=Math.max(...tickerColumns.map(column=>column.length))
-
-  useEffect(()=>{
-    let hideTimer:number|undefined
-    const showTimer=window.setTimeout(()=>{setTextAdVisible(false);hideTimer=window.setTimeout(()=>{setTextAdIndex(index=>(index+1)%tickerCycleLength);setTextAdVisible(true)},260)},3000)
-    return()=>{window.clearTimeout(showTimer);if(hideTimer!==undefined)window.clearTimeout(hideTimer)}
-  },[tickerCycleLength,textAdIndex])
   const storeVisibleProducts=products.filter(product=>!selectedStoreSubcategory?(selectedStoreRoot==='all'||!selectedStoreRoot||product.category_id===selectedStoreRoot||storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)):product.category_id===selectedStoreSubcategory).sort((a,b)=>saleFirst?(Number(Number(b.compare_at_price_jod)>Number(b.price_jod))-Number(Number(a.compare_at_price_jod)>Number(a.price_jod))):0)
 
   const activeStoreHeroCategory=selectedStoreRoot==='all'?{name_ar:'الكل',name_en:'all'}:selectedStoreSubcategory?storeCategories.find(category=>category.id===selectedStoreSubcategory):storeCategories.find(category=>category.id===selectedStoreRoot)
