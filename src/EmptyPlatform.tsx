@@ -328,12 +328,6 @@ export default function EmptyPlatform() {
     return()=>window.clearTimeout(timer)
   },[banners,bannerIndex])
   useEffect(()=>{
-    let hideTimer:number|undefined
-    const showTimer=window.setTimeout(()=>{setTextAdVisible(false);hideTimer=window.setTimeout(()=>{setTextAdIndex(index=>(index+1)%tickerCycleLength);setTextAdVisible(true)},260)},3000)
-    return()=>{window.clearTimeout(showTimer);if(hideTimer!==undefined)window.clearTimeout(hideTimer)}
-  },[tickerCycleLength,textAdIndex])
-
-  useEffect(()=>{
     const node=sentinel.current
     if(!node||!hasMore)return
     const observer=new IntersectionObserver(entries=>{if(entries[0]?.isIntersecting&&!loading)void loadProducts()},{rootMargin:'500px'})
@@ -650,6 +644,12 @@ export default function EmptyPlatform() {
     discountTickerProducts.map(product=>({label:'خصم التاجر',body:product.name+' · '+Math.round((1-product.price/product.oldPrice)*100)+'% خصم',kind:'discount'}))
   ].map(column=>column.length?column:[{label:'TOOR BE',body:'تابع أحدث العروض والمنتجات',kind:'empty'}])
   const tickerCycleLength=Math.max(...tickerColumns.map(column=>column.length))
+
+  useEffect(()=>{
+    let hideTimer:number|undefined
+    const showTimer=window.setTimeout(()=>{setTextAdVisible(false);hideTimer=window.setTimeout(()=>{setTextAdIndex(index=>(index+1)%tickerCycleLength);setTextAdVisible(true)},260)},3000)
+    return()=>{window.clearTimeout(showTimer);if(hideTimer!==undefined)window.clearTimeout(hideTimer)}
+  },[tickerCycleLength,textAdIndex])
   const storeVisibleProducts=products.filter(product=>!selectedStoreSubcategory?(selectedStoreRoot==='all'||!selectedStoreRoot||product.category_id===selectedStoreRoot||storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)):product.category_id===selectedStoreSubcategory).sort((a,b)=>saleFirst?(Number(Number(b.compare_at_price_jod)>Number(b.price_jod))-Number(Number(a.compare_at_price_jod)>Number(a.price_jod))):0)
 
   return <main className="tb-app" dir="rtl">
