@@ -46,5 +46,10 @@ image_url = case
   when slug = 'shoes' then 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85'
   when slug = 'bags' then 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=85'
   when slug = 'accessories' then 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=700&q=85'
+  when slug = 'beauty' then 'https://static.wixstatic.com/media/69bd83_0bf589317cfd4f1fb710ab94ec2a6cd0~mv2.png/v1/fill/w_980%2Ch_980%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/69bd83_0bf589317cfd4f1fb710ab94ec2a6cd0~mv2.png'
+  when slug = 'perfumes' then 'https://articles.mthqf.com/wp-content/uploads/2025/02/1707929387.png'
+  when slug = 'phones' then 'https://www.mobime.ru/upload/1752836473.jpeg'
+  when slug = 'electronics' then 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=85'
+  when slug = 'home' then 'https://static.athome.com/images/w_600%2Ch_600%2Cc_pad%2Cf_auto%2Cfl_lossy%2Cq_auto/v1713970939/p/124388469_E2/providence-rogan-accent-chair-taupe.jpg'
   else image_url end
 where parent_id is null;
