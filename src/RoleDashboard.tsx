@@ -361,8 +361,9 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     const {data,error}=await client.from('shipments').update({courier_id:courierId,status:'assigned'}).eq('id',shipment.id).is('courier_id',null).select('id').maybeSingle()
     if(error||!data){notify('تعذر إسناد الشحنة؛ ربما تم إسنادها من لوحة أخرى');void load();return}
     const now=new Date().toISOString()
-    const notices=[{user_id:courierId,title:'شحنة جديدة مسندة إليك',body:'تم إسناد الطلب رقم '+(shipment.orders?.order_number||shipment.order_id.slice(0,8))+' إليك. افتح لوحة المندوب لمتابعتها.',kind:'shipment_assigned',data:{shipment_id:shipment.id,order_id:shipment.order_id},created_at:now},{user_id:shipment.orders?.buyer_id,title:'تم تعيين مندوب لطلبك',body:'تم تعيين مندوب لتوصيل طلبك رقم '+(shipment.orders?.order_number||shipment.order_id.slice(0,8))+'.',kind:'shipment_assigned',data:{shipment_id:shipment.id,order_id:shipment.order_id},created_at:now}]
-    const {error:noticeError}=await client.from('notifications').insert(notices.filter(item=>item.user_id))
+    const notices:Array<{user_id:string;title:string;body:string;kind:string;data:Json;created_at:string}>=[{user_id:courierId,title:'شحنة جديدة مسندة إليك',body:'تم إسناد الطلب رقم '+(shipment.orders?.order_number||shipment.order_id.slice(0,8))+' إليك. افتح لوحة المندوب لمتابعتها.',kind:'shipment_assigned',data:{shipment_id:shipment.id,order_id:shipment.order_id} as unknown as Json,created_at:now}]
+    if(shipment.orders?.buyer_id)notices.push({user_id:shipment.orders.buyer_id,title:'تم تعيين مندوب لطلبك',body:'تم تعيين مندوب لتوصيل طلبك رقم '+(shipment.orders.order_number||shipment.order_id.slice(0,8))+'.',kind:'shipment_assigned',data:{shipment_id:shipment.id,order_id:shipment.order_id} as unknown as Json,created_at:now})
+    const {error:noticeError}=await client.from('notifications').insert(notices)
     setSelectedCourierByShipment(old=>({...old,[shipment.id]:''}))
     notify(noticeError?'تم إسناد الشحنة، لكن تعذر إرسال الإشعار':'تم إسناد الشحنة إلى '+(courier?.full_name||'المندوب'))
     void load()
