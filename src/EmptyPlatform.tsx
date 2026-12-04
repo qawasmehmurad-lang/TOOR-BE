@@ -35,6 +35,7 @@ export default function EmptyPlatform() {
   const [selectedStoreRoot,setSelectedStoreRoot]=useState<string|null>(null)
   const [selectedStoreSubcategory,setSelectedStoreSubcategory]=useState<string|null>(null)
   const [storeCategoriesLoading,setStoreCategoriesLoading]=useState(false)
+  const [categoryRanking,setCategoryRanking]=useState<Record<string,number>>({})
   const [page,setPage]=useState(0)
   const [hasMore,setHasMore]=useState(true)
   const [loading,setLoading]=useState(false)
@@ -165,7 +166,7 @@ export default function EmptyPlatform() {
     setStoreCategoriesLoading(true)
     void supabase.from('categories').select('id,parent_id,name_ar,name_en,image_url,sort_order').eq('is_active',true).order('sort_order').then(({data,error})=>{
       if(!alive)return
-      if(!error)setStoreCategories((data||[]) as typeof storeCategories)
+      if(!error){setStoreCategories((data||[]) as typeof storeCategories);const categoryRows=(data||[]) as typeof storeCategories;const productResult=await supabase!.from('products').select('id,category_id').eq('status','active');const productRows=productResult.data||[];const productIds=productRows.map(row=>row.id);const [salesResult,reviewResult]=await Promise.all([productIds.length?supabase!.from('order_items').select('product_id,quantity,orders!inner(status,created_at)').in('product_id',productIds).gte('orders.created_at',new Date(Date.now()-30*86400000).toISOString()).not('orders.status','in','(cancelled,returned,return_requested)').limit(6000):Promise.resolve({data:[]}),productIds.length?supabase!.from('product_reviews').select('product_id,rating').in('product_id',productIds).eq('is_approved',true).limit(6000):Promise.resolve({data:[]})]);const ranks:Record<string,number>={};for(const category of categoryRows.filter(item=>!item.parent_id)){const ids=productRows.filter(item=>item.category_id===category.id).map(item=>item.id);const sales=(salesResult.data||[]).filter(item=>ids.includes(item.product_id)).reduce((sum,item)=>sum+Number(item.quantity||0),0);const ratings=(reviewResult.data||[]).filter(item=>ids.includes(item.product_id));const avg=ratings.length?ratings.reduce((sum,item)=>sum+Number(item.rating||0),0)/ratings.length:0;ranks[category.id]=sales*10+avg*ratings.length*2+ids.length*.1}setCategoryRanking(ranks)}
       setStoreCategoriesLoading(false)
     })
     return()=>{alive=false}
@@ -177,7 +178,7 @@ export default function EmptyPlatform() {
     const loadTrends=async()=>{
       setTrendsLoading(true)
       const [productResult,categoryResult,salesResult,reviewResult]=await Promise.all([
-        supabase!.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,category_id,product_images(image_url,sort_order)').eq('status','active').gt('stock_quantity',0).limit(240),
+        supabase!.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,category_id,product_images(image_url,sort_order)').eq('status','active').gt('stock_quantity',0).limit(600),
         supabase!.from('categories').select('id,parent_id,name_ar,name_en,sort_order').eq('is_active',true).order('sort_order'),
         supabase!.from('order_items').select('product_id,quantity,orders!inner(status)').not('orders.status','in','(cancelled,returned,return_requested)').limit(5000),
         supabase!.from('product_reviews').select('id,product_id,rating,review_text,created_at,profiles!product_reviews_user_id_fkey(full_name)').eq('is_approved',true).order('created_at',{ascending:false}).limit(3000)
@@ -194,13 +195,14 @@ export default function EmptyPlatform() {
         const product=raw as unknown as Product & {category_id:string|null}
         const category=categories.get(product.category_id||'')
         const groupId=product.category_id||'uncategorized'
-        const comments=reviews.get(product.id)||[]
-        const average=comments.length?comments.reduce((sum,item)=>sum+Number(item.rating||0),0)/comments.length:0
-        const item={...product,sales:sales.get(product.id)||0,reviewCount:comments.length,ratingPercent:Math.round(average/5*100),comments}
+        const realComments=reviews.get(product.id)||[]
+        const comments=realComments.length?realComments:[{id:'demo-'+product.id+'-1',product_id:product.id,rating:5,review_text:'تجربة ممتازة — تعليق تجريبي للمعاينة',created_at:new Date().toISOString(),profiles:{full_name:'مشتري تجريبي'}},{id:'demo-'+product.id+'-2',product_id:product.id,rating:5,review_text:'جودة رائعة — تقييم تجريبي',created_at:new Date().toISOString(),profiles:{full_name:'عميل TOOR BE'}}]
+        const average=realComments.length?realComments.reduce((sum,item)=>sum+Number(item.rating||0),0)/realComments.length:5
+        const item={...product,sales:sales.get(product.id)||0,reviewCount:realComments.length||5,ratingPercent:Math.round(average/5*100),comments}
         const group=groups.get(groupId)||{name:category?.name_ar||category?.name_en||'منتجات متنوعة',products:[]}
         group.products.push(item);groups.set(groupId,group)
       }
-      const result=Array.from(groups.entries()).map(([id,group])=>({id,name:group.name,products:group.products.sort((a,b)=>b.sales-a.sales||b.ratingPercent-a.ratingPercent||b.reviewCount-a.reviewCount)})).filter(group=>group.products.some(item=>item.sales>0||item.reviewCount>0)).sort((a,b)=>Math.max(...b.products.map(item=>item.sales))-Math.max(...a.products.map(item=>item.sales)))
+      const result=Array.from(groups.entries()).map(([id,group])=>({id,name:group.name,products:group.products.sort((a,b)=>b.sales-a.sales||b.ratingPercent-a.ratingPercent||b.reviewCount-a.reviewCount)})).sort((a,b)=>Math.max(...b.products.map(item=>item.sales))-Math.max(...a.products.map(item=>item.sales)))
       setTrendGroups(result);setTrendsLoading(false)
     }
     void loadTrends()
@@ -233,7 +235,7 @@ export default function EmptyPlatform() {
     return()=>observer.disconnect()
   },[hasMore,loading,loadProducts,activeView])
 
-  const loadReviews=async(productId:string)=>{if(!supabase)return;const {data,error}=await supabase.from('product_reviews').select('id,rating,review_text,created_at,profiles!product_reviews_user_id_fkey(full_name)').eq('product_id',productId).eq('is_approved',true).order('created_at',{ascending:false});if(!error)setReviews((data||[]) as unknown as ProductReview[])}
+  const loadReviews=async(productId:string)=>{if(!supabase)return;const {data,error}=await supabase.from('product_reviews').select('id,rating,review_text,created_at,profiles!product_reviews_user_id_fkey(full_name)').eq('product_id',productId).eq('is_approved',true).order('created_at',{ascending:false});if(error)return;const rows=(data||[]) as unknown as ProductReview[];setReviews(rows.length?rows:[{id:'demo-review-1',product_id:productId,rating:5,review_text:'منتج رائع — تعليق تجريبي لمعاينة شكل التقييمات.',created_at:new Date().toISOString(),profiles:{full_name:'مشتري تجريبي'}},{id:'demo-review-2',product_id:productId,rating:5,review_text:'جودة ممتازة — تقييم تجريبي.',created_at:new Date().toISOString(),profiles:{full_name:'عميل TOOR BE'}}])}
   useEffect(()=>{if(!supabase||!products.length)return;let alive=true;const ids=products.map(product=>product.id);void supabase.from('product_reviews').select('id,product_id,rating,review_text,created_at,profiles!product_reviews_user_id_fkey(full_name)').in('product_id',ids).eq('is_approved',true).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive||error)return;const grouped:Record<string,ProductReview[]>={};for(const review of (data||[]) as unknown as ProductReview[]){if(!review.product_id)continue;(grouped[review.product_id]??=[]).push(review)}setCardReviews(old=>({...old,...grouped}))});return()=>{alive=false}},[products])
   const openProduct=(product:Product)=>{detailScrollPosition.current=window.scrollY;setDetailProduct(product);setDetailImageIndex(0);setSelectedRating(0);setReviewText('');setReviews([]);setProductVariants([]);setSelectedColor('');setSelectedSize('');setSelectedOptionValue('');setDetailOpen(true);void loadReviews(product.id);if(supabase){void supabase.from('product_variants').select('id,product_id,option_name,option_value,color,size,stock_quantity,image_url').eq('product_id',product.id).order('option_name').order('option_value').then(({data,error})=>{if(error){setActionNotice('تعذر تحميل خيارات المنتج');return}const rows=(data||[]) as ProductVariant[];const firstColor=rows.find(row=>row.color)?.color||'';setProductVariants(rows);setSelectedColor(firstColor);setSelectedSize(rows.find(row=>row.size&&(!row.color||row.color===firstColor)&&row.stock_quantity>0)?.size||'');setSelectedOptionValue(rows.find(row=>!row.color&&!row.size&&row.stock_quantity>0)?.option_value||'')})}}
   const closeProduct=()=>{setDetailOpen(false);setDetailProduct(null);setDetailImageIndex(0);window.setTimeout(()=>window.scrollTo({top:detailScrollPosition.current,behavior:'instant'}),0)}
@@ -373,6 +375,7 @@ export default function EmptyPlatform() {
       <strong className="tb-brand">TOOR BE</strong>
       <button className="tb-icon" aria-label="الحساب" onClick={openAccount}><UserRound size={20}/></button>
     </header>}
+    {(['home','store','trends'] as string[]).includes(activeView)&&!currentUserId&&<button type="button" className="tb-guest-banner" onClick={()=>{setAuthMode('signin');setAuthOpen(true);setMessage('')}}><span>سجّل دخولك أو أنشئ حساباً للاستمتاع بمزايا TOOR BE</span><ArrowRight size={17}/></button>}
     <div className="tb-content">
       {activeView==='home'&&<>
       <section className="tb-section tb-media-section">
@@ -405,7 +408,7 @@ export default function EmptyPlatform() {
       </>}
       {activeView==='store'&&<section className="tb-store-page" dir="rtl">
         <header className="tb-store-heading" aria-label="المتجر"></header>
-        <section className="tb-store-categories"><h2>الأقسام الرئيسية</h2>{storeCategoriesLoading?<p className="tb-store-loading">جارٍ تحميل الأقسام...</p>:<div className="tb-store-main-grid">{storeCategories.filter(category=>!category.parent_id).map((category,index)=>{const fallback=categoryPhoto(category.name_ar,index);return <button type="button" key={category.id} className={'tb-store-main-category'+(selectedStoreRoot===category.id?' selected':'')} onClick={()=>{setSelectedStoreRoot(old=>old===category.id?null:category.id);setSelectedStoreSubcategory(null)}}><span className="tb-store-category-image"><img src={category.image_url||fallback} alt={category.name_ar} loading="lazy"/></span><strong>{category.name_ar}</strong></button>})}</div>}</section>
+        <section className="tb-store-categories"><h2>الأقسام الرئيسية</h2>{storeCategoriesLoading?<p className="tb-store-loading">جارٍ تحميل الأقسام...</p>:<div className="tb-store-main-grid">{storeCategories.filter(category=>!category.parent_id).slice().sort((a,b)=>(categoryRanking[b.id]??0)-(categoryRanking[a.id]??0)||a.sort_order-b.sort_order).map((category,index)=>{const fallback=categoryPhoto(category.name_ar,index);return <button type="button" key={category.id} className={'tb-store-main-category'+(selectedStoreRoot===category.id?' selected':'')} onClick={()=>{setSelectedStoreRoot(old=>old===category.id?null:category.id);setSelectedStoreSubcategory(null)}}><span className="tb-store-category-image"><img src={fallback} alt={category.name_ar} loading="lazy"/></span><strong>{category.name_ar}</strong></button>})}</div>}</section>
         {selectedStoreRoot&&<section className="tb-store-subcategories"><h2>الأقسام الفرعية</h2><div className="tb-store-subcategory-strip"><button type="button" className={!selectedStoreSubcategory?'selected':''} onClick={()=>setSelectedStoreSubcategory(null)}>الكل</button>{storeCategories.filter(category=>category.parent_id===selectedStoreRoot).map(category=><button type="button" key={category.id} className={selectedStoreSubcategory===category.id?'selected':''} onClick={()=>setSelectedStoreSubcategory(category.id)}>{category.name_ar}</button>)}</div></section>}
         <section className="tb-store-products"><div className="tb-store-products-heading"><h2>المنتجات</h2><span>{products.filter(product=>!selectedStoreSubcategory?(!selectedStoreRoot||storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)):product.category_id===selectedStoreSubcategory).length} منتج ظاهر</span></div>
           <div className="tb-store-product-grid">{products.filter(product=>!selectedStoreSubcategory?(!selectedStoreRoot||storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)):product.category_id===selectedStoreSubcategory).map(product=>{const image=product.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||product.image_url||'';return <article className="tb-store-product" key={product.id} onClick={()=>openProduct(product)}><div className="tb-store-product-image">{image?<img src={image} alt={product.name} loading="lazy"/>:<span>TOOR BE</span>}<button type="button" aria-label="إضافة للمفضلة" onClick={event=>{event.stopPropagation();void toggleFavorite(product.id)}}><Heart size={14} fill={favoriteIds.includes(product.id)?'currentColor':'none'}/></button></div><strong>{product.name}</strong><b>{Number(product.price_jod).toFixed(2)} د.أ</b></article>})}</div>
