@@ -302,7 +302,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
       if(error)notify('تعذر تحديث موقعك المباشر: '+error.message)
     },error=>{
       setLocationSharing(false)
-      if(locationWatchId!==null)navigator.geolocation.clearWatch(locationWatchId)
+      navigator.geolocation.clearWatch(watchId)
       setLocationWatchId(null)
       notify(error.code===1?'يرجى السماح للمنصة بالوصول إلى الموقع لتفعيل التتبع':'تعذر تحديد موقعك الحالي')
     },{enableHighAccuracy:true,maximumAge:5000,timeout:15000})
