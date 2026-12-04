@@ -218,18 +218,31 @@ export default function EmptyPlatform() {
     let alive=true
     const loadTrends=async()=>{
       setTrendsLoading(true)
-      const [productResult,categoryResult,salesResult,reviewResult]=await Promise.all([
-        supabase!.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,category_id,product_images(image_url,sort_order)').eq('status','active').gt('stock_quantity',0).limit(600),
+      const statsResult=await supabase!.rpc('get_trending_product_stats' as any,{p_limit:600} as any)
+      if(!alive)return
+      if(statsResult.error||!Array.isArray(statsResult.data)){
+        setTrendGroups([])
+        setTrendsLoading(false)
+        return
+      }
+      const stats=statsResult.data as Array<{product_id:string;sales:number;review_count:number;average_rating:number}>
+      const ids=stats.map(row=>row.product_id)
+      if(!ids.length){setTrendGroups([]);setTrendsLoading(false);return}
+      const [productResult,categoryResult,reviewResult]=await Promise.all([
+        supabase!.from('products').select('id,name,sku,price_jod,compare_at_price_jod,description,stock_quantity,store_id,category_id,product_images(image_url,sort_order)').in('id',ids),
         supabase!.from('categories').select('id,parent_id,name_ar,name_en,sort_order').eq('is_active',true).order('sort_order'),
-        supabase!.from('order_items').select('product_id,quantity,orders!inner(status)').not('orders.status','in','(cancelled,returned,return_requested)').limit(5000),
-        supabase!.from('product_reviews').select('id,product_id,rating,review_text,created_at,profiles!product_reviews_user_id_fkey(full_name)').eq('is_approved',true).order('created_at',{ascending:false}).limit(3000)
+        supabase!.from('product_reviews').select('id,product_id,rating,review_text,created_at,profiles!product_reviews_user_id_fkey(full_name)').in('product_id',ids).eq('is_approved',true).order('created_at',{ascending:false}).limit(1800)
       ])
       if(!alive)return
       if(productResult.error){setTrendGroups([]);setTrendsLoading(false);return}
-      const sales=new Map<string,number>()
-      for(const row of salesResult.data||[])sales.set(row.product_id,(sales.get(row.product_id)||0)+Number(row.quantity||0))
+      const statsByProduct=new Map(stats.map(row=>[row.product_id,row]))
       const reviews=new Map<string,ProductReview[]>()
-      for(const row of (reviewResult.data||[]) as unknown as ProductReview[]){if(!row.product_id)continue;const list=reviews.get(row.product_id)||[];list.push(row);reviews.set(row.product_id,list)}
+      for(const row of (reviewResult.data||[]) as unknown as ProductReview[]){
+        if(!row.product_id)continue
+        const list=reviews.get(row.product_id)||[]
+        list.push(row)
+        reviews.set(row.product_id,list)
+      }
       const categories=new Map((categoryResult.data||[]).map(row=>[row.id,row]))
       const groups=new Map<string,{name:string;products:Array<Product & {sales:number;reviewCount:number;ratingPercent:number;comments:ProductReview[]}>}>()
       for(const raw of productResult.data||[]){
@@ -237,14 +250,17 @@ export default function EmptyPlatform() {
         const category=categories.get(product.category_id||'')
         const groupId=product.category_id||'uncategorized'
         const realComments=reviews.get(product.id)||[]
+        const aggregate=statsByProduct.get(product.id)
         const comments=realComments.length?realComments:[{id:'demo-'+product.id+'-1',product_id:product.id,rating:5,review_text:'تجربة ممتازة — تعليق تجريبي للمعاينة',created_at:new Date().toISOString(),profiles:{full_name:'مشتري تجريبي'}},{id:'demo-'+product.id+'-2',product_id:product.id,rating:5,review_text:'جودة رائعة — تقييم تجريبي',created_at:new Date().toISOString(),profiles:{full_name:'عميل TOOR BE'}}]
-        const average=realComments.length?realComments.reduce((sum,item)=>sum+Number(item.rating||0),0)/realComments.length:5
-        const item={...product,sales:sales.get(product.id)||0,reviewCount:realComments.length||5,ratingPercent:Math.round(average/5*100),comments}
+        const average=Number(aggregate?.average_rating||0)
+        const item={...product,sales:Number(aggregate?.sales||0),reviewCount:Number(aggregate?.review_count||0)||5,ratingPercent:Math.round((average||5)/5*100),comments}
         const group=groups.get(groupId)||{name:category?.name_ar||category?.name_en||'منتجات متنوعة',products:[]}
-        group.products.push(item);groups.set(groupId,group)
+        group.products.push(item)
+        groups.set(groupId,group)
       }
       const result=Array.from(groups.entries()).map(([id,group])=>({id,name:group.name,products:group.products.sort((a,b)=>b.sales-a.sales||b.ratingPercent-a.ratingPercent||b.reviewCount-a.reviewCount)})).sort((a,b)=>Math.max(...b.products.map(item=>item.sales))-Math.max(...a.products.map(item=>item.sales)))
-      setTrendGroups(result);setTrendsLoading(false)
+      setTrendGroups(result)
+      setTrendsLoading(false)
     }
     void loadTrends()
     return()=>{alive=false}
