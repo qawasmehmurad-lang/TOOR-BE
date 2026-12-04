@@ -994,3 +994,21 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-dashboard .tb-dashboard-ad button{min-height:36px;padding:7px 10px;border:1px solid rgba(188,177,158,.15);border-radius:9px;background:rgba(74,67,56,.25);color:#d6cbbb;font-size:10px}
 .tb-dashboard-tabs button{cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
 .tb-dashboard-tabs button:active{transform:scale(.98)}
+
+
+/* Category imagery and clean product option selectors */
+.tb-store-main-category .tb-store-category-image{overflow:hidden;background:#171512}
+.tb-store-main-category .tb-store-category-image img{width:100%;height:100%;object-fit:cover;object-position:center 28%;filter:saturate(.98) contrast(1.04)}
+.tb-dashboard-category-picker select{width:100%;min-height:44px;padding:10px 12px;border:0!important;border-bottom:1px solid rgba(188,177,158,.18)!important;border-radius:0!important;background:#11100e!important;color:#eee8df!important;font:inherit;font-size:12px}
+.tb-dashboard-size-list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:3px!important}
+.tb-dashboard-size-list button{min-width:0!important;padding:7px 4px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#c9c1b6!important;font-size:12px!important}
+.tb-dashboard-size-list button.selected{background:transparent!important;color:#fff!important;box-shadow:inset 0 -2px 0 #b8aa91!important}
+.tb-variant-options{align-items:center;gap:8px!important}
+.tb-variant-options button{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.tb-variant-options button.selected{background:transparent!important;box-shadow:none!important;color:#fff!important}
+.tb-variant-options button small{color:#8f887e!important}
+.tb-variant-color-swatch{width:34px!important;min-width:34px!important;height:34px!important;padding:3px!important;display:grid!important;place-items:center!important;position:relative!important}
+.tb-variant-color-swatch i{display:block;width:25px;height:25px;border-radius:50%;border:1px solid rgba(255,255,255,.35);box-shadow:0 1px 4px #0008}
+.tb-variant-color-swatch.selected i{outline:2px solid #c8bdad;outline-offset:3px}
+.tb-variant-color-swatch small{position:absolute!important;bottom:-8px!important;right:50%!important;transform:translateX(50%)!important;font-size:8px!important;line-height:1!important}
+.tb-variant-group:has(.tb-variant-color-swatch) .tb-variant-options{padding-bottom:8px}
