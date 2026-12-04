@@ -1143,12 +1143,10 @@ textarea{resize:none!important;max-width:100%!important}
 /* Store hierarchy and account legal information */
 .tb-store-page{display:flex!important;flex-direction:column!important;gap:0!important;padding-top:calc(58px + env(safe-area-inset-top))!important}
 .tb-store-heading{display:none!important}
-.tb-store-subcategories{order:1!important;margin:0 0 10px!important;padding:0 12px!important}
-.tb-store-products{order:2!important;margin:0 0 12px!important;padding:0 12px!important}
-.tb-store-categories{order:3!important;margin:0!important;padding:0 12px!important}
-.tb-store-subcategories h2,.tb-store-products-heading h2,.tb-store-categories h2{margin:0 0 8px!important;font-size:13px!important;line-height:1.5!important}
-.tb-store-products-heading{margin:0 0 9px!important;gap:8px!important}
-.tb-store-products-heading span{font-size:10px!important;color:#aaa196!important;white-space:nowrap!important}
+.tb-store-categories{order:1!important;margin:0!important;padding:0 12px!important}
+.tb-store-subcategories{order:2!important;margin:17px 0 18px!important;padding:0 12px!important}
+.tb-store-products{order:3!important;margin:0 0 12px!important;padding:0 12px!important}
+.tb-store-subcategories h2{margin:0 0 8px!important;font-size:13px!important;line-height:1.5!important}
 .tb-store-subcategory-strip{margin-bottom:5px!important}
 .tb-store-main-grid{gap:8px!important}
 .tb-terms-page{padding-top:calc(12px + env(safe-area-inset-top))!important}
