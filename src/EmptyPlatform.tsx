@@ -401,7 +401,7 @@ export default function EmptyPlatform() {
   const openCardReviews=async(product:Product)=>{setCardReviewsProduct(product);setCardReviewsOpen(true);if(!supabase)return;const {data,error}=await supabase.from('product_reviews').select('id,product_id,rating,review_text,created_at,profiles!product_reviews_user_id_fkey(full_name)').eq('product_id',product.id).eq('is_approved',true).order('created_at',{ascending:false});if(!error)setCardReviews(old=>({...old,[product.id]:(data||[]) as unknown as ProductReview[]}))}
   const openProduct=(product:Product)=>{if(supabase&&currentUserId){void supabase.from('product_alert_subscriptions' as any).select('product_id').eq('user_id',currentUserId).eq('product_id',product.id).maybeSingle().then(({data})=>setProductAlertIds(old=>data?[...new Set([...old,product.id])]:old.filter(id=>id!==product.id)))}const nextRecent=[product.id,...recentViewedIds.filter(id=>id!==product.id)].slice(0,12);setRecentViewedIds(nextRecent);try{localStorage.setItem('toorbe_recent_viewed',JSON.stringify(nextRecent))}catch{}detailScrollPosition.current=window.scrollY;setDetailProduct(product);setDetailImageIndex(0);setSelectedRating(0);setReviewText('');setReviews([]);setProductVariants([]);setSelectedColor('');setSelectedSize('');setSelectedOptionValue('');setDetailOpen(true);void loadReviews(product.id);if(supabase){void supabase.from('product_variants').select('id,product_id,option_name,option_value,color,size,stock_quantity,image_url').eq('product_id',product.id).order('option_name').order('option_value').then(({data,error})=>{if(error){setActionNotice('تعذر تحميل خيارات المنتج');return}const rows=(data||[]) as ProductVariant[];const firstColor=rows.find(row=>row.color)?.color||'';setProductVariants(rows);setSelectedColor(firstColor);setSelectedSize(rows.find(row=>row.size&&(!row.color||row.color===firstColor)&&row.stock_quantity>0)?.size||'');setSelectedOptionValue(rows.find(row=>!row.color&&!row.size&&row.stock_quantity>0)?.option_value||'')})}}
   const closeProduct=()=>{setDetailOpen(false);setDetailProduct(null);setDetailImageIndex(0);window.setTimeout(()=>window.scrollTo({top:detailScrollPosition.current,behavior:'instant'}),0)}
-  const toggleFavorite=async(id:string)=>{if(!supabase)return;if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لإضافة المنتج إلى المفضلة.');return}const exists=favoriteIds.includes(id);setFavoriteIds(old=>exists?old.filter(x=>x!==id):[...old,id]);const result=exists?await supabase.from('favorites').delete().eq('user_id',currentUserId).eq('product_id',id):await supabase.from('favorites').insert({user_id:currentUserId,product_id:id});if(result.error){setFavoriteIds(old=>exists?[...old,id]:old.filter(x=>x!==id));setMessage('تعذر تحديث المفضلة. حاول مجدداً.')}else if(exists)setFavoriteGroupItems(old=>old.filter(item=>item.product_id!==id))}
+  const toggleFavorite=async(id:string)=>{if(!supabase)return;if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لإضافة المنتج إلى المفضلة.');return}const exists=favoriteIds.includes(id);setFavoriteIds(old=>exists?old.filter(x=>x!==id):[...old,id]);const result=exists?await supabase.from('favorites').delete().eq('user_id',currentUserId).eq('product_id',id):await supabase.from('favorites').insert({user_id:currentUserId,product_id:id});if(result.error){setFavoriteIds(old=>exists?[...old,id]:old.filter(x=>x!==id));setMessage('تعذر تحديث المفضلة. حاول مجدداً.')}else if(exists){setFavoriteGroupItems(old=>old.filter(item=>item.product_id!==id));void supabase.from('favorite_group_items' as any).delete().eq('user_id',currentUserId).eq('product_id',id)}}
 
   const toggleProductAlert=async(product:Product)=>{
     if(!supabase)return
@@ -436,17 +436,18 @@ export default function EmptyPlatform() {
     for(const item of items){
       const {data:product}=await supabase.from('products').select('id,stock_quantity,status').eq('id',item.product_id).maybeSingle()
       if(!product||product.status!=='active'||product.stock_quantity<1)continue
-      let quantity=Math.min(item.quantity,product.stock_quantity)
+      let maxStock=product.stock_quantity
       if(item.variant_id){
         const {data:variant}=await supabase.from('product_variants').select('stock_quantity').eq('id',item.variant_id).maybeSingle()
         if(!variant||variant.stock_quantity<1)continue
-        quantity=Math.min(quantity,variant.stock_quantity)
+        maxStock=Math.min(maxStock,variant.stock_quantity)
       }
+      const quantity=Math.min(item.quantity,maxStock)
       let query=supabase.from('cart_items').select('id,quantity').eq('user_id',currentUserId).eq('product_id',item.product_id)
       query=item.variant_id?query.eq('variant_id',item.variant_id):query.is('variant_id',null)
       const {data:existing}=await query.maybeSingle()
       const result=existing
-        ?await supabase.from('cart_items').update({quantity:Math.min(existing.quantity+quantity,product.stock_quantity),updated_at:new Date().toISOString()}).eq('id',existing.id)
+        ?await supabase.from('cart_items').update({quantity:Math.min(existing.quantity+quantity,maxStock),updated_at:new Date().toISOString()}).eq('id',existing.id)
         :await supabase.from('cart_items').insert({user_id:currentUserId,product_id:item.product_id,variant_id:item.variant_id,quantity})
       if(!result.error)added+=1
     }
