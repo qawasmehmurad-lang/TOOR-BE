@@ -1060,3 +1060,29 @@ textarea{resize:none!important;max-width:100%!important}
 
 .tb-top,.tb-bottom{z-index:35!important}
 .tb-app:has(.tb-trends-page) .tb-top,.tb-app:has(.tb-trends-page) .tb-bottom{z-index:150!important}
+
+
+/* Address deletion stays anchored to the address-management screen */
+.tb-address-list-page{position:relative!important;isolation:isolate!important}
+.tb-address-delete-backdrop{position:absolute;inset:0;z-index:180;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.78);border-radius:inherit}
+.tb-address-delete-backdrop .tb-address-delete-dialog{width:min(100%,420px)}
+
+/* Text ads enter from below and leave upward */
+.tb-text-ad-item.is-visible{animation:tb-text-ad-enter-bottom .38s cubic-bezier(.2,.75,.25,1) both!important}
+.tb-text-ad-item.is-hidden{animation:tb-text-ad-exit-up .25s ease-in both!important}
+@keyframes tb-text-ad-enter-bottom{from{transform:translateY(110%);opacity:0;visibility:hidden}to{transform:translateY(0);opacity:1;visibility:visible}}
+@keyframes tb-text-ad-exit-up{from{transform:translateY(0);opacity:1;visibility:visible}to{transform:translateY(-110%);opacity:0;visibility:hidden}}
+.tb-store-all-icon{padding:0!important;overflow:hidden!important}
+.tb-store-all-icon img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.82) brightness(.78)}
+
+/* Dashboard navigation drawer shared by admin, merchant and courier */
+.tb-dashboard-header{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important}
+.tb-dashboard-menu-toggle{display:grid!important;place-items:center!important;width:40px!important;height:40px!important;flex:0 0 40px!important;border:1px solid rgba(188,177,158,.18)!important;border-radius:11px!important;background:rgba(74,67,56,.22)!important;color:#eee8df!important}
+.tb-dashboard-drawer-backdrop{position:fixed!important;inset:0!important;z-index:220!important;border:0!important;background:rgba(0,0,0,.68)!important;backdrop-filter:blur(3px)!important}
+.tb-dashboard-drawer{position:fixed!important;z-index:221!important;top:0!important;right:0!important;bottom:0!important;width:min(82vw,310px)!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;gap:5px!important;overflow-y:auto!important;padding:calc(16px + env(safe-area-inset-top)) 13px calc(16px + env(safe-area-inset-bottom))!important;background:linear-gradient(160deg,#29251f,#0b0b0b 72%)!important;border-left:1px solid rgba(188,177,158,.2)!important;box-shadow:-18px 0 55px #000a!important;animation:tb-dashboard-drawer-in .22s ease-out both!important}
+.tb-dashboard-drawer-head{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:46px!important;margin-bottom:10px!important;padding:0 4px 10px!important;border-bottom:1px solid rgba(188,177,158,.14)!important;color:#eee8df!important;font-size:14px!important}
+.tb-dashboard-drawer-head button{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;border:0!important;border-radius:9px!important;background:rgba(255,255,255,.06)!important;color:#eee8df!important}
+.tb-dashboard-drawer>button{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:46px!important;width:100%!important;padding:9px 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#c9c1b6!important;text-align:right!important;font:inherit!important;font-size:12px!important}
+.tb-dashboard-drawer>button span{font-size:20px!important;color:#8e8579!important}
+.tb-dashboard-drawer>button.selected{background:rgba(92,83,70,.42)!important;color:#fff!important;box-shadow:inset -3px 0 #b8aa91!important}
+@keyframes tb-dashboard-drawer-in{from{transform:translateX(100%);opacity:.7}to{transform:translateX(0);opacity:1}}
