@@ -88,7 +88,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     setBusy(true)
     try{
       if(role==='admin'){
-        const [profiles,stores,productCount,orders,merchantPending,courierPending,appsM,appsC,orderRows,reportRows,ads,draftRows,settlementRows,requestRows,bannerRows,videoRow,discountRows,couponRows,activeProductRows,unassignedShipmentRows,courierProfileRows]=await Promise.all([
+        const [profiles,stores,productCount,orders,merchantPending,courierPending,appsM,appsC,orderRows,reportRows,ads,draftRows,settlementRows,requestRows,bannerRows,videoRow,discountRows,couponRows,activeProductRows,unassignedShipmentRows,courierProfileRows,storeOptionsRows,buyerRows]=await Promise.all([
           client.from('profiles').select('id',{count:'exact',head:true}),
           client.from('stores').select('id',{count:'exact',head:true}),
           client.from('products').select('id',{count:'exact',head:true}),
