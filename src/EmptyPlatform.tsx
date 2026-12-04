@@ -599,7 +599,7 @@ export default function EmptyPlatform() {
     finally{setAuthBusy(false)}
   }
 
-  const categoryPhoto=(name:string,index:number)=>{const value=name.toLowerCase();const sets:[RegExp,string][]=[
+  const categoryPhoto=(name:string,index:number)=>{const value=name.toLowerCase();if(/^(الكل|كل المنتجات|all)$/.test(value))return 'https://images.pexels.com/photos/15249041/pexels-photo-15249041.jpeg?auto=compress&cs=tinysrgb&w=900';if(/إكسسوارات|طوق|سنسال|قلادة|necklace|jewelry/.test(value)&&!/الهواتف/.test(value))return 'https://images.pexels.com/photos/29579392/pexels-photo-29579392.jpeg?auto=compress&cs=tinysrgb&w=900';const sets:[RegExp,string][]=[
     [/^(الكل|كل المنتجات|all)$|رجال ونساء|men and women/,'photo-1483985988355-763728e1935b'],
     [/ملابس داخلية.*(نساء|نسائي|ستاتي)|(نساء|نسائي|ستاتي).*ملابس داخلية|underwear.*women/,'photo-1583846783214-7229a91b20ed'],
     [/ملابس داخلية.*(رجال|رجالي)|(رجال|رجالي).*ملابس داخلية|underwear.*men/,'photo-1618354691373-d851c5c3a990'],
