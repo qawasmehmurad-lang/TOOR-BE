@@ -99,7 +99,6 @@ export default function EmptyPlatform() {
   const [signupGender,setSignupGender]=useState<'male'|'female'|''>('')
   const [buyerGender,setBuyerGender]=useState<'male'|'female'|null>(null)
   const [accountLoading,setAccountLoading]=useState(false)
-  const [accountTab,setAccountTab]=useState<'profile'|'orders'|'favorites'|'addresses'|'notifications'>('orders')
   const [accountProfile,setAccountProfile]=useState<{full_name:string|null;phone:string|null;role:string;avatar_url:string|null;country:string;city:string|null;gender?:'male'|'female'|null}|null>(null)
   const [accountEmail,setAccountEmail]=useState('')
   const [profileDraft,setProfileDraft]=useState({full_name:'',phone:'',country:'الأردن',city:'',avatar_url:'',email:''})
@@ -327,7 +326,7 @@ export default function EmptyPlatform() {
   }
   const openDashboard=()=>{if(!currentUserId||!accountProfile||!['admin','merchant','courier'].includes(accountProfile.role)){setAuthOpen(true);setMessage('سجّل الدخول بالحساب الإداري أو التشغيلي لفتح لوحة التحكم.');return}setActiveView('dashboard')}
   const openStoreFromAd=()=>{setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}
-  const openAccount=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض حسابك.');return}setActiveView('account');setAccountTab('orders');void loadAccount()}
+  const openAccount=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض حسابك.');return}setActiveView('account');void loadAccount()}
   const openFavoritesPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض المفضلة.');return}setActiveView('favorites');void loadAccount()}
   const openOrdersPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض الطلبات.');return}setActiveView('orders');void loadAccount()}
   const openAddressesPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لإدارة العناوين.');return}setActiveView('addresses');setNewAddressOpen(false);setEditingAddressId(null);void loadAccount()}
