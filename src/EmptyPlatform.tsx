@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, Video, Megaphone, Flame, LoaderCircle, X, Gift, Eye, EyeOff } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import './home-rebuild.css'
-import RoleDashboard from './RoleDashboard'
-import PlatformServices from './PlatformServices'
+const RoleDashboard = lazy(() => import('./RoleDashboard'))
+const PlatformServices = lazy(() => import('./PlatformServices'))
 import type { Json } from './lib/database.types'
 
 type Product = { id:string; name:string; sku:string|null; price_jod:number; compare_at_price_jod:number|null; description:string|null; stock_quantity:number; store_id:string; category_id?:string|null; target_gender?:'male'|'female'|'unisex'; image_url?:string|null; product_images?:Array<{image_url:string;sort_order:number}> }
@@ -527,7 +527,7 @@ export default function EmptyPlatform() {
       </div>}
     </section>}
 
-    {activeView==='dashboard'&&supabase&&currentUserId&&accountProfile&&['admin','merchant','courier'].includes(accountProfile.role)&&<RoleDashboard client={supabase} userId={currentUserId} role={accountProfile.role as 'admin'|'merchant'|'courier'} onClose={()=>setActiveView('account')} onOpenStore={openStoreFromAd}/>}
+    {activeView==='dashboard'&&supabase&&currentUserId&&accountProfile&&['admin','merchant','courier'].includes(accountProfile.role)&&<Suspense fallback={<div className="tb-load">جارٍ تحميل لوحة التحكم...</div>}><RoleDashboard client={supabase} userId={currentUserId} role={accountProfile.role as 'admin'|'merchant'|'courier'} onClose={()=>setActiveView('account')} onOpenStore={openStoreFromAd}/></Suspense>}
     {activeView==='account-settings'&&<section className="tb-account-page tb-account-settings-page" dir="rtl"><header className="tb-account-header"><div><small>TOOR BE</small><h1>إعدادات الحساب</h1></div><button type="button" onClick={()=>setActiveView('account')} aria-label="رجوع"><X size={19}/></button></header>{accountLoading?<div className="tb-account-empty">جارٍ تحميل بيانات الحساب...</div>:<div className="tb-account-panel"><h2>البيانات الشخصية</h2><div className="tb-profile-edit-grid">
 <label>الاسم الكامل<input value={profileDraft.full_name} onChange={e=>setProfileDraft(v=>({...v,full_name:e.target.value}))} placeholder="الاسم الكامل"/></label>
 <label>رقم الهاتف<input value={profileDraft.phone} onChange={e=>setProfileDraft(v=>({...v,phone:e.target.value}))} inputMode="tel" placeholder="رقم الهاتف"/></label>
@@ -635,6 +635,6 @@ export default function EmptyPlatform() {
         <div className="tb-modal-actions"><button className="tb-primary" disabled={authBusy} onClick={()=>void submitAuth()}>{authBusy?'جارٍ التنفيذ...':authMode==='signin'?'متابعة الدخول':'إنشاء الحساب'}</button></div>
       </>}
     </section></div>}
-    {servicesOpen&&supabase&&currentUserId&&<PlatformServices client={supabase} userId={currentUserId} role={(accountProfile?.role||'buyer') as 'buyer'|'merchant'|'courier'|'admin'} onClose={()=>setServicesOpen(false)}/>}
+    {servicesOpen&&supabase&&currentUserId&&<Suspense fallback={<div className="tb-load">جارٍ تحميل الخدمات...</div>}><PlatformServices client={supabase} userId={currentUserId} role={(accountProfile?.role||'buyer') as 'buyer'|'merchant'|'courier'|'admin'} onClose={()=>setServicesOpen(false)}/></Suspense>}
   </main>
 }
