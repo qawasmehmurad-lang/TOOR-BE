@@ -21,11 +21,13 @@ set parent_id = null,
       when id = 'bd30646b-448d-429d-9e7a-2928af37c9e1' then 6
       else sort_order end,
     image_url = case
-      when id = '286098b5-fe15-41f8-84c4-014d55e015ae' then 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=85'
-      when id = 'c80f8a18-0d63-4339-804d-e191aea12550' then 'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=700&q=85'
-      when id = 'bd30646b-448d-429d-9e7a-2928af37c9e1' then 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=700&q=85'
+      when id = '286098b5-fe15-41f8-84c4-014d55e015ae' then 'https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_600%2Ch_600/global/935024/23/mod01/fnd/EEA/fmt/png/Seamless-Hipster-Women-%282-Pack%29'
+      when id = 'c80f8a18-0d63-4339-804d-e191aea12550' then 'https://www.citythreads.com/cdn/shop/files/MUBBO-CH_03_600x.jpg?v=1771962221'
+      when id = 'bd30646b-448d-429d-9e7a-2928af37c9e1' then 'https://www.qforquinn.com/cdn/shop/files/BMLE4-PackLucaBoxerBriefs.jpg?v=1739389616&width=1000'
       else image_url end
 where id in ('286098b5-fe15-41f8-84c4-014d55e015ae','c80f8a18-0d63-4339-804d-e191aea12550','bd30646b-448d-429d-9e7a-2928af37c9e1');
+
+update public.categories set name_ar = 'ستاتي' where slug = 'women';
 
 update public.categories
 set sort_order = case
