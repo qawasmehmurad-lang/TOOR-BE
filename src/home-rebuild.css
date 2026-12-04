@@ -1247,21 +1247,24 @@ textarea{resize:none!important;max-width:100%!important}
 
 
 /* Unified royal-gold controls, selected categories and gold reviews */
-/* Authentication: every entry, role, form and submit action */
-.tb-auth-modal button,
-.tb-guest-account button,
-.tb-auth-choice-list button,
-.tb-auth-role-list button,
-.tb-auth-modal .tb-primary,
-.tb-guest-account .tb-primary{
+/* Gold containers only for the two auth choices and the six account-role choices */
+.tb-auth-choice-list .tb-auth-role,
+.tb-auth-role-list .tb-auth-role{
   color:#090806!important;
   border:1px solid rgba(255,239,174,.82)!important;
   background:linear-gradient(115deg,#F8E7A0 0%,#D4AF37 45%,#A98222 100%)!important;
   box-shadow:0 4px 18px rgba(212,175,55,.2),inset 0 1px 0 rgba(255,255,255,.55)!important;
   font-weight:800!important;
+  animation:none!important;
+  background-size:auto!important;
 }
-.tb-auth-modal button,
-.tb-guest-account button{animation:none!important;background-size:auto!important}
+/* The close X is a plain icon, not a gold button container */
+.tb-auth-modal .tb-auth-close{
+  width:34px!important;height:34px!important;padding:0!important;
+  border:0!important;border-radius:50%!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#eee8df!important;
+}
 .tb-auth-modal .tb-auth-role.selected{color:#080808!important;border-color:#fff0ad!important}
 /* Platform-wide button shine: retain each control's own color and function */
 .tb-app button:not(.tb-bottom button):not(.tb-icon):not(.tb-auth-modal button):not(.tb-guest-account button){
