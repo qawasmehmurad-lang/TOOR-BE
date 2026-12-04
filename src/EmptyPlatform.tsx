@@ -665,9 +665,9 @@ export default function EmptyPlatform() {
 
   const activeStoreHeroCategory=selectedStoreRoot==='all'?{name_ar:'الكل',name_en:'all'}:selectedStoreSubcategory?storeCategories.find(category=>category.id===selectedStoreSubcategory):storeCategories.find(category=>category.id===selectedStoreRoot)
   const storeHeroTheme=activeStoreHeroCategory?(()=>{
-    const heroParent=selectedStoreSubcategory?storeCategories.find(category=>category.id===activeStoreHeroCategory.parent_id):null
+    const heroParent=selectedStoreSubcategory?storeCategories.find(category=>category.id===storeCategories.find(item=>item.id===selectedStoreSubcategory)?.parent_id):null
     const name=(activeStoreHeroCategory.name_ar+' '+(activeStoreHeroCategory.name_en||'')+' '+(heroParent?.name_ar||'')).toLowerCase()
-    const color=/^(الكل|all)$/.test(name)?'#244c78':/ستاتي|نسائ|نساء|women|female/.test(name)?'#bd668c':/رجال|رجالي|men|male/.test(name)?'#b18b35':/أطفال|طفل|kids|children/.test(name)?'#c5a12e':/أحذي|حذاء|shoe/.test(name)?'#76533d':/حقائب|شنط|bag/.test(name)?'#77627d':/إكسسوارات|سنسال|طوق|necklace/.test(name)?'#a77d55':/عطور|perfume/.test(name)?'#956477':/إلكترون|منزل|electronics|home/.test(name)?'#31566d':/مكياج|makeup/.test(name)?'#956477':/هاتف|ايفون|آيفون|phone/.test(name)?'#31566d':/عناية|سشوار|hair/.test(name)?'#8c6b52':'#6b5b3e'
+    const color=/الكل|all/.test(name)?'#244c78':/ستاتي|نسائ|نساء|women|female/.test(name)?'#bd668c':/رجال|رجالي|men|male/.test(name)?'#b18b35':/أطفال|طفل|kids|children/.test(name)?'#c5a12e':/أحذي|حذاء|shoe/.test(name)?'#76533d':/حقائب|شنط|bag/.test(name)?'#77627d':/إكسسوارات|سنسال|طوق|necklace/.test(name)?'#a77d55':/عطور|perfume/.test(name)?'#956477':/إلكترون|منزل|electronics|home/.test(name)?'#31566d':/مكياج|makeup/.test(name)?'#956477':/هاتف|ايفون|آيفون|phone/.test(name)?'#31566d':/عناية|سشوار|hair/.test(name)?'#8c6b52':'#6b5b3e'
     return {color,image:categoryPhoto(activeStoreHeroCategory.name_ar+' '+(heroParent?.name_ar||''),0)}
   })():null
   return <main className="tb-app" dir="rtl">{cartFlyImage&&<div className="tb-cart-fly"><img src={cartFlyImage} alt=""/></div>}
