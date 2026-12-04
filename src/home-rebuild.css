@@ -1753,3 +1753,52 @@ textarea{resize:none!important;max-width:100%!important}
  .tb-store-main-category .tb-store-category-image{width:60px!important;height:60px!important}
  .tb-search-product-grid{gap:9px 5px!important}
 }
+
+
+/* Category-specific cinematic hero backdrop for the storefront */
+.tb-store-page{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+  background:#080808!important;
+}
+.tb-store-hero-backdrop{
+  position:absolute!important;
+  z-index:0!important;
+  inset:0 0 auto!important;
+  width:100%!important;
+  height:340px!important;
+  pointer-events:none!important;
+  background-size:cover!important;
+  background-position:center 24%!important;
+  background-repeat:no-repeat!important;
+  opacity:1!important;
+  transition:background-image .35s ease,background-color .35s ease!important;
+}
+.tb-store-page>:not(.tb-store-hero-backdrop){
+  position:relative!important;
+  z-index:1!important;
+}
+.tb-store-heading{
+  min-height:0!important;
+  height:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+.tb-store-categories{
+  padding-top:22px!important;
+  margin-bottom:4px!important;
+}
+.tb-store-main-category .tb-store-category-image{
+  box-shadow:0 7px 24px rgba(0,0,0,.24)!important;
+}
+.tb-store-subcategories{
+  padding-bottom:9px!important;
+}
+@media(min-width:700px){
+  .tb-store-hero-backdrop{height:390px!important;background-position:center 30%!important}
+}
+@media(max-width:390px){
+  .tb-store-hero-backdrop{height:320px!important;background-position:center 22%!important}
+  .tb-store-categories{padding-top:18px!important}
+}
