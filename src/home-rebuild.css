@@ -1158,3 +1158,96 @@ textarea{resize:none!important;max-width:100%!important}
 /* Remove decorative dashboard frames while preserving clear section separation */
 .tb-dashboard-panel{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
 .tb-dashboard-row,.tb-dashboard-application,.tb-dashboard-shipment,.tb-dashboard-settlement,.tb-dashboard-review-product,.tb-dashboard-product-row{border:0!important;border-bottom:1px solid rgba(188,177,158,.12)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+
+
+/* TOOR BE royal-gold primary theme */
+:root{
+  --tb-accent:#D4AF37;
+  --tb-accent-bright:#F2D675;
+  --tb-accent-deep:#A98222;
+  --tb-accent-soft:rgba(212,175,55,.16);
+}
+.tb-primary,
+.tb-cart-checkout,
+.tb-add-cart-detail,
+.tb-dashboard button.primary,
+.tb-dashboard-dispatch-submit,
+.tb-dashboard-next,
+.tb-bottom button.active,
+.tb-account-menu-button.selected{
+  background:linear-gradient(135deg,#F2D675 0%,#D4AF37 48%,#A98222 100%)!important;
+  border-color:rgba(242,214,117,.7)!important;
+  color:#080808!important;
+  box-shadow:0 5px 18px rgba(212,175,55,.16),inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+.tb-primary svg,.tb-cart-checkout svg,.tb-add-cart-detail svg,
+.tb-dashboard button.primary svg,.tb-dashboard-dispatch-submit svg,.tb-dashboard-next svg{
+  color:#080808!important;
+}
+.tb-top,.tb-top.scrolled,.tb-bottom,.tb-text-ad,
+.tb-product-page-header,.tb-product-page-footer{
+  border-color:rgba(212,175,55,.16)!important;
+}
+.tb-bottom button.active,.tb-bottom button.active svg,
+.tb-top button:focus-visible,.tb-bottom button:focus-visible{
+  color:#F2D675!important;
+}
+.tb-bottom button.active{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.tb-product-price,.tb-detail-price,.tb-order-detail-total b,
+.tb-detail-rating span,.tb-reviews-title span,.tb-rate-stars button.selected,
+.tb-card-review-summary b,.tb-dashboard-paid,
+.tb-dashboard-header h1,.tb-dashboard-panel h2 svg{
+  color:#D4AF37!important;
+}
+.tb-sale-badge{background:#A98222!important;color:#080808!important}
+.tb-add-action,.tb-rate-button{
+  color:#F2D675!important;
+  border-color:rgba(212,175,55,.48)!important;
+}
+.tb-rate-button{background:rgba(212,175,55,.10)!important}
+.tb-dashboard-menu-toggle,
+.tb-dashboard-drawer>button.selected,
+.tb-dashboard-dispatch-select select:focus,
+.tb-dashboard-product-form input:focus,
+.tb-dashboard-product-form select:focus,
+.tb-dashboard-product-form textarea:focus{
+  border-color:rgba(212,175,55,.55)!important;
+}
+.tb-dashboard-drawer>button.selected{
+  background:rgba(212,175,55,.12)!important;
+  box-shadow:inset -3px 0 #D4AF37!important;
+}
+.tb-dashboard-stats article{
+  border-color:rgba(212,175,55,.18)!important;
+}
+.tb-dashboard-stats article strong,
+.tb-dashboard-row b,.tb-dashboard-settlement b,
+.tb-dashboard-order-item b{
+  color:#F2D675!important;
+}
+.tb-dashboard button:not(.danger):not(.tb-dashboard-menu-toggle):focus-visible,
+.tb-account-page button:focus-visible,
+.tb-product-page button:focus-visible{
+  outline:2px solid rgba(242,214,117,.8)!important;
+  outline-offset:2px!important;
+}
+.tb-order-otp-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:12px}
+.tb-order-otp-actions button{
+  min-height:38px;padding:8px 14px;border:1px solid rgba(212,175,55,.55);
+  border-radius:10px;background:rgba(212,175,55,.12);color:#F2D675;font:inherit;font-size:11px;font-weight:750
+}
+.tb-order-otp-actions button:disabled{opacity:.55}
+.tb-order-otp-actions small{color:#D4AF37;font-size:10px;line-height:1.7}
+.tb-inventory-form,.tb-settlement-builder{
+  border:1px solid rgba(212,175,55,.22)!important;
+  border-radius:12px!important;
+  padding:12px!important;
+  background:rgba(212,175,55,.045)!important;
+}
+.tb-inventory-form>strong{color:#F2D675}
+.tb-inventory-form button,.tb-settlement-builder button{
+  border-color:rgba(212,175,55,.42)!important;
+}
