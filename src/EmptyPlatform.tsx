@@ -124,6 +124,9 @@ export default function EmptyPlatform() {
   const [accountAddresses,setAccountAddresses]=useState<CartAddress[]>([])
   const [editingAddressId,setEditingAddressId]=useState<string|null>(null)
   const [addressDeleteId,setAddressDeleteId]=useState<string|null>(null)
+  const [accountDeleteConfirm,setAccountDeleteConfirm]=useState(false)
+  const [accountDeleteBusy,setAccountDeleteBusy]=useState(false)
+  const [accountDeleteError,setAccountDeleteError]=useState('')
   const [accountNotifications,setAccountNotifications]=useState<AccountNotification[]>([])
   const [selectedOrder,setSelectedOrder]=useState<AccountOrder|null>(null)
   const [orderEvents,setOrderEvents]=useState<OrderEvent[]>([])
@@ -403,6 +406,7 @@ export default function EmptyPlatform() {
   const markNotificationRead=async(id:string)=>{if(!supabase)return;const now=new Date().toISOString();const {error}=await supabase.from('notifications').update({read_at:now}).eq('id',id).eq('user_id',currentUserId);if(!error)setAccountNotifications(rows=>rows.map(row=>row.id===id?{...row,read_at:now}:row))}
   const handleNotificationClick=async(item:AccountNotification)=>{await markNotificationRead(item.id);if(item.kind==='text_ad'||(item.data&&typeof item.data==='object'&&!Array.isArray(item.data)&&item.data.destination==='store'))openStoreFromAd()}
   const signOut=async()=>{if(!supabase)return;const {error}=await supabase.auth.signOut();if(error){setMessage('تعذر تسجيل الخروج حالياً');return}setCurrentUserId(null);setBuyerGender(null);setAccountProfile(null);setFavoriteIds([]);setCartCount(0);setAccountOrders([]);setAccountFavorites([]);setActiveView('home');setPage(0);void loadProducts(true)}
+  const deleteAccount=async()=>{if(!supabase||!currentUserId)return;setAccountDeleteBusy(true);setAccountDeleteError('');const {data,error}=await supabase.functions.invoke('delete-account');setAccountDeleteBusy(false);if(error||!data?.success){setAccountDeleteError(data?.error||'تعذر حذف الحساب حالياً. قد تكون هناك طلبات أو التزامات مرتبطة به؛ تواصل مع الدعم.');return}await supabase.auth.signOut({scope:'local'});setCurrentUserId(null);setAccountProfile(null);setAccountEmail('');setFavoriteIds([]);setCartCount(0);setAccountOrders([]);setAccountFavorites([]);setAccountAddresses([]);setAccountDeleteConfirm(false);setActiveView('home');setActionNotice('تم حذف الحساب بنجاح')}
 
   const submitAuth=async()=>{
     if(!supabase){setMessage('إعدادات الاتصال بقاعدة البيانات غير مكتملة.');return}
@@ -550,6 +554,8 @@ export default function EmptyPlatform() {
 </div><small className="tb-profile-note">حالة طلب المندوب: {courierApplication.status}. مستندات الترخيص والتسجيل وحالة المراجعة للعرض فقط ولا يمكن تغييرها من الملف الشخصي.</small></section>}
 <button type="button" className="tb-profile-save" disabled={profileSaving} onClick={()=>void saveAccountProfile()}>{profileSaving?'جارٍ حفظ البيانات...':'حفظ التعديلات'}</button>
 <div className="tb-account-detail"><span>نوع الحساب</span><strong>{accountProfile?.role==='admin'?'إدارة':accountProfile?.role==='merchant'?'تاجر':accountProfile?.role==='courier'?'مندوب':'مشتري'}</strong></div>
+<button type="button" className="tb-account-delete-button" onClick={()=>{setAccountDeleteError('');setAccountDeleteConfirm(true)}}>حذف الحساب نهائياً</button>
+{accountDeleteConfirm&&<div className="tb-account-delete-backdrop" onClick={()=>{if(!accountDeleteBusy)setAccountDeleteConfirm(false)}}><section className="tb-account-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="tb-delete-account-title"><h2 id='tb-delete-account-title'>تأكيد حذف الحساب</h2><p>سيتم تسجيل خروجك وحذف حساب الدخول والبيانات الشخصية التابعة له. قد يتعذر الحذف إذا كانت هناك طلبات أو سجلات مالية أو متجر مرتبط بالحساب.</p>{accountDeleteError&&<small className="tb-account-delete-error">{accountDeleteError}</small>}<div><button type="button" disabled={accountDeleteBusy} onClick={()=>void deleteAccount()}>{accountDeleteBusy?'جارٍ حذف الحساب...':'تأكيد الحذف النهائي'}</button><button type="button" disabled={accountDeleteBusy} onClick={()=>setAccountDeleteConfirm(false)}>إلغاء</button></div></section></div>}
 </div>}</section>}
      {activeView==='terms'&&<section className="tb-account-page tb-terms-page" dir="rtl"><header className="tb-account-header"><div><small>TOOR BE</small><h1>الشروط والسياسات</h1></div><button type="button" onClick={()=>setActiveView('account')} aria-label="رجوع"><X size={19}/></button></header><div className="tb-terms-content">
 <section><h2>1. استخدام المنصة</h2><p>باستخدام TOOR BE أو إنشاء حساب، فإنك توافق على الالتزام بهذه الشروط. يجب تقديم معلومات صحيحة والمحافظة على سرية بيانات الدخول وعدم استخدام المنصة لأي نشاط مخالف للقانون.</p></section>
