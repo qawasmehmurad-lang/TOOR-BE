@@ -1489,3 +1489,11 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-dashboard-location-share button{flex:0 0 auto;padding:9px 11px;border:1px solid rgba(212,175,55,.4);border-radius:9px;background:#201b10;color:#f1d889;font-size:10px}
 .tb-google-courier-map{display:flex;flex-direction:column;gap:5px;width:fit-content;margin-top:10px;padding:10px 12px;border:1px solid rgba(212,175,55,.28);border-radius:10px;background:#17130b;color:#e8cc79;text-decoration:none;font-size:11px}
 .tb-google-courier-map small{color:#aaa196;font-size:9px}
+
+.tb-merchant-logo-upload{display:grid;gap:8px;min-width:0}
+.tb-merchant-logo-upload>strong{font-size:11px;color:#d8c48d}
+.tb-merchant-logo-current{width:76px;height:76px;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(212,175,55,.22);border-radius:12px;background:#090909;color:#d4af37;font-size:11px}
+.tb-merchant-logo-current img{width:100%;height:100%;object-fit:contain}
+.tb-merchant-logo-picker{display:inline-flex!important;width:fit-content;align-items:center;padding:9px 12px;border:1px solid rgba(212,175,55,.28);border-radius:9px;background:#15120a;color:#e8d18a!important;font-size:11px!important;cursor:pointer}
+.tb-merchant-logo-picker input{display:none!important}
+.tb-merchant-logo-upload>small{font-size:10px;color:#a99f92}
