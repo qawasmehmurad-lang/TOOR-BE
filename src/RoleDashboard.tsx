@@ -560,7 +560,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     const {data,error}=await client.from('product_change_log' as any).select('id,product_id,actor_role,change_type,before_data,after_data,created_at').eq('product_id',product.id).order('created_at',{ascending:false}).limit(30)
     setAuditBusy(false)
     if(error){notify('تعذر تحميل سجل المنتج: '+error.message);setProductAudit([]);return}
-    setProductAudit((data||[]) as ProductChange[])
+    setProductAudit((data||[]) as unknown as ProductChange[])
   }
   useEffect(()=>{
     if(tab!=='activity'&&tab!=='notifications')return
@@ -568,7 +568,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     const run=async()=>{
       if(tab==='activity'&&role==='admin'){
         const {data,error}=await client.from('admin_activity_log' as any).select('id,admin_id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(100)
-        if(alive){if(error)notify('تعذر تحميل سجل النشاط الإداري');else setAdminActivity((data||[]) as AdminActivity[])}
+        if(alive){if(error)notify('تعذر تحميل سجل النشاط الإداري');else setAdminActivity((data||[]) as unknown as AdminActivity[])}
       }
       if(tab==='notifications'){
         const {data,error}=await client.from('notifications').select('id,title,body,kind,read_at,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(100)
