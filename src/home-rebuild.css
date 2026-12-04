@@ -1610,3 +1610,10 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-search-product-card strong{font-size:clamp(8px,2.5vw,11px)!important;line-height:1.35!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 .tb-search-product-card b{font-size:clamp(8px,2.4vw,11px)!important;color:#e4bd58!important}
 @media(max-width:390px){.tb-text-ad-column{padding-inline:4px}.tb-search-product-grid{gap:5px!important}.tb-store-main-grid{gap:10px!important}}
+
+/* Product detail areas glow softly from the price edge into black */
+.tb-store-product{background:linear-gradient(180deg,#080808 0%,#080808 48%,rgba(212,175,55,.10) 66%,rgba(212,175,55,.48) 100%)!important}
+.tb-store-product>strong,.tb-store-product>b{position:relative;z-index:1;padding-inline:7px}
+.tb-store-product>strong{padding-top:8px}
+.tb-store-product>b{display:block;padding-bottom:9px;color:#f0c85e!important}
+.tb-product-info{background:linear-gradient(180deg,rgba(212,175,55,0) 0%,rgba(212,175,55,.07) 32%,rgba(212,175,55,.24) 72%,rgba(212,175,55,.55) 100%)!important}
