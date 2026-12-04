@@ -10,11 +10,11 @@ set image_url = case
   when slug = 'bags' then 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=900&q=85'
   when slug = 'accessories' then 'https://images.pexels.com/photos/29579392/pexels-photo-29579392.jpeg?auto=compress&cs=tinysrgb&w=900'
   when slug in ('perfumes','fragrances') or name_ar ilike '%عطور%' then 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85'
-  when slug in ('electronics','home-electronics') or name_ar ilike '%إلكترونيات%' then 'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=900&q=85'
+  when slug in ('electronics','home-electronics') or name_ar ilike '%إلكترونيات%' then 'https://cdn.shopify.com/s/files/1/0695/4106/9046/files/luxury-kitchen-appliances-modern-high-end-kitchen-design.webp?v=1767804052'
   when slug = 'makeup' or name_ar ilike '%مكياج%' then 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=85'
   when slug = 'phones' or name_ar = 'الهواتف' then 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=900&q=85'
   when slug = 'phone-accessories' or name_ar = 'إكسسوارات الهواتف' then 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=900&q=85'
-  when slug = 'personal-care-devices' or name_ar = 'أجهزة العناية الشخصية' then 'https://images.unsplash.com/photo-1522338140262-f46f5913618a?auto=format&fit=crop&w=900&q=85'
+  when slug = 'personal-care-devices' or name_ar = 'أجهزة العناية الشخصية' then 'https://bellissimaitalia.co.uk/cdn/shop/files/bellissima-gemini-hair-dryer.jpg?v=1725541383'
   else image_url
 end
 where is_active = true;
