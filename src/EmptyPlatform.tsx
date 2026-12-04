@@ -547,7 +547,7 @@ export default function EmptyPlatform() {
     void loadAccount()
   }
   const openDashboard=()=>{if(!currentUserId||!accountProfile||!['admin','merchant','courier'].includes(accountProfile.role)){setAuthOpen(true);setMessage('سجّل الدخول بالحساب الإداري أو التشغيلي لفتح لوحة التحكم.');return}setActiveView('dashboard')}
-  const openStoreFromAd=()=>{setSaleFirst(false);setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}
+  const openStoreFromAd=()=>{setSaleFirst(false);setSelectedStoreRoot('all');setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}
   const openAccount=()=>{if(activeView==='home'||activeView==='store'||activeView==='trends')accountReturnView.current=activeView;setActiveView('account');if(currentUserId)void loadAccount()}
   const openFavoritesPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض المفضلة.');return}if(activeView==='home'||activeView==='store'||activeView==='trends')accountReturnView.current=activeView;accountSubReturnView.current=activeView==='account'?'account':activeView as 'home'|'store'|'trends';setActiveView('favorites');void loadAccount()}
   const openOrdersPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض الطلبات.');return}accountSubReturnView.current='account';setActiveView('orders');void loadAccount()}
@@ -729,7 +729,7 @@ export default function EmptyPlatform() {
       </section>
       {message&&!authOpen&&<p className="tb-muted">{message}</p>}
       </>}
-      {activeView==='store'&&<section className="tb-store-page" dir="rtl">
+      {activeView==='store'&&<section className="tb-store-page" dir="rtl" data-category-theme={storeHeroTheme?.color||"#d4af37"}>
         {storeHeroTheme&&<div className="tb-store-hero-backdrop" aria-hidden="true" style={{backgroundColor:storeHeroTheme.color,backgroundImage:`linear-gradient(180deg,rgba(8,8,8,.12) 0%,rgba(8,8,8,.18) 34%,rgba(8,8,8,.62) 72%,#080808 100%),linear-gradient(90deg,rgba(8,8,8,.58),rgba(8,8,8,.08) 48%,rgba(8,8,8,.5)),url("${storeHeroTheme.image}")`}}/>}
         <header className="tb-store-heading" aria-label="الفئات"></header>
         <div className="tb-store-layout">
