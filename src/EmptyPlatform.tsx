@@ -105,6 +105,8 @@ export default function EmptyPlatform() {
   const [accountProfile,setAccountProfile]=useState<{full_name:string|null;phone:string|null;role:string;avatar_url:string|null;country:string;city:string|null;gender?:'male'|'female'|null}|null>(null)
   const [accountEmail,setAccountEmail]=useState('')
   const [profileDraft,setProfileDraft]=useState({full_name:'',phone:'',country:'الأردن',city:'',avatar_url:'',email:''})
+  const [avatarFile,setAvatarFile]=useState<File|null>(null)
+  const [authStep,setAuthStep]=useState<'choice'|'role'|'form'>('choice')
   const [accountStore,setAccountStore]=useState<MerchantStoreProfile|null>(null)
   const [courierApplication,setCourierApplication]=useState<CourierApplicationProfile|null>(null)
   const [merchantApplication,setMerchantApplication]=useState<MerchantApplicationProfile|null>(null)
@@ -285,6 +287,7 @@ export default function EmptyPlatform() {
     setAccountProfile(profile as typeof accountProfile)
     setBuyerGender(profile?.gender==='male'||profile?.gender==='female'?profile.gender:null)
     setProfileDraft({full_name:profile?.full_name||'',phone:profile?.phone||'',country:profile?.country||'الأردن',city:profile?.city||'',avatar_url:profile?.avatar_url||'',email:userData.user?.email||''})
+    setAvatarFile(null)
     setAccountStore((store||null) as MerchantStoreProfile|null)
     setCourierApplication((courierApp||null) as CourierApplicationProfile|null)
     setMerchantApplication((merchantApp||null) as MerchantApplicationProfile|null)
@@ -302,7 +305,17 @@ export default function EmptyPlatform() {
     if(!supabase||!currentUserId)return
     if(!profileDraft.full_name.trim()){setActionNotice('يرجى إدخال الاسم الكامل');return}
     setProfileSaving(true)
-    const {error:profileError}=await supabase.from('profiles').update({full_name:profileDraft.full_name.trim(),phone:profileDraft.phone.trim()||null,country:profileDraft.country.trim()||'الأردن',city:profileDraft.city.trim()||null,avatar_url:profileDraft.avatar_url.trim()||null,gender:signupGender||accountProfile?.gender||null,updated_at:new Date().toISOString()} as any).eq('id',currentUserId)
+    let avatarUrl=profileDraft.avatar_url.trim()||null
+    if(avatarFile){
+      if(!avatarFile.type.startsWith('image/')){setProfileSaving(false);setActionNotice('اختر ملف صورة صالحاً');return}
+      if(avatarFile.size>5*1024*1024){setProfileSaving(false);setActionNotice('حجم الصورة يجب ألا يتجاوز 5 ميجابايت');return}
+      const extension=(avatarFile.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'')||'jpg'
+      const path=`avatars/${currentUserId}/${Date.now()}.${extension}`
+      const {error:uploadError}=await supabase.storage.from('product-media').upload(path,avatarFile,{contentType:avatarFile.type,upsert:true})
+      if(uploadError){setProfileSaving(false);setActionNotice('تعذر رفع الصورة من الهاتف: '+uploadError.message);return}
+      avatarUrl=supabase.storage.from('product-media').getPublicUrl(path).data.publicUrl
+    }
+    const {error:profileError}=await supabase.from('profiles').update({full_name:profileDraft.full_name.trim(),phone:profileDraft.phone.trim()||null,country:profileDraft.country.trim()||'الأردن',city:profileDraft.city.trim()||null,avatar_url:avatarUrl,gender:signupGender||accountProfile?.gender||null,updated_at:new Date().toISOString()} as any).eq('id',currentUserId)
     if(profileError){setProfileSaving(false);setActionNotice('تعذر حفظ البيانات الشخصية');return}
     if(accountProfile?.role==='merchant'){
       if(accountStore){
@@ -324,7 +337,8 @@ export default function EmptyPlatform() {
       emailNotice=' قد يطلب منك تأكيد البريد الجديد عبر رسالة تصل إليه.'
       setAccountEmail(profileDraft.email.trim())
     }
-    setAccountProfile(old=>old?{...old,full_name:profileDraft.full_name.trim(),phone:profileDraft.phone.trim()||null,country:profileDraft.country.trim()||'الأردن',city:profileDraft.city.trim()||null,avatar_url:profileDraft.avatar_url.trim()||null,gender:signupGender||old.gender||null}:old)
+    setAccountProfile(old=>old?{...old,full_name:profileDraft.full_name.trim(),phone:profileDraft.phone.trim()||null,country:profileDraft.country.trim()||'الأردن',city:profileDraft.city.trim()||null,avatar_url:avatarUrl,gender:signupGender||old.gender||null}:old)
+    setProfileDraft(old=>({...old,avatar_url:avatarUrl||''}));setAvatarFile(null)
     if(signupGender)setBuyerGender(signupGender)
     setProfileSaving(false)
     setActionNotice('تم حفظ بيانات الحساب بنجاح.'+emailNotice)
@@ -435,7 +449,7 @@ export default function EmptyPlatform() {
     </section>}
     {activeView==='cart'&&<section className="tb-cart-page" dir="rtl">
       <header className="tb-cart-header"><button type="button" className="tb-cart-close" onClick={()=>{if(orderConfirmation){setOrderConfirmation(null);setCheckoutOpen(false);setActiveView('home')}else if(checkoutOpen)setCheckoutOpen(false);else setActiveView('home')}} aria-label="رجوع"><X size={19}/></button></header>
-      {orderConfirmation?<div className="tb-order-success"><div className="tb-order-success-icon">✓</div><h2>شكراً لطلبك من TOOR BE</h2><p>تم استلام طلبك بنجاح، وسيتم التواصل معك لتجهيز التوصيل.</p><div className="tb-order-number"><span>رقم الطلب</span><strong>{orderConfirmation.order_number}</strong></div><div className="tb-order-number"><span>رمز استلام الطلب</span><strong>{orderConfirmation.delivery_otp}</strong></div>{!orderConfirmation.otp_saved&&<p className="tb-order-otp-save-warning">تعذر حفظ الرمز في تفاصيل الطلب. احتفظ به حتى تسليم الشحنة.</p>}<div className="tb-order-number"><span>رسوم التوصيل</span><strong>{orderConfirmation.delivery_fee_jod.toFixed(2)} د.أ</strong></div><div className="tb-order-total"><span>الإجمالي عند الاستلام</span><strong>{orderConfirmation.total_jod.toFixed(2)} د.أ</strong></div><button type="button" className="tb-cart-checkout" onClick={()=>{setOrderConfirmation(null);setActiveView('home')}}>العودة للرئيسية</button></div>:checkoutOpen?<div className="tb-checkout-content">
+      {orderConfirmation?<div className="tb-order-success"><div className="tb-order-success-icon" aria-label="تم تأكيد الطلب"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M10 25.5 20 35 38 14"/></svg></div><h2>شكراً لطلبك من TOOR BE</h2><p>تم استلام طلبك بنجاح، وسيتم التواصل معك لتجهيز التوصيل.</p><div className="tb-order-number"><span>رقم الطلب</span><strong>{orderConfirmation.order_number}</strong></div><div className="tb-order-number"><span>رمز استلام الطلب</span><strong>{orderConfirmation.delivery_otp}</strong></div>{!orderConfirmation.otp_saved&&<p className="tb-order-otp-save-warning">تعذر حفظ الرمز في تفاصيل الطلب. احتفظ به حتى تسليم الشحنة.</p>}<div className="tb-order-number"><span>رسوم التوصيل</span><strong>{orderConfirmation.delivery_fee_jod.toFixed(2)} د.أ</strong></div><div className="tb-order-total"><span>الإجمالي عند الاستلام</span><strong>{orderConfirmation.total_jod.toFixed(2)} د.أ</strong></div><button type="button" className="tb-cart-checkout" onClick={()=>{setOrderConfirmation(null);setActiveView('home')}}>العودة للرئيسية</button></div>:checkoutOpen?<div className="tb-checkout-content">
         <section className="tb-checkout-section"><h2>عنوان التوصيل</h2>{addressesLoading?<p>جارٍ تحميل العناوين...</p>:addresses.length>0&&<div className="tb-address-list">{addresses.map(address=><div className="tb-address-row" key={address.id}><button type="button" className={'tb-address-option'+(selectedAddressId===address.id?' selected':'')} onClick={()=>{setSelectedAddressId(address.id);setNewAddressOpen(false)}}><span className="tb-address-radio">{selectedAddressId===address.id?'✓':''}</span><span><strong>{address.label} · {address.recipient_name}</strong><small>{address.city}، {address.area}، {address.street}{address.building?'، '+address.building:''}</small><small>{address.phone}</small><small>{address.latitude!=null&&address.longitude!=null?'✓ الموقع مثبت للمندوب':'لم يتم تثبيت موقع GPS'}</small></span></button>{address.latitude!=null&&address.longitude!=null&&<a className="tb-address-map-link" href={`https://www.google.com/maps/search/?api=1&query=${address.latitude},${address.longitude}`} target="_blank" rel="noreferrer">فتح الموقع على خرائط Google</a>}</div>)}</div>}
           <button type="button" className="tb-add-address-toggle" onClick={()=>setNewAddressOpen(value=>!value)}>{newAddressOpen?'إخفاء نموذج العنوان':'＋ إضافة عنوان جديد'}</button>
           {newAddressOpen&&<div className="tb-address-form"><div className="tb-address-fields"><input placeholder="اسم المستلم" value={addressDraft.recipient_name} onChange={e=>setAddressDraft(v=>({...v,recipient_name:e.target.value}))}/><input placeholder="رقم الهاتف" inputMode="tel" value={addressDraft.phone} onChange={e=>setAddressDraft(v=>({...v,phone:e.target.value}))}/><input placeholder="المدينة" value={addressDraft.city} onChange={e=>setAddressDraft(v=>({...v,city:e.target.value}))}/><input placeholder="المنطقة / الحي" value={addressDraft.area} onChange={e=>setAddressDraft(v=>({...v,area:e.target.value}))}/><input placeholder="الشارع" value={addressDraft.street} onChange={e=>setAddressDraft(v=>({...v,street:e.target.value}))}/><input placeholder="المبنى (اختياري)" value={addressDraft.building} onChange={e=>setAddressDraft(v=>({...v,building:e.target.value}))}/><input placeholder="اسم العنوان: المنزل / العمل" value={addressDraft.label} onChange={e=>setAddressDraft(v=>({...v,label:e.target.value}))}/></div><button type="button" className="tb-address-locate" disabled={locatingAddress} onClick={locateAddress}>{locatingAddress?'جارٍ تحديد موقع الهاتف...':'⌖ تحديد موقعي على خرائط Google'}</button>{addressDraft.latitude!=null&&addressDraft.longitude!=null&&<div className="tb-address-location-saved"><span>✓ تم تثبيت موقع التوصيل</span><a href={`https://www.google.com/maps/search/?api=1&query=${addressDraft.latitude},${addressDraft.longitude}`} target="_blank" rel="noreferrer">معاينة على الخريطة</a></div>}<textarea placeholder="ملاحظات للمندوب (اختياري)" value={addressDraft.notes} onChange={e=>setAddressDraft(v=>({...v,notes:e.target.value}))}/><button type="button" className="tb-cart-checkout" disabled={savingAddress} onClick={()=>void saveNewAddress()}>{savingAddress?'جارٍ حفظ العنوان...':'حفظ العنوان'}</button></div>}
@@ -466,7 +480,7 @@ export default function EmptyPlatform() {
 <label className="tb-gender-field">الجنس<select className="tb-gender-select" value={accountProfile?.gender||''} onChange={e=>{const gender=e.target.value as 'male'|'female'|'';setSignupGender(gender);setAccountProfile(old=>old?{...old,gender:gender||null}:old);setBuyerGender(gender||null)}}><option value="">غير محدد</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>
 <label>الدولة<input value={profileDraft.country} onChange={e=>setProfileDraft(v=>({...v,country:e.target.value}))} placeholder="الدولة"/></label>
 <label>المدينة<input value={profileDraft.city} onChange={e=>setProfileDraft(v=>({...v,city:e.target.value}))} placeholder="المدينة"/></label>
-<label className="tb-profile-edit-wide">رابط الصورة الشخصية<input value={profileDraft.avatar_url} onChange={e=>setProfileDraft(v=>({...v,avatar_url:e.target.value}))} placeholder="رابط صورة شخصية (اختياري)" dir="ltr"/></label>
+<label className="tb-profile-edit-wide tb-avatar-upload-field">الصورة الشخصية{profileDraft.avatar_url&&<img className="tb-avatar-preview" src={profileDraft.avatar_url} alt="الصورة الشخصية الحالية"/>}<input type="file" accept="image/*" onChange={event=>setAvatarFile(event.target.files?.[0]||null)}/><small>{avatarFile?`الصورة المختارة: ${avatarFile.name}`:'اختر صورة مباشرة من الهاتف (حتى 5 ميجابايت)'}</small></label>
 </div>
 {accountProfile?.role==='merchant'&&(accountStore||merchantApplication)&&<section className="tb-role-profile"><h3>بيانات المتجر</h3><div className="tb-profile-edit-grid">
 <label>اسم المتجر<input value={merchantDraft.name} onChange={e=>setMerchantDraft(v=>({...v,name:e.target.value}))}/></label>
@@ -529,14 +543,25 @@ export default function EmptyPlatform() {
     {couponCardOpen&&<div className="tb-coupon-backdrop" onClick={()=>setCouponCardOpen(false)}><section className="tb-coupon-dialog" onClick={e=>e.stopPropagation()}><button className="tb-coupon-close" onClick={()=>setCouponCardOpen(false)} aria-label="إغلاق"><X size={18}/></button><div className="tb-coupon-dialog-icon"><Gift size={30}/></div><h2>هديتك من TOOR BE</h2><p>اختر كوبونك واستمتع بالخصم عند التسوق.</p>{activeCoupons.map(coupon=><button type="button" className="tb-coupon-ticket" key={coupon.id} onClick={()=>applyCoupon(coupon)}><span className="tb-coupon-ticket-label">قسيمة خصم</span><strong>{coupon.title||'عرض خاص'}</strong><b>{coupon.discount_type==='percent'?`${Number(coupon.discount_value)}%`:`${Number(coupon.discount_value).toFixed(2)} د.أ`}</b><small>{coupon.description||`رمز الخصم: ${coupon.code}`}</small><em>استخدم الكوبون <span>{coupon.code}</span></em></button>)}</section></div>}
     {authOpen&&<div className="tb-modal-backdrop" onClick={()=>setAuthOpen(false)}><section className="tb-modal tb-auth-modal" onClick={e=>e.stopPropagation()} dir="rtl">
       <button className="tb-icon tb-auth-close" onClick={()=>setAuthOpen(false)} aria-label="إغلاق"><X/></button>
-      <h2>{authMode==='signin'?'واجهة تسجيل الدخول':'واجهة التسجيل'}</h2>
-      <div className="tb-auth-role-list">{(authMode==='signin'?[['buyer','الدخول كمشتري'],['merchant','الدخول كتاجر'],['courier','الدخول كمندوب']]:[['buyer','التسجيل كمشتري'],['merchant','التسجيل كتاجر'],['courier','التسجيل كمندوب']]).map(([value,label])=><button type="button" key={value} className={'tb-auth-role'+(role===value?' selected':'')} onClick={()=>setRole(value)}><span>{label}</span><ArrowRight size={18}/></button>)}</div>
-      {authMode==='signup'&&<><input className="tb-field" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="الاسم الكامل"/><select className="tb-field" value={signupGender} onChange={e=>setSignupGender(e.target.value as 'male'|'female'|'')}><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></>}
-      <input className="tb-field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" autoComplete="email"/>
-      <div className="tb-password-wrap"><input className="tb-field" type={showPassword?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="كلمة المرور" autoComplete={authMode==='signin'?'current-password':'new-password'}/><button type="button" className="tb-password-eye" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'إخفاء كلمة المرور':'إظهار كلمة المرور'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
-      {authMode==='signup'&&<div className="tb-password-rules"><span className={password.length>=8?'ok':''}>✓ 8 أحرف على الأقل</span><span className={/[A-Z]/.test(password)?'ok':''}>✓ حرف إنجليزي كبير (اختياري)</span><span className={/[0-9]/.test(password)?'ok':''}>✓ رقم واحد (اختياري)</span></div>}
-      {message&&<p className="tb-muted">{message}</p>}
-      <div className="tb-modal-actions"><button className="tb-primary" disabled={authBusy} onClick={()=>void submitAuth()}>{authBusy?'جارٍ التنفيذ...':authMode==='signin'?'متابعة الدخول':'إنشاء الحساب'}</button><button className="tb-link" onClick={()=>{setAuthMode(authMode==='signin'?'signup':'signin');setMessage('');setSignupGender('')}}>{authMode==='signin'?'ليس لديك حساب؟ سجل الآن':'لديك حساب؟ سجل الدخول'}</button></div>
+      {authStep==='choice'?<>
+        <h2>مرحباً بك في TOOR BE</h2>
+        <p className="tb-auth-intro">اختر طريقة المتابعة</p>
+        <div className="tb-auth-choice-list"><button type="button" className="tb-auth-role" onClick={()=>{setAuthMode('signin');setAuthStep('role');setMessage('')}}>تسجيل الدخول <ArrowRight size={18}/></button><button type="button" className="tb-auth-role" onClick={()=>{setAuthMode('signup');setAuthStep('role');setMessage('')}}>التسجيل <ArrowRight size={18}/></button></div>
+      </>:authStep==='role'?<>
+        <button type="button" className="tb-auth-back" onClick={()=>setAuthStep('choice')}>رجوع</button>
+        <h2>{authMode==='signin'?'تسجيل الدخول':'إنشاء حساب جديد'}</h2>
+        <p className="tb-auth-intro">اختر نوع الحساب</p>
+        <div className="tb-auth-role-list">{(authMode==='signin'?[['buyer','الدخول كمشتري'],['merchant','الدخول كتاجر'],['courier','الدخول كمندوب']]:[['buyer','التسجيل كمشتري'],['merchant','التسجيل كتاجر'],['courier','التسجيل كمندوب']]).map(([value,label])=><button type="button" key={value} className="tb-auth-role" onClick={()=>{setRole(value);setAuthStep('form')}}><span>{label}</span><ArrowRight size={18}/></button>)}</div>
+      </>:<>
+        <button type="button" className="tb-auth-back" onClick={()=>setAuthStep('role')}>رجوع لاختيار نوع الحساب</button>
+        <h2>{authMode==='signin'?'تسجيل الدخول':'التسجيل'} · {role==='buyer'?'مشتري':role==='merchant'?'تاجر':'مندوب'}</h2>
+        {authMode==='signup'&&<><input className="tb-field" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="الاسم الكامل"/><select className="tb-field" value={signupGender} onChange={e=>setSignupGender(e.target.value as 'male'|'female'|'')}><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></>}
+        <input className="tb-field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" autoComplete="email"/>
+        <div className="tb-password-wrap"><input className="tb-field" type={showPassword?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="كلمة المرور" autoComplete={authMode==='signin'?'current-password':'new-password'}/><button type="button" className="tb-password-eye" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'إخفاء كلمة المرور':'إظهار كلمة المرور'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
+        {authMode==='signup'&&<div className="tb-password-rules"><span className={password.length>=8?'ok':''}>✓ 8 أحرف على الأقل</span><span className={/[A-Z]/.test(password)?'ok':''}>✓ حرف إنجليزي كبير (اختياري)</span><span className={/[0-9]/.test(password)?'ok':''}>✓ رقم واحد (اختياري)</span></div>}
+        {message&&<p className="tb-muted">{message}</p>}
+        <div className="tb-modal-actions"><button className="tb-primary" disabled={authBusy} onClick={()=>void submitAuth()}>{authBusy?'جارٍ التنفيذ...':authMode==='signin'?'متابعة الدخول':'إنشاء الحساب'}</button></div>
+      </>}
     </section></div>}
   </main>
 }
