@@ -1251,3 +1251,90 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-inventory-form button,.tb-settlement-builder button{
   border-color:rgba(212,175,55,.42)!important;
 }
+
+
+/* Account and product action buttons: shared auth-style shimmer */
+.tb-account-page .tb-account-menu-button,
+.tb-account-page .tb-account-tabs button,
+.tb-account-page .tb-account-shortcuts button,
+.tb-account-page .tb-account-dashboard-link,
+.tb-product-page-footer .tb-rate-button,
+.tb-product-page-footer .tb-add-cart-detail,
+.tb-product-card-actions .tb-add-action{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+}
+.tb-account-page .tb-account-menu-button,
+.tb-account-page .tb-account-tabs button,
+.tb-account-page .tb-account-shortcuts button,
+.tb-account-page .tb-account-dashboard-link{
+  background:linear-gradient(110deg,rgba(35,30,20,.82),rgba(12,12,12,.96) 58%,rgba(50,40,20,.55))!important;
+  border-color:rgba(212,175,55,.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 3px 12px rgba(212,175,55,.06)!important;
+}
+.tb-account-page .tb-account-menu-button:before,
+.tb-account-page .tb-account-tabs button:before,
+.tb-account-page .tb-account-shortcuts button:before,
+.tb-account-page .tb-account-dashboard-link:before,
+.tb-product-page-footer .tb-rate-button:before,
+.tb-product-page-footer .tb-add-cart-detail:before,
+.tb-product-card-actions .tb-add-action:before{
+  content:""!important;
+  position:absolute!important;
+  z-index:2!important;
+  top:-55%!important;
+  bottom:-55%!important;
+  left:-48%!important;
+  width:25%!important;
+  pointer-events:none!important;
+  transform:skewX(-22deg)!important;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent)!important;
+  animation:tb-auth-shine 3.2s ease-in-out infinite!important;
+}
+.tb-account-page .tb-account-menu-button:nth-child(2n):before,
+.tb-account-page .tb-account-tabs button:nth-child(2n):before,
+.tb-account-page .tb-account-shortcuts button:nth-child(2n):before,
+.tb-product-page-footer .tb-add-cart-detail:before{
+  animation-delay:1.1s!important;
+}
+.tb-account-page .tb-account-menu-button>*,
+.tb-account-page .tb-account-tabs button>*,
+.tb-account-page .tb-account-shortcuts button>*,
+.tb-account-page .tb-account-dashboard-link>*,
+.tb-product-page-footer .tb-rate-button,
+.tb-product-page-footer .tb-add-cart-detail{
+  position:relative!important;
+  z-index:3!important;
+}
+.tb-product-page-footer .tb-rate-button{
+  border-color:rgba(242,214,117,.62)!important;
+  background:linear-gradient(115deg,rgba(74,55,12,.5),rgba(20,17,10,.96),rgba(74,55,12,.42))!important;
+  color:#F2D675!important;
+  box-shadow:0 4px 16px rgba(212,175,55,.12),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.tb-product-page-footer .tb-add-cart-detail{
+  background:linear-gradient(120deg,#F2D675 0%,#D4AF37 48%,#A98222 100%)!important;
+  border:1px solid rgba(255,239,174,.75)!important;
+  color:#080808!important;
+  box-shadow:0 5px 20px rgba(212,175,55,.23),inset 0 1px 0 rgba(255,255,255,.48)!important;
+}
+.tb-product-card-actions .tb-add-action{
+  background:linear-gradient(135deg,#F2D675,#D4AF37 55%,#A98222)!important;
+  color:#080808!important;
+  box-shadow:0 3px 13px rgba(212,175,55,.24)!important;
+}
+.tb-product-card-actions .tb-add-action span{position:relative!important;z-index:3!important;color:#080808!important}
+.tb-account-page .tb-account-menu-button.tb-account-signout{
+  background:linear-gradient(110deg,rgba(92,35,28,.35),rgba(25,12,10,.92))!important;
+  border-color:rgba(212,100,78,.24)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .tb-account-page .tb-account-menu-button:before,
+  .tb-account-page .tb-account-tabs button:before,
+  .tb-account-page .tb-account-shortcuts button:before,
+  .tb-account-page .tb-account-dashboard-link:before,
+  .tb-product-page-footer .tb-rate-button:before,
+  .tb-product-page-footer .tb-add-cart-detail:before,
+  .tb-product-card-actions .tb-add-action:before{animation:none!important;display:none!important}
+}
