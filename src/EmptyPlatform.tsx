@@ -642,6 +642,24 @@ export default function EmptyPlatform() {
   },[tickerCycleLength,textAdIndex])
   const storeVisibleProducts=products.filter(product=>!selectedStoreSubcategory?(selectedStoreRoot==='all'||!selectedStoreRoot||product.category_id===selectedStoreRoot||storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)):product.category_id===selectedStoreSubcategory).sort((a,b)=>saleFirst?(Number(Number(b.compare_at_price_jod)>Number(b.price_jod))-Number(Number(a.compare_at_price_jod)>Number(a.price_jod))):0)
 
+  const activeStoreHeroCategory=selectedStoreSubcategory?storeCategories.find(category=>category.id===selectedStoreSubcategory):storeCategories.find(category=>category.id===selectedStoreRoot)
+  const storeHeroTheme=activeStoreHeroCategory?(()=>{
+    const name=(activeStoreHeroCategory.name_ar+' '+(activeStoreHeroCategory.name_en||'')).toLowerCase()
+    const themes:[RegExp,{color:string;image:string}][]=[
+      [/نسائ|women|female|ladies|fashion woman/,{color:'#a94f78',image:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85'}],
+      [/رجال|men|male|menswear/,{color:'#263d59',image:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85'}],
+      [/أطفال|طفل|kids|baby|children/,{color:'#a98a42',image:'https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=1200&q=85'}],
+      [/أحذي|حذاء|shoe|sneaker/,{color:'#76533d',image:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85'}],
+      [/حقائب|شنط|حقيبة|bag|bags/,{color:'#77627d',image:'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1200&q=85'}],
+      [/ساعات|watch/,{color:'#76664b',image:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85'}],
+      [/إلكترون|تقنية|سماعات|electronics|tech/,{color:'#31566d',image:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=85'}],
+      [/عطور|تجميل|مكياج|جمال|beauty|perfume/,{color:'#956477',image:'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1200&q=85'}],
+      [/منزل|مطبخ|أثاث|ديكور|home|kitchen|furniture/,{color:'#596b55',image:'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1200&q=85'}],
+      [/رياضة|sport|fitness/,{color:'#426c5c',image:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1200&q=85'}],
+      [/سيارات|سيارة|car|automotive/,{color:'#59616c',image:'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=85'}]
+    ]
+    return themes.find(([pattern])=>pattern.test(name))?.[1]||{color:'#6b5b3e',image:categoryPhoto(activeStoreHeroCategory.name_ar,0)}
+  })():null
   return <main className="tb-app" dir="rtl">{cartFlyImage&&<div className="tb-cart-fly"><img src={cartFlyImage} alt=""/></div>}
     {(['home','store','trends'] as string[]).includes(activeView)&&<header className={`tb-top ${scrolled?'scrolled':''} ${headerHidden?'is-hidden':''}`}>
       <div className="tb-header-actions">
@@ -683,6 +701,7 @@ export default function EmptyPlatform() {
       {message&&!authOpen&&<p className="tb-muted">{message}</p>}
       </>}
       {activeView==='store'&&<section className="tb-store-page" dir="rtl">
+        {storeHeroTheme&&<div className="tb-store-hero-backdrop" aria-hidden="true" style={{backgroundColor:storeHeroTheme.color,backgroundImage:`linear-gradient(180deg,rgba(8,8,8,.12) 0%,rgba(8,8,8,.18) 34%,rgba(8,8,8,.62) 72%,#080808 100%),linear-gradient(90deg,rgba(8,8,8,.58),rgba(8,8,8,.08) 48%,rgba(8,8,8,.5)),url("${storeHeroTheme.image}")`}}/>}
         <header className="tb-store-heading" aria-label="المتجر"></header>
         <section className="tb-store-categories">{storeCategoriesLoading?<p className="tb-store-loading">جارٍ تحميل الأقسام...</p>:<div className="tb-store-main-grid"><button type="button" className={'tb-store-main-category'+(selectedStoreRoot==='all'?' selected':'')} onClick={()=>{setSelectedStoreRoot('all');setSelectedStoreSubcategory(null)}}><span className="tb-store-category-image tb-store-all-icon"><img src={categoryPhoto('كل المنتجات',0)} alt="كل المنتجات" loading="lazy" decoding="async"/></span><strong>الكل</strong></button>{storeCategories.filter(category=>!category.parent_id).slice().sort((a,b)=>a.sort_order-b.sort_order||(categoryRanking[b.id]??0)-(categoryRanking[a.id]??0)).map((category,index)=>{const fallback=category.image_url||categoryPhoto(category.name_ar,index);return <button type="button" key={category.id} className={'tb-store-main-category'+(selectedStoreRoot===category.id?' selected':'')} onClick={()=>{setSelectedStoreRoot(old=>old===category.id?null:category.id);setSelectedStoreSubcategory(null);setSaleFirst(false)}}><span className="tb-store-category-image"><img src={fallback} alt={category.name_ar} loading="lazy" decoding="async"/></span><strong>{category.name_ar}</strong></button>})}</div>}</section>
         {selectedStoreRoot&&storeCategories.some(category=>category.parent_id===selectedStoreRoot)&&<section className="tb-store-subcategories"><div className="tb-store-subcategory-strip"><button type="button" className={!selectedStoreSubcategory?'selected':''} onClick={()=>setSelectedStoreSubcategory(null)}>الكل</button>{storeCategories.filter(category=>category.parent_id===selectedStoreRoot).map(category=><button type="button" key={category.id} className={selectedStoreSubcategory===category.id?'selected':''} onClick={()=>setSelectedStoreSubcategory(category.id)}>{category.name_ar}</button>)}</div></section>}
