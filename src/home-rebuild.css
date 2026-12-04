@@ -1086,3 +1086,9 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-dashboard-drawer>button span{font-size:20px!important;color:#8e8579!important}
 .tb-dashboard-drawer>button.selected{background:rgba(92,83,70,.42)!important;color:#fff!important;box-shadow:inset -3px 0 #b8aa91!important}
 @keyframes tb-dashboard-drawer-in{from{transform:translateX(100%);opacity:.7}to{transform:translateX(0);opacity:1}}
+
+
+/* Keep the dashboard drawer trigger and close control aligned in the header */
+.tb-dashboard-header>.tb-dashboard-menu-toggle{margin:0!important;flex:0 0 40px!important}
+.tb-dashboard-header>div{flex:1 1 auto!important;min-width:0!important}
+.tb-dashboard-header>button:not(.tb-dashboard-menu-toggle){margin:0!important;flex:0 0 38px!important}
