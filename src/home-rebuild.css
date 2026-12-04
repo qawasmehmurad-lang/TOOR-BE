@@ -1139,3 +1139,24 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-dashboard button{font-family:inherit!important;letter-spacing:0!important}
 .tb-dashboard button:not(.tb-dashboard-menu-toggle){font-size:11px!important;line-height:1.5!important}
 @media(max-width:640px){.tb-card-reviews-dialog{width:100%!important;max-height:86dvh!important}.tb-dashboard-panel{padding:12px!important}.tb-dashboard-stats article{padding:10px!important}}
+
+/* Store hierarchy and account legal information */
+.tb-store-page{display:flex!important;flex-direction:column!important;gap:0!important;padding-top:calc(58px + env(safe-area-inset-top))!important}
+.tb-store-heading{display:none!important}
+.tb-store-subcategories{order:1!important;margin:0 0 10px!important;padding:0 12px!important}
+.tb-store-products{order:2!important;margin:0 0 12px!important;padding:0 12px!important}
+.tb-store-categories{order:3!important;margin:0!important;padding:0 12px!important}
+.tb-store-subcategories h2,.tb-store-products-heading h2,.tb-store-categories h2{margin:0 0 8px!important;font-size:13px!important;line-height:1.5!important}
+.tb-store-products-heading{margin:0 0 9px!important;gap:8px!important}
+.tb-store-products-heading span{font-size:10px!important;color:#aaa196!important;white-space:nowrap!important}
+.tb-store-subcategory-strip{margin-bottom:5px!important}
+.tb-store-main-grid{gap:8px!important}
+.tb-terms-page{padding-top:calc(12px + env(safe-area-inset-top))!important}
+.tb-terms-content{display:grid!important;gap:18px!important;padding:8px 16px calc(28px + env(safe-area-inset-bottom))!important;max-width:760px!important;margin:0 auto!important}
+.tb-terms-content section{padding:0!important;border:0!important;background:transparent!important}
+.tb-terms-content h2{margin:0 0 6px!important;color:#e5ddd1!important;font-size:13px!important;line-height:1.6!important}
+.tb-terms-content p{margin:0!important;color:#aaa196!important;font-size:11px!important;line-height:1.95!important;overflow-wrap:anywhere!important}
+.tb-terms-content>small{color:#81796f!important;font-size:9px!important;line-height:1.8!important}
+/* Remove decorative dashboard frames while preserving clear section separation */
+.tb-dashboard-panel{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.tb-dashboard-row,.tb-dashboard-application,.tb-dashboard-shipment,.tb-dashboard-settlement,.tb-dashboard-review-product,.tb-dashboard-product-row{border:0!important;border-bottom:1px solid rgba(188,177,158,.12)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
