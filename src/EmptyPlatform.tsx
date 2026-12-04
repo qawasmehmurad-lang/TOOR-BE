@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, Video, Megaphone, Flame, LoaderCircle, X, Gift, Eye, EyeOff } from 'lucide-react'
+import { ArrowRight, Bell, Heart, Home, Search, ShoppingBag, Store, Grid2X2, UserRound, Video, Megaphone, Flame, LoaderCircle, X, Gift, Eye, EyeOff } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import './home-rebuild.css'
 const RoleDashboard = lazy(() => import('./RoleDashboard'))
@@ -599,7 +599,36 @@ export default function EmptyPlatform() {
     finally{setAuthBusy(false)}
   }
 
-  const categoryPhoto=(name:string,index:number)=>{const value=name.toLowerCase();const sets:[RegExp,string][]=[[/كل|all|متنوع|تسوق/, 'photo-1441986300917-64674bd600d8'],[/ملابس|أزياء|رجالي|نسائي|fashion|clothing/, 'photo-1483985988355-763728e1935b'],[/أحذية|حذاء|shoe|sneaker/,'photo-1542291026-7eec264c27ff'],[/حقائب|شنط|bag/,'photo-1584917865442-de89df76afd3'],[/ساعات|watch/,'photo-1523275335684-37898b6baf30'],[/إلكترون|تقنية|سماعات|electronics|tech/,'photo-1505740420928-5e560c06d30e'],[/عطور|تجميل|مكياج|beauty|perfume/,'photo-1596462502278-27bfdc403348'],[/منزل|مطبخ|home|kitchen/,'photo-1556911220-bff31c812dba'],[/أطفال|طفل|baby|kids/,'photo-1516627145497-ae6968895b74'],[/رياضة|sport|fitness/,'photo-1517836357463-d25dfeac3438'],[/سيارات|car|automotive/,'photo-1492144534655-ae79c964c9d7']];const match=sets.find(([pattern])=>pattern.test(value));const ids=['photo-1483985988355-763728e1935b','photo-1542291026-7eec264c27ff','photo-1584917865442-de89df76afd3','photo-1523275335684-37898b6baf30','photo-1505740420928-5e560c06d30e'];return 'https://images.unsplash.com/'+(match?.[1]||ids[index%ids.length])+'?auto=format&fit=crop&w=420&q=80'}
+  const categoryPhoto=(name:string,index:number)=>{
+    const value=name.toLowerCase();
+    const photo=(id:string)=>'https://images.unsplash.com/'+id+'?auto=format&fit=crop&w=700&q=85';
+    const rules:[RegExp,string][]=[
+      [/كل|all|متنوع|تسوق/,'photo-1483985988355-763728e1935b'],
+      [/ملابس داخلية.*(نساء|نسائي)|(نساء|نسائي).*ملابس داخلية/,'photo-1539109136881-3be0616acf4b'],
+      [/ملابس داخلية.*(رجال|رجالي)|(رجال|رجالي).*ملابس داخلية/,'photo-1515886657613-9f3515b0c78f'],
+      [/ملابس داخلية.*(أطفال|طفل)|(أطفال|طفل).*ملابس داخلية/,'photo-1516627145497-ae6968895b74'],
+      [/تنانير|تنورة|skirt/,'photo-1539109136881-3be0616acf4b'],
+      [/فساتين|فستان|dress/,'photo-1595777457583-95e059d581b8'],
+      [/نسائ|نساء|محجبات|عبا|جلاب|women|female|ladies/,'photo-1539109136881-3be0616acf4b'],
+      [/رجال|رجالي|menswear|men/,'photo-1515886657613-9f3515b0c78f'],
+      [/أطفال|طفل|kids|baby|children/,'photo-1516627145497-ae6968895b74'],
+      [/أحذي|حذاء|shoe|sneaker/,'photo-1542291026-7eec264c27ff'],
+      [/حقائب|شنط|حقيبة|bag/,'photo-1584917865442-de89df76afd3'],
+      [/ساعات|watch/,'photo-1523275335684-37898b6baf30'],
+      [/إكسسوارات الهواتف|اكسسوارات الهواتف|phone accessories/,'photo-1511707171634-5f897ff02aa9'],
+      [/هواتف|موبايل|آيفون|iphone|phone/,'photo-1592750475338-74b7b21085ab'],
+      [/إلكترون|تقنية|سماعات|electronics|tech/,'photo-1505740420928-5e560c06d30e'],
+      [/عطور|perfume/,'photo-1541643600914-78b084683601'],
+      [/مكياج|تجميل|beauty|cosmetic/,'photo-1596462502278-27bfdc403348'],
+      [/العناية الشخصية|سشوار|إزالة الشعر|hair|personal care/,'photo-1522335789203-aabd1fc54bc9'],
+      [/منزل|مطبخ|أثاث|ديكور|home|kitchen/,'photo-1556911220-bff31c812dba'],
+      [/رياضة|sport|fitness/,'photo-1517836357463-d25dfeac3438'],
+      [/سيارات|سيارة|car|automotive/,'photo-1492144534655-ae79c964c9d7']
+    ];
+    const match=rules.find(([pattern])=>pattern.test(value));
+    const fallback=['photo-1483985988355-763728e1935b','photo-1515886657613-9f3515b0c78f','photo-1516627145497-ae6968895b74','photo-1542291026-7eec264c27ff','photo-1584917865442-de89df76afd3'];
+    return photo(match?.[1]||fallback[index%fallback.length]);
+  }
   const variantColorHex=(name:string)=>({'أسود':'#111111','أبيض':'#f5f2ed','أوف وايت':'#eee9df','عاجي':'#f3ead5','كريمي':'#e8ddc5','رمادي':'#858585','رصاصي':'#55565a','فحمي':'#343434','فضي':'#c0c0c0','أحمر':'#d62828','خمري':'#741b2b','نبيذي':'#722f37','وردي':'#e88eaa','زهري فاتح':'#f4c2d7','مرجاني':'#f08080','برتقالي':'#ed8733','أصفر':'#f0d34e','خردلي':'#c49a24','ذهبي':'#b99a55','أخضر':'#3b8c58','زيتي':'#666b3e','كاكي':'#8b8a62','نعناعي':'#a8d5ba','أزرق':'#2865a6','كحلي':'#182a4b','سماوي':'#78b9d4','أزرق ملكي':'#2447a8','تركواز':'#36a6a6','بنفسجي':'#8052a0','لافندر':'#b7a4d1','بني':'#79513b','شوكولاتة':'#4b2e23','جملي':'#b58b62','بيج':'#c8b99f','بيج فاتح':'#e3d3bd','بيج غامق':'#a68a6a','سكري':'#f4eddc','لون البشرة':'#d5a58c','سالمون':'#fa8072','مشمشي':'#ffbf9b','موف':'#8e789f','ليلكي':'#c8a2c8','جينز':'#4f6f9f','أزرق فاتح':'#8eb8e5','أخضر غامق':'#1f5b3a','بني فاتح':'#a67c52','نحاسي':'#b87333','متعدد الألوان':'#777777','شفاف':'#d8d8d8'} as Record<string,string>)[name]||'#777777'
   const orderStatusLabel=(status:string)=>({placed:'تم استلام الطلب',confirmed:'تم تأكيد الطلب',at_hub:'وصل مركز التجهيز',out_for_delivery:'خرج للتوصيل',delivered:'تم التسليم',cancelled:'ملغي',return_requested:'طلب إرجاع',returned:'تم الإرجاع'} as Record<string,string>)[status]||status
   const applyCoupon=(coupon:Coupon)=>{setAppliedCoupon(coupon);setCouponCardOpen(false);window.scrollTo({top:productsSectionRef.current?.offsetTop||0,behavior:'smooth'})}
@@ -702,9 +731,24 @@ export default function EmptyPlatform() {
       </>}
       {activeView==='store'&&<section className="tb-store-page" dir="rtl">
         {storeHeroTheme&&<div className="tb-store-hero-backdrop" aria-hidden="true" style={{backgroundColor:storeHeroTheme.color,backgroundImage:`linear-gradient(180deg,rgba(8,8,8,.12) 0%,rgba(8,8,8,.18) 34%,rgba(8,8,8,.62) 72%,#080808 100%),linear-gradient(90deg,rgba(8,8,8,.58),rgba(8,8,8,.08) 48%,rgba(8,8,8,.5)),url("${storeHeroTheme.image}")`}}/>}
-        <header className="tb-store-heading" aria-label="المتجر"></header>
-        <section className="tb-store-categories">{storeCategoriesLoading?<p className="tb-store-loading">جارٍ تحميل الأقسام...</p>:<div className="tb-store-main-grid"><button type="button" className={'tb-store-main-category'+(selectedStoreRoot==='all'?' selected':'')} onClick={()=>{setSelectedStoreRoot('all');setSelectedStoreSubcategory(null)}}><span className="tb-store-category-image tb-store-all-icon"><img src={categoryPhoto('كل المنتجات',0)} alt="كل المنتجات" loading="lazy" decoding="async"/></span><strong>الكل</strong></button>{storeCategories.filter(category=>!category.parent_id).slice().sort((a,b)=>a.sort_order-b.sort_order||(categoryRanking[b.id]??0)-(categoryRanking[a.id]??0)).map((category,index)=>{const fallback=categoryPhoto(category.name_ar,index);return <button type="button" key={category.id} className={'tb-store-main-category'+(selectedStoreRoot===category.id?' selected':'')} onClick={()=>{setSelectedStoreRoot(category.id);setSelectedStoreSubcategory(null);setSaleFirst(false)}}><span className="tb-store-category-image"><img src={fallback} alt={category.name_ar} loading="lazy" decoding="async"/></span><strong>{category.name_ar}</strong></button>})}</div>}</section>
-        {selectedStoreRoot&&storeCategories.some(category=>category.parent_id===selectedStoreRoot)&&<section className="tb-store-subcategories"><div className="tb-store-subcategory-strip"><button type="button" className={!selectedStoreSubcategory?'selected':''} onClick={()=>setSelectedStoreSubcategory(null)}>الكل</button>{storeCategories.filter(category=>category.parent_id===selectedStoreRoot).map(category=><button type="button" key={category.id} className={selectedStoreSubcategory===category.id?'selected':''} onClick={()=>setSelectedStoreSubcategory(category.id)}>{category.name_ar}</button>)}</div></section>}
+        <header className="tb-store-heading" aria-label="الفئات"></header>
+        <div className="tb-store-layout">
+          <aside className="tb-store-sidebar" aria-label="الأقسام الرئيسية">
+            <button type="button" className={'tb-store-side-category'+(selectedStoreRoot==='all'?' selected':'')} onClick={()=>{setSelectedStoreRoot('all');setSelectedStoreSubcategory(null)}}><span><img src={categoryPhoto('كل المنتجات',0)} alt=""/></span><strong>الكل</strong></button>
+            {storeCategories.filter(category=>!category.parent_id).slice().sort((a,b)=>a.sort_order-b.sort_order||(categoryRanking[b.id]??0)-(categoryRanking[a.id]??0)).map((category,index)=><button type="button" key={category.id} className={'tb-store-side-category'+(selectedStoreRoot===category.id?' selected':'')} onClick={()=>{setSelectedStoreRoot(category.id);setSelectedStoreSubcategory(null);setSaleFirst(false)}}><span><img src={categoryPhoto(category.name_ar,index)} alt=""/></span><strong>{category.name_ar}</strong></button>)}
+          </aside>
+          <div className="tb-store-category-content">
+            {storeCategoriesLoading?<p className="tb-store-loading">جارٍ تحميل الأقسام...</p>:selectedStoreSubcategory?<>
+              <button type="button" className="tb-store-back-categories" onClick={()=>setSelectedStoreSubcategory(null)}>‹ العودة إلى فئات {storeCategories.find(category=>category.id===selectedStoreRoot)?.name_ar||''}</button>
+              <div className="tb-store-category-hero" style={{'--category-accent':storeHeroTheme?.color||'#d4af37',backgroundImage:`linear-gradient(180deg,rgba(0,0,0,.03) 30%,rgba(0,0,0,.2) 60%,rgba(0,0,0,.82) 100%),url("${categoryPhoto(storeCategories.find(category=>category.id===selectedStoreSubcategory)?.name_ar||'',0)}")`}}><strong>{storeCategories.find(category=>category.id===selectedStoreSubcategory)?.name_ar}</strong></div>
+            </>:<>
+              {selectedStoreRoot!=='all'&&storeHeroTheme&&<div className="tb-store-root-hero" style={{'--category-accent':storeHeroTheme.color,backgroundImage:`linear-gradient(180deg,rgba(0,0,0,.02) 35%,rgba(0,0,0,.72) 100%),url("${categoryPhoto(storeCategories.find(category=>category.id===selectedStoreRoot)?.name_ar||'',0)}")`}}><strong>{storeCategories.find(category=>category.id===selectedStoreRoot)?.name_ar}</strong></div>}
+              <div className="tb-store-subcategory-cards">
+                {selectedStoreRoot==='all'?<div className="tb-store-all-intro">اختر قسماً من القائمة لعرض فئاته</div>:storeCategories.filter(category=>category.parent_id===selectedStoreRoot).map((category,index)=><button type="button" key={category.id} className="tb-store-subcategory-card" onClick={()=>{setSelectedStoreSubcategory(category.id);window.scrollTo({top:0,behavior:'instant'})}}><span><img src={categoryPhoto(category.name_ar,index)} alt={category.name_ar} loading="lazy" decoding="async"/></span><strong>{category.name_ar}</strong></button>)}
+              </div>
+            </>}
+          </div>
+        </div>
         <section className="tb-store-products">
         
           <div className="tb-store-product-grid">{storeVisibleProducts.map(product=>{const image=product.product_images?.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||product.image_url||'';const sale=Number(product.compare_at_price_jod)>Number(product.price_jod);return <article className="tb-store-product" key={product.id} onClick={()=>openProduct(product)}><div className="tb-store-product-image">{image?<img src={responsiveProductImage(image,320)} srcSet={`${responsiveProductImage(image,160)} 160w, ${responsiveProductImage(image,320)} 320w, ${responsiveProductImage(image,480)} 480w`} sizes="24vw" alt={product.name} loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=image;event.currentTarget.removeAttribute("srcset")}}/>:<span>TOOR BE</span>}{sale&&<span className="tb-sale-badge">خصم</span>}<div className="tb-product-card-actions"><button type="button" className={'tb-card-action tb-favorite-action '+(favoriteIds.includes(product.id)?'is-favorite':'')} aria-label="إضافة للمفضلة" onClick={event=>{event.stopPropagation();void toggleFavorite(product.id)}}><Heart size={14} fill={favoriteIds.includes(product.id)?'currentColor':'none'}/></button><button type="button" className="tb-card-action tb-add-action" aria-label="اختيار خيارات المنتج" onClick={event=>{event.stopPropagation();openProduct(product)}}><span>+</span></button></div></div><strong>{product.name}</strong><b>{Number(product.price_jod).toFixed(2)} د.أ</b><button type="button" className="tb-card-reviews tb-store-card-reviews" onClick={event=>{event.stopPropagation();void openCardReviews(product)}} aria-label="عرض تعليقات المنتج"><span className="tb-card-review-summary"><b>★ {(cardReviewCounts[product.id]??(cardReviews[product.id]||[]).length)}</b><span>{(cardReviews[product.id]||[])[0]?.review_text||'لا توجد تعليقات بعد'}</span></span><small>{(cardReviewCounts[product.id]??(cardReviews[product.id]||[]).length)} تعليق · عرض الكل</small></button></article>})}</div>
@@ -714,8 +758,8 @@ export default function EmptyPlatform() {
     </div>
 
     {(['home','store','trends'] as string[]).includes(activeView)&&<nav className="tb-bottom" aria-label="التنقل الرئيسي">
-      <button className={activeView==="home"?"active":""} onClick={()=>setActiveView("home")}><Home/><span>الرئيسية</span></button>
-      <button className={activeView==='store'?'active':''} onClick={()=>{setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}}><Store/><span>المتجر</span></button>
+      <button className={activeView==="home"?"active":""} onClick={()=>setActiveView("home")}><Store/><span>المتجر</span></button>
+      <button className={activeView==='store'?'active':''} onClick={()=>{setSelectedStoreRoot('all');setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}}><Grid2X2/><span>الفئات</span></button>
       <button className={activeView==="trends"?"active":""} onClick={()=>setActiveView("trends")}><Flame className="tb-trends-flame"/><span>TRENDS</span></button>
       <button className={activeView==="cart"?"active":""} onClick={()=>setActiveView("cart")}><ShoppingBag/><span>السلة</span>{cartCount>0&&<small className="tb-cart-count">{cartCount}</small>}</button>
       <button className={activeView==='account'?'active':''} onClick={openAccount}><UserRound/><span>أنا</span></button>
