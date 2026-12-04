@@ -278,6 +278,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const reviewDiscountRequest=async(row:DiscountRequest,publish:boolean)=>{
     const {error}=await client.from('merchant_discount_requests' as any).update({status:publish?'published':'rejected',reviewed_by:userId,reviewed_at:new Date().toISOString(),published_at:publish?new Date().toISOString():null}).eq('id',row.id).eq('status','pending')
     if(error){notify('تعذر تحديث طلب الخصم: '+error.message);return}
+    await client.from('notifications').insert({user_id:row.merchant_id,title:publish?'تم اعتماد طلب الخصم':'تم رفض طلب الخصم',body:publish?'اعتمدت الإدارة طلب الخصم وسيظهر للمستخدمين عبر الرسائل الداخلية.':'لم توافق الإدارة على طلب الخصم.',kind:'merchant_discount_review',data:{discount_request_id:row.id,destination:'store'}})
     if(publish){
       const {data:buyers,error:buyerError}=await client.from('profiles').select('id').eq('role','buyer')
       if(buyerError){notify('تم اعتماد الخصم لكن تعذر تحميل مستلمي الرسائل');void load();return}
