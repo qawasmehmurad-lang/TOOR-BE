@@ -622,27 +622,32 @@ export default function EmptyPlatform() {
   const compareProducts=compareIds.map(id=>compareSnapshots.find(product=>product.id===id)||products.find(product=>product.id===id)).filter((product):product is Product=>Boolean(product))
   useEffect(()=>{if(!supabase||!compareIds.length){setCompareVariantDetails({});return}let alive=true;void supabase.from('product_variants').select('product_id,color,size,option_value').in('product_id',compareIds).then(({data})=>{if(!alive)return;const grouped:Record<string,string[]>={};for(const row of data||[]){const label=[row.color,row.size,row.option_value].filter(Boolean).join(' · ');if(label)(grouped[row.product_id]??=[]).push(label)}setCompareVariantDetails(grouped)});return()=>{alive=false}},[compareIds])
   const [salesTickerProducts,setSalesTickerProducts]=useState<Array<{id:string;name:string;sales:number}>>([])
+  const [discountTickerProducts,setDiscountTickerProducts]=useState<Array<{id:string;name:string;price:number;oldPrice:number}>>([])
   useEffect(()=>{
     if(!supabase)return
     let alive=true
-    const loadSalesTicker=async()=>{
-      const {data,error}=await supabase.rpc('get_trending_product_stats' as any,{p_limit:3} as any)
-      if(error||!Array.isArray(data)||!data.length)return
-      const top=(data as Array<{product_id:string;sales:number}>).filter(row=>Number(row.sales)>0).slice(0,3)
-      if(!top.length){if(alive)setSalesTickerProducts([]);return}
-      const {data:rows}=await supabase.from('products').select('id,name').in('id',top.map(row=>row.product_id))
-      if(!alive)return
-      setSalesTickerProducts(top.map(row=>({id:row.product_id,name:rows?.find(product=>product.id===row.product_id)?.name||'منتج مميز',sales:Number(row.sales)})))
+    const loadTickerData=async()=>{
+      const [{data:stats,error:statsError},{data:discountRows}] = await Promise.all([
+        supabase.rpc('get_trending_product_stats' as any,{p_limit:3} as any),
+        supabase.from('products').select('id,name,price_jod,compare_at_price_jod').eq('status','active').gt('stock_quantity',0).not('compare_at_price_jod','is',null).limit(100)
+      ])
+      if(alive&&!statsError&&Array.isArray(stats)){
+        const top=(stats as Array<{product_id:string;sales:number}>).filter(row=>Number(row.sales)>0).slice(0,3)
+        if(top.length){
+          const {data:rows}=await supabase.from('products').select('id,name').in('id',top.map(row=>row.product_id))
+          if(alive)setSalesTickerProducts(top.map(row=>({id:row.product_id,name:rows?.find(product=>product.id===row.product_id)?.name||'منتج مميز',sales:Number(row.sales)})))
+        }else setSalesTickerProducts([])
+      }
+      if(alive)setDiscountTickerProducts((discountRows||[]).filter(row=>Number(row.compare_at_price_jod)>Number(row.price_jod)).slice(0,12).map(row=>({id:row.id,name:row.name,price:Number(row.price_jod),oldPrice:Number(row.compare_at_price_jod)})))
     }
-    void loadSalesTicker()
-    const timer=window.setInterval(()=>void loadSalesTicker(),24*60*60*1000)
+    void loadTickerData()
+    const timer=window.setInterval(()=>void loadTickerData(),24*60*60*1000)
     return()=>{alive=false;window.clearInterval(timer)}
   },[])
-  const discountedTickerProducts=products.filter(product=>Number(product.compare_at_price_jod)>Number(product.price_jod)).slice(0,12)
   const tickerColumns=[
     [...textAds.map(ad=>({label:'إعلان الإدارة',body:ad.body,kind:'admin'})),...activeCoupons.map(coupon=>({label:'كوبونات الإدارة',body:coupon.title+' · '+coupon.code,kind:'coupon'}))],
     salesTickerProducts.map(product=>({label:'الأكثر مبيعاً',body:product.name+' · '+product.sales+' مبيعة',kind:'sales'})),
-    discountedTickerProducts.map(product=>({label:'خصم التاجر',body:product.name+' · '+Math.round((1-Number(product.price_jod)/Number(product.compare_at_price_jod))*100)+'% خصم',kind:'discount'}))
+    discountTickerProducts.map(product=>({label:'خصم التاجر',body:product.name+' · '+Math.round((1-product.price/product.oldPrice)*100)+'% خصم',kind:'discount'}))
   ].map(column=>column.length?column:[{label:'TOOR BE',body:'تابع أحدث العروض والمنتجات',kind:'empty'}])
   const tickerCycleLength=Math.max(...tickerColumns.map(column=>column.length))
   const storeVisibleProducts=products.filter(product=>!selectedStoreSubcategory?(selectedStoreRoot==='all'||!selectedStoreRoot||product.category_id===selectedStoreRoot||storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)):product.category_id===selectedStoreSubcategory).sort((a,b)=>saleFirst?(Number(Number(b.compare_at_price_jod)>Number(b.price_jod))-Number(Number(a.compare_at_price_jod)>Number(a.price_jod))):0)
