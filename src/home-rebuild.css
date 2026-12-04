@@ -1092,3 +1092,50 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-dashboard-header>.tb-dashboard-menu-toggle{margin:0!important;flex:0 0 40px!important}
 .tb-dashboard-header>div{flex:1 1 auto!important;min-width:0!important}
 .tb-dashboard-header>button:not(.tb-dashboard-menu-toggle){margin:0!important;flex:0 0 38px!important}
+
+
+/* TOOR BE account navigation, review overlays and dashboard typography */
+.tb-address-list-page{position:fixed!important;inset:0!important;z-index:116!important;isolation:isolate!important;overflow-y:auto!important;overscroll-behavior:contain!important;transform:none!important}
+.tb-address-list-page .tb-address-delete-backdrop{position:fixed!important;inset:0!important;z-index:700!important;border-radius:0!important}
+.tb-rating-backdrop{z-index:820!important}
+.tb-card-reviews-backdrop{position:fixed!important;inset:0!important;z-index:810!important;display:grid!important;place-items:center!important;padding:14px!important;background:rgba(0,0,0,.86)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+.tb-card-reviews-dialog{width:min(100%,560px)!important;max-height:min(88dvh,760px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;border:1px solid rgba(188,177,158,.2)!important;border-radius:18px!important;background:linear-gradient(155deg,#29251f 0%,#14120f 54%,#080808 100%)!important;color:#eee8df!important;box-shadow:0 24px 80px #000c!important}
+.tb-card-reviews-dialog>header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:15px 16px!important;border-bottom:1px solid rgba(188,177,158,.13)!important;background:rgba(8,8,8,.42)!important}
+.tb-card-reviews-dialog>header small{color:#a79c8b!important;font-size:9px!important;letter-spacing:.8px!important}
+.tb-card-reviews-dialog>header h2{margin:5px 0!important;font-size:15px!important;line-height:1.5!important}
+.tb-card-reviews-dialog>header span{color:#9f978c!important;font-size:10px!important}
+.tb-card-reviews-dialog>header button{width:36px!important;height:36px!important;flex:0 0 36px!important;display:grid!important;place-items:center!important;border:1px solid rgba(188,177,158,.15)!important;border-radius:10px!important;background:#211e19!important;color:#eee8df!important}
+.tb-card-reviews-list{min-height:120px!important;overflow-y:auto!important;overscroll-behavior:contain!important;touch-action:pan-y!important;padding:12px!important;scrollbar-width:none!important}
+.tb-card-reviews-list::-webkit-scrollbar{display:none!important}
+.tb-card-reviews-list article{margin-bottom:9px!important;padding:12px!important;border:1px solid rgba(188,177,158,.13)!important;border-radius:12px!important;background:rgba(8,8,8,.62)!important}
+.tb-card-reviews-list article>div{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+.tb-card-reviews-list article strong{color:#eee8df!important;font-size:11px!important}
+.tb-card-reviews-list article span{color:#cbb995!important;font-size:12px!important;letter-spacing:1px!important}
+.tb-card-reviews-list article p{margin:8px 0!important;color:#d0c8bd!important;font-size:12px!important;line-height:1.8!important;white-space:pre-wrap!important}
+.tb-card-reviews-list article small{color:#8f887e!important;font-size:9px!important}
+.tb-card-reviews-empty{display:grid!important;min-height:160px!important;place-items:center!important;color:#aaa196!important;font-size:12px!important;text-align:center!important}
+.tb-card-reviews{height:44px!important;margin:6px 0 0!important;padding:5px 8px 15px!important;background:rgba(74,67,56,.2)!important;mask-image:none!important}
+.tb-card-review-summary{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important;white-space:nowrap!important}
+.tb-card-review-summary b{flex:0 0 auto!important;color:#cdbb98!important;font-size:10px!important}
+.tb-card-review-summary>span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;color:#c9c1b6!important;font-size:9px!important}
+.tb-card-reviews>small{font-size:8px!important}
+.tb-store-card-reviews{margin-top:7px!important}
+.tb-dashboard{background:#080808!important;color:#eee8df!important;font-family:inherit!important}
+.tb-dashboard-header{background:linear-gradient(100deg,rgba(51,46,38,.32),rgba(8,8,8,.98))!important;border-bottom:1px solid rgba(188,177,158,.1)!important}
+.tb-dashboard-header h1,.tb-dashboard-header h2,.tb-dashboard-header h3{font-size:17px!important;line-height:1.45!important;font-weight:800!important;letter-spacing:0!important}
+.tb-dashboard-header p,.tb-dashboard-header small{font-size:10px!important;line-height:1.7!important;color:#a9a196!important}
+.tb-dashboard-tabs button{font-size:11px!important;font-weight:650!important;line-height:1.45!important;letter-spacing:0!important}
+.tb-dashboard-panel{background:linear-gradient(150deg,rgba(51,46,38,.3),rgba(15,15,14,.98) 68%)!important;border:1px solid rgba(188,177,158,.15)!important;border-radius:14px!important;box-shadow:0 12px 28px #0005!important}
+.tb-dashboard-panel h2{font-size:14px!important;font-weight:800!important;line-height:1.55!important;margin-bottom:12px!important}
+.tb-dashboard-panel h3,.tb-dashboard-panel h4{font-size:12px!important;font-weight:750!important;line-height:1.55!important;color:#e9e2d8!important}
+.tb-dashboard-panel p,.tb-dashboard-help,.tb-dashboard-empty{font-size:11px!important;line-height:1.8!important;color:#aaa196!important}
+.tb-dashboard-panel label,.tb-dashboard-panel>label{font-size:11px!important;line-height:1.65!important;color:#d1c9bd!important}
+.tb-dashboard-row,.tb-dashboard-application,.tb-dashboard-shipment,.tb-dashboard-settlement,.tb-dashboard-review-product,.tb-dashboard-product-row{border:1px solid rgba(188,177,158,.12)!important;border-radius:11px!important;background:linear-gradient(145deg,rgba(74,67,56,.17),rgba(12,12,11,.8))!important;padding:11px!important;margin:8px 0!important}
+.tb-dashboard-row strong,.tb-dashboard-application strong,.tb-dashboard-shipment strong,.tb-dashboard-settlement strong,.tb-dashboard-review-product strong,.tb-dashboard-product-row strong{font-size:11px!important;line-height:1.6!important;color:#eee8df!important}
+.tb-dashboard-row small,.tb-dashboard-application small,.tb-dashboard-shipment small,.tb-dashboard-settlement small,.tb-dashboard-review-product small,.tb-dashboard-product-row small{font-size:9px!important;line-height:1.7!important;color:#a9a196!important}
+.tb-dashboard-stats article{background:linear-gradient(145deg,rgba(74,67,56,.27),rgba(17,16,14,.95))!important;border:1px solid rgba(188,177,158,.14)!important;border-radius:13px!important}
+.tb-dashboard-stats article strong{font-size:20px!important;font-weight:850!important;color:#f0e9df!important}
+.tb-dashboard-stats article span{font-size:10px!important;line-height:1.5!important;color:#aaa196!important}
+.tb-dashboard button{font-family:inherit!important;letter-spacing:0!important}
+.tb-dashboard button:not(.tb-dashboard-menu-toggle){font-size:11px!important;line-height:1.5!important}
+@media(max-width:640px){.tb-card-reviews-dialog{width:100%!important;max-height:86dvh!important}.tb-dashboard-panel{padding:12px!important}.tb-dashboard-stats article{padding:10px!important}}
