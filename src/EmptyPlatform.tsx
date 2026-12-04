@@ -205,9 +205,19 @@ export default function EmptyPlatform() {
     if(activeView!=='store'||!supabase)return
     let alive=true
     setStoreCategoriesLoading(true)
-    void supabase.from('categories').select('id,parent_id,name_ar,name_en,image_url,sort_order').eq('is_active',true).order('sort_order').then(async ({data,error})=>{
+    void Promise.all([
+      supabase.from('categories').select('id,parent_id,name_ar,name_en,image_url,sort_order').eq('is_active',true).order('sort_order'),
+      supabase.rpc('get_store_category_rankings' as any)
+    ]).then(([categoryResult,rankingResult])=>{
       if(!alive)return
-      if(!error){setStoreCategories((data||[]) as typeof storeCategories);const categoryRows=(data||[]) as typeof storeCategories;const productResult=await supabase!.from('products').select('id,category_id,created_at').eq('status','active');const productRows=productResult.data||[];const productIds=productRows.map(row=>row.id);const [salesResult,reviewResult]=await Promise.all([productIds.length?supabase!.from('order_items').select('product_id,quantity,orders!inner(status,created_at)').in('product_id',productIds).gte('orders.created_at',new Date(Date.now()-30*86400000).toISOString()).not('orders.status','in','(cancelled,returned,return_requested)').limit(6000):Promise.resolve({data:[]}),productIds.length?supabase!.from('product_reviews').select('product_id,rating').in('product_id',productIds).eq('is_approved',true).limit(6000):Promise.resolve({data:[]})]);const ranks:Record<string,number>={};for(const category of categoryRows.filter(item=>!item.parent_id)){const ids=productRows.filter(item=>item.category_id===category.id).map(item=>item.id);const sales=(salesResult.data||[]).filter(item=>ids.includes(item.product_id)).reduce((sum,item)=>sum+Number(item.quantity||0),0);const ratings=(reviewResult.data||[]).filter(item=>ids.includes(item.product_id));const avg=ratings.length?ratings.reduce((sum,item)=>sum+Number(item.rating||0),0)/ratings.length:0;const latest=productRows.filter(item=>ids.includes(item.id)).reduce((max,item)=>Math.max(max,new Date(item.created_at||0).getTime()),0);ranks[category.id]=sales*10+avg*ratings.length*2+ids.length*.1+latest/1e13}setCategoryRanking(ranks)}
+      if(!categoryResult.error)setStoreCategories((categoryResult.data||[]) as typeof storeCategories)
+      const ranks:Record<string,number>={}
+      if(!rankingResult.error&&Array.isArray(rankingResult.data)){
+        for(const row of rankingResult.data as Array<{category_id:string;ranking_score:number}>){
+          ranks[row.category_id]=Number(row.ranking_score||0)
+        }
+      }
+      setCategoryRanking(ranks)
       setStoreCategoriesLoading(false)
     })
     return()=>{alive=false}
