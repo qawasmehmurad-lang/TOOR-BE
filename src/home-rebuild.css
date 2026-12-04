@@ -1052,3 +1052,8 @@ textarea{resize:none!important;max-width:100%!important}
 @media(max-width:360px){.tb-dashboard-category-side-layout{grid-template-columns:96px minmax(0,1fr)}}
 
 .tb-auth-role:before{left:auto!important;right:-45%!important}
+
+.tb-top,.tb-bottom{z-index:150!important}
+.tb-trends-header{display:none!important}
+.tb-variant-options button.selected,.tb-dashboard-size-list button.selected{background:transparent!important;color:#b8aa91!important;font-weight:800!important;box-shadow:none!important}
+.tb-variant-options button.selected{border:0!important}
