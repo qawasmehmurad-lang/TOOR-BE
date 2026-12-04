@@ -297,7 +297,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   }
 
   return <section className="tb-dashboard" dir="rtl">
-    <header className="tb-dashboard-header"><div><small>TOOR BE · مركز التحكم</small><h1>{role==='admin'?'لوحة الإدارة':role==='merchant'?'لوحة التاجر':'لوحة المندوب'}</h1></div><button type="button" onClick={onClose} aria-label="إغلاق"><X size={19}/></button></header>
+    <header className="tb-dashboard-header"><div><h1>{role==='admin'?'لوحة الإدارة':role==='merchant'?'لوحة التاجر':'لوحة المندوب'}</h1></div><button type="button" onClick={onClose} aria-label="إغلاق"><X size={19}/></button></header>
     <nav className="tb-dashboard-tabs">
       {(role==='admin'?[['overview','نظرة عامة'],['applications','طلبات الاعتماد'],['products','مراجعة المنتجات'],['orders','الطلبات'],['support','الدعم'],['settlements','التسويات'],['ads','الإعلانات']]:role==='merchant'?[['orders','الطلبات'],['products','المنتجات'],['settlements','التسويات']]:[['deliveries','الشحنات'],['earnings','الأرباح'],['settlements','التسويات']]).map(([key,label])=><button type="button" key={key} className={tab===key?'selected':''} onClick={()=>setTab(key)}>{label}</button>)}
     </nav>
