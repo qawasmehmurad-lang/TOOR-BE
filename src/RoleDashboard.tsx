@@ -248,7 +248,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
         if(uploadError)throw uploadError
         const {data:publicData}=client.storage.from('ad-media').getPublicUrl(path);video_url=publicData.publicUrl;storage_path=path
       }
-      const safeLinkUrl=videoAd?.link_url&&/^https?:\\/\\//i.test(videoAd.link_url)?videoAd.link_url:'#'
+      const safeLinkUrl=videoAd?.link_url&&/^https?:\/\//i.test(videoAd.link_url)?videoAd.link_url:'#'
       const {error}=await client.from('ad_video_settings').upsert({id:true,video_url,storage_path,is_active:true,link_url:safeLinkUrl,created_by:userId,updated_at:new Date().toISOString()})
       if(error)throw error
       if(videoAd?.storage_path&&storage_path!==videoAd.storage_path)await client.storage.from('ad-media').remove([videoAd.storage_path])
