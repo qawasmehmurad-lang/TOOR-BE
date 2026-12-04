@@ -40,9 +40,9 @@ set sort_order = case
   else sort_order + 3
 end,
 image_url = case
-  when slug = 'women' then 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=85'
-  when slug = 'men' then 'https://images.unsplash.com/photo-1506629905607-d9a3c3b7e6e5?auto=format&fit=crop&w=700&q=85'
-  when slug = 'kids' then 'https://images.unsplash.com/photo-1503919005314-30d93d07d823?auto=format&fit=crop&w=700&q=85'
+  when slug = 'women' then 'https://www.jcrew.com/s7-img-facade/CS510_BK0001_m?crop=0%2C0%2C1560%2C0&hei=1950'
+  when slug = 'men' then 'https://mediterraneancosmos.gr/uploads/files/shopping/category/Men/mediterranean-cosmos-andrika-jeans.jpg'
+  when slug = 'kids' then 'https://media.idkids.fr/media/content/cms/FR/Homepage/PE19/S09_MajOptimismBasicsV2/images/maj.jpg'
   when slug = 'shoes' then 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85'
   when slug = 'bags' then 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=85'
   when slug = 'accessories' then 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=700&q=85'
