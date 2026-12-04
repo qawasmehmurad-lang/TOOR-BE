@@ -8,7 +8,7 @@ set image_url = case
   when slug = 'kids' then 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=900&q=85'
   when slug = 'shoes' then 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85'
   when slug = 'bags' then 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=900&q=85'
-  when slug = 'accessories' then 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=900&q=85'
+  when slug = 'accessories' then 'https://images.pexels.com/photos/29579392/pexels-photo-29579392.jpeg?auto=compress&cs=tinysrgb&w=900'
   when slug in ('perfumes','fragrances') or name_ar ilike '%عطور%' then 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85'
   when slug in ('electronics','home-electronics') or name_ar ilike '%إلكترونيات%' then 'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=900&q=85'
   when slug = 'makeup' or name_ar ilike '%مكياج%' then 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=85'
