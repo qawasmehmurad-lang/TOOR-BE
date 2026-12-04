@@ -128,7 +128,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
         setAvailableCouriers((courierProfileRows.data||[]).map(row=>({id:row.id,full_name:row.full_name||'مندوب',phone:row.phone,city:null})))
          setSettlementStores((storeOptionsRows.data||[]) as Array<{id:string;name:string}>)
          setBuyerAccounts((buyerRows.data||[]) as AvailableBuyer[])
-         if(!settlementStoreId&&(storeOptionsRows.data||[]).length)setSettlementStoreId(storeOptionsRows.data![0].id)
+         if((storeOptionsRows.data||[]).length)setSettlementStoreId(current=>current||storeOptionsRows.data![0].id)
       }else if(role==='merchant'){
         const {data:storeRow}=await client.from('stores').select('id,name,status,commission_percent').eq('owner_id',userId).maybeSingle()
         if(storeRow){
