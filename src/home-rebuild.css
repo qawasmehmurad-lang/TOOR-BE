@@ -1350,3 +1350,80 @@ textarea{resize:none!important;max-width:100%!important}
   content:none!important;
   display:none!important;
 }
+
+
+/* Order progress: completed checks stay green; the active check is repeatedly drawn */
+.tb-order-stage-mark{background:#171717!important;color:#858585!important}
+.tb-order-stage.completed .tb-order-stage-mark{
+  background:#123b25!important;
+  border:1px solid #20b85a!important;
+  color:#20d66b!important;
+}
+.tb-order-stage.active .tb-order-stage-mark{
+  background:#102b1c!important;
+  border:1px solid #20b85a!important;
+  color:#20d66b!important;
+}
+.tb-order-stage-mark svg{width:17px;height:17px;overflow:visible}
+.tb-order-stage-mark svg path{
+  fill:none;stroke:#20d66b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+}
+.tb-order-stage.active .tb-order-stage-mark svg path.tb-order-check-draw{
+  stroke-dasharray:28;
+  stroke-dashoffset:28;
+  animation:tb-order-check-draw 1.65s ease-in-out infinite;
+}
+@keyframes tb-order-check-draw{
+  0%{stroke-dashoffset:28}
+  62%,100%{stroke-dashoffset:0}
+}
+.tb-order-status-chip{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:5px 10px!important;border:1px solid rgba(35,190,91,.55)!important;
+  border-radius:8px!important;background:#176b37!important;color:#fff!important;
+  box-shadow:0 2px 9px rgba(18,120,57,.2)!important;
+}
+
+/* Product-card add control: white sheen starts from the RTL text side */
+.tb-add-action{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+.tb-add-action::after{
+  content:"";position:absolute;inset:-35% -65%;z-index:2;pointer-events:none;
+  background:linear-gradient(105deg,transparent 43%,rgba(255,255,255,0) 47%,rgba(255,255,255,.88) 50%,rgba(255,255,255,0) 53%,transparent 57%);
+  transform:translateX(110%);animation:tb-card-add-sheen 2.8s ease-in-out infinite;
+}
+@keyframes tb-card-add-sheen{
+  0%,14%{transform:translateX(110%)}
+  82%,100%{transform:translateX(-110%)}
+}
+
+/* Put coupon sheen above the gold base so it remains visibly animated */
+.tb-coupon-ticket{
+  background-image:
+    linear-gradient(105deg,transparent 39%,rgba(255,255,255,0) 45%,rgba(255,255,255,.82) 50%,rgba(255,255,255,0) 55%,transparent 61%),
+    linear-gradient(110deg,#a87916 0%,#d4af37 24%,#f5df8a 43%,#d4af37 62%,#b88720 100%)!important;
+  background-size:220% 100%,100% 100%!important;
+  background-position:120% 0,0 0!important;
+  animation:tb-coupon-gold-sheen 4.2s ease-in-out infinite!important;
+}
+@keyframes tb-coupon-gold-sheen{
+  0%,18%{background-position:120% 0,0 0}
+  78%,100%{background-position:-120% 0,0 0}
+}
+.tb-coupon-ticket:nth-of-type(2n){animation-duration:5.1s!important;animation-delay:-1.4s!important}
+.tb-coupon-ticket:nth-of-type(3n){animation-duration:6.2s!important;animation-delay:-3.1s!important}
+.tb-coupon-ticket:nth-of-type(4n){animation-duration:4.7s!important;animation-delay:-2.2s!important}
+
+/* Remove every visible surface around child-category labels */
+.tb-store-subcategories,
+.tb-store-subcategory-strip{
+  background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;
+}
+.tb-store-subcategories button,
+.tb-store-subcategory-strip button{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;outline:0!important;
+}
+.tb-store-subcategories::before,.tb-store-subcategories::after,
+.tb-store-subcategory-strip::before,.tb-store-subcategory-strip::after{
+  content:none!important;display:none!important;
+}
