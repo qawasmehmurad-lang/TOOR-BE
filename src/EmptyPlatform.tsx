@@ -328,11 +328,10 @@ export default function EmptyPlatform() {
     return()=>window.clearTimeout(timer)
   },[banners,bannerIndex])
   useEffect(()=>{
-    if(tickerItems.length===0){setTextAdIndex(0);setTextAdVisible(true);return}
     let hideTimer:number|undefined
-    const showTimer=window.setTimeout(()=>{setTextAdVisible(false);hideTimer=window.setTimeout(()=>{setTextAdIndex(index=>(index+1)%tickerItems.length);setTextAdVisible(true)},260)},3000)
+    const showTimer=window.setTimeout(()=>{setTextAdVisible(false);hideTimer=window.setTimeout(()=>{setTextAdIndex(index=>(index+1)%tickerCycleLength);setTextAdVisible(true)},260)},3000)
     return()=>{window.clearTimeout(showTimer);if(hideTimer!==undefined)window.clearTimeout(hideTimer)}
-  },[tickerItems.length,textAdIndex])
+  },[tickerCycleLength,textAdIndex])
 
   useEffect(()=>{
     const node=sentinel.current
@@ -564,7 +563,7 @@ export default function EmptyPlatform() {
   }
   const openDashboard=()=>{if(!currentUserId||!accountProfile||!['admin','merchant','courier'].includes(accountProfile.role)){setAuthOpen(true);setMessage('سجّل الدخول بالحساب الإداري أو التشغيلي لفتح لوحة التحكم.');return}setActiveView('dashboard')}
   const openStoreFromAd=()=>{setSaleFirst(false);setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}
-  const handleTextAdClick=()=>{const item=tickerItems[textAdIndex];if(item?.kind==='coupon'){setCouponCardOpen(true);return}if(item?.kind==='discount'){setSaleFirst(true);setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'});return}openStoreFromAd()}
+  const handleTextAdClick=()=>{const item=textAds[textAdIndex%Math.max(1,textAds.length)];if(item)openStoreFromAd()}
   const openAccount=()=>{if(activeView==='home'||activeView==='store'||activeView==='trends')accountReturnView.current=activeView;setActiveView('account');if(currentUserId)void loadAccount()}
   const openFavoritesPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض المفضلة.');return}if(activeView==='home'||activeView==='store'||activeView==='trends')accountReturnView.current=activeView;accountSubReturnView.current=activeView==='account'?'account':activeView as 'home'|'store'|'trends';setActiveView('favorites');void loadAccount()}
   const openOrdersPage=()=>{if(!currentUserId){setAuthOpen(true);setMessage('سجّل الدخول لعرض الطلبات.');return}accountSubReturnView.current='account';setActiveView('orders');void loadAccount()}
@@ -639,12 +638,13 @@ export default function EmptyPlatform() {
     const timer=window.setInterval(()=>void loadSalesTicker(),24*60*60*1000)
     return()=>{alive=false;window.clearInterval(timer)}
   },[])
-  const tickerItems=[
-    ...textAds.map(ad=>({label:'إعلان الإدارة',body:ad.body,color:ad.color||'#e8e2d9',kind:'admin'})),
-    ...activeCoupons.map(coupon=>({label:'كوبون فعّال',body:coupon.title+' · '+coupon.code,color:'#e7bd55',kind:'coupon'})),
-    ...salesTickerProducts.map(product=>({label:'الأكثر مبيعاً',body:product.name+' · '+product.sales+' مبيعة',color:'#e8e2d9',kind:'sales'})),
-    ...products.filter(product=>Number(product.compare_at_price_jod)>Number(product.price_jod)).slice(0,6).map(product=>({label:'خصم من التاجر',body:product.name+' · '+Math.round((1-Number(product.price_jod)/Number(product.compare_at_price_jod))*100)+'% خصم',color:'#e7bd55',kind:'discount'}))
-  ]
+  const discountedTickerProducts=products.filter(product=>Number(product.compare_at_price_jod)>Number(product.price_jod)).slice(0,12)
+  const tickerColumns=[
+    [...textAds.map(ad=>({label:'إعلان الإدارة',body:ad.body,kind:'admin'})),...activeCoupons.map(coupon=>({label:'كوبونات الإدارة',body:coupon.title+' · '+coupon.code,kind:'coupon'}))],
+    salesTickerProducts.map(product=>({label:'الأكثر مبيعاً',body:product.name+' · '+product.sales+' مبيعة',kind:'sales'})),
+    discountedTickerProducts.map(product=>({label:'خصم التاجر',body:product.name+' · '+Math.round((1-Number(product.price_jod)/Number(product.compare_at_price_jod))*100)+'% خصم',kind:'discount'}))
+  ].map(column=>column.length?column:[{label:'TOOR BE',body:'تابع أحدث العروض والمنتجات',kind:'empty'}])
+  const tickerCycleLength=Math.max(...tickerColumns.map(column=>column.length))
   const storeVisibleProducts=products.filter(product=>!selectedStoreSubcategory?(selectedStoreRoot==='all'||!selectedStoreRoot||product.category_id===selectedStoreRoot||storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)):product.category_id===selectedStoreSubcategory).sort((a,b)=>saleFirst?(Number(Number(b.compare_at_price_jod)>Number(b.price_jod))-Number(Number(a.compare_at_price_jod)>Number(a.price_jod))):0)
 
   return <main className="tb-app" dir="rtl">
@@ -674,7 +674,7 @@ export default function EmptyPlatform() {
         </div>
         {activeCoupons.length>0&&<button type="button" className={`tb-coupon-gift${giftPosition?" is-dragged":""}`} style={giftPosition?{left:giftPosition.x,top:giftPosition.y}:undefined} aria-label="عرض كوبونات الخصم" onPointerDown={event=>{if(event.pointerType==="mouse"&&event.button!==0)return;const rect=event.currentTarget.getBoundingClientRect();event.currentTarget.setPointerCapture(event.pointerId);giftDragRef.current={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:rect.left,originY:rect.top,dragging:false};suppressGiftClick.current=false;giftLongPressTimer.current=window.setTimeout(()=>{if(giftDragRef.current?.pointerId===event.pointerId)giftDragRef.current.dragging=true},360)}} onPointerMove={event=>{const drag=giftDragRef.current;if(!drag||drag.pointerId!==event.pointerId||!drag.dragging)return;const x=Math.max(4,Math.min(window.innerWidth-42,drag.originX+event.clientX-drag.startX));const y=Math.max(4,Math.min(window.innerHeight-42,drag.originY+event.clientY-drag.startY));setGiftPosition({x,y});suppressGiftClick.current=true}} onPointerUp={event=>{if(giftLongPressTimer.current!==undefined)window.clearTimeout(giftLongPressTimer.current);if(giftDragRef.current?.pointerId===event.pointerId){if(giftDragRef.current.dragging)suppressGiftClick.current=true;giftDragRef.current=null}}} onPointerCancel={()=>{if(giftLongPressTimer.current!==undefined)window.clearTimeout(giftLongPressTimer.current);giftDragRef.current=null;suppressGiftClick.current=true}} onClick={()=>{if(suppressGiftClick.current){suppressGiftClick.current=false;return}setCouponCardOpen(true)}}>🎁</button>}
       </section>
-      {tickerItems.length>0&&<section className="tb-section tb-text-ad" aria-label="الإعلانات الكتابية"><button type="button" className={'tb-text-ad-item'+(textAdVisible?' is-visible':' is-hidden')} onClick={handleTextAdClick} aria-label="فتح الإعلان"><span className="tb-ticker-segment"><strong>{tickerItems[textAdIndex]?.label}</strong>{tickerItems[textAdIndex]?.kind==='sales'&&<span className="tb-ticker-trend">↗ +</span>}{tickerItems[textAdIndex]?.kind==='coupon'&&<Gift size={15}/>}</span><span className="tb-ticker-separator">|</span><span>{tickerItems[textAdIndex]?.body?.replace(/\\s+/g,' ').trim()}</span></button></section>}
+      <section className="tb-section tb-text-ad" aria-label="الإعلانات الكتابية"><div className="tb-text-ad-columns">{tickerColumns.map((column,index)=>{const item=column[textAdIndex%column.length];return <button type="button" key={index} className={'tb-text-ad-column'+(textAdVisible?' is-visible':' is-hidden')} onClick={()=>{if(item.kind==='coupon'){setCouponCardOpen(true);return}if(item.kind==='discount'){setSaleFirst(true);setSelectedStoreRoot(null);setSelectedStoreSubcategory(null);setActiveView('store');window.scrollTo({top:0,behavior:'instant'});return}openStoreFromAd()}}><strong>{item.label}</strong>{item.kind==='sales'&&<span className="tb-ticker-trend">↗ +</span>}<span>{item.body}</span></button>})}</div></section>}
       <section className="tb-section" ref={productsSectionRef}>
         {appliedCoupon&&<div className="tb-applied-coupon"><Gift size={15}/><span>تم تفعيل الكوبون {appliedCoupon.code} · {appliedCoupon.discount_type==='percent'?`${Number(appliedCoupon.discount_value)}% خصم`:`${Number(appliedCoupon.discount_value).toFixed(2)} د.أ خصم`}</span><button onClick={()=>setAppliedCoupon(null)}>إلغاء</button></div>}
         <div className="tb-grid">
