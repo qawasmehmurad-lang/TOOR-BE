@@ -1497,3 +1497,57 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-merchant-logo-picker{display:inline-flex!important;width:fit-content;align-items:center;padding:9px 12px;border:1px solid rgba(212,175,55,.28);border-radius:9px;background:#15120a;color:#e8d18a!important;font-size:11px!important;cursor:pointer}
 .tb-merchant-logo-picker input{display:none!important}
 .tb-merchant-logo-upload>small{font-size:10px;color:#a99f92}
+
+
+/* Store discovery: price/variant filters, recently viewed and comparison */
+.tb-store-filter-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0;margin:0 0 12px;border-top:1px solid rgba(212,175,55,.12);border-bottom:1px solid rgba(212,175,55,.12)}
+.tb-store-filter-bar label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#cdbb83;font-size:10px}
+.tb-store-filter-bar input,.tb-store-filter-bar select{width:100%;min-width:0;height:36px;padding:0 9px;border:1px solid rgba(212,175,55,.2);border-radius:9px;background:#0b0b0b;color:#eee;font:inherit;font-size:11px;outline:none}
+.tb-store-filter-bar button{grid-column:1/-1;justify-self:start;padding:7px 12px;border:1px solid rgba(212,175,55,.28);border-radius:9px;background:#17130a;color:#e8cf80;font-size:10px}
+.tb-store-compare-button{display:block;width:100%;margin:7px 0;padding:7px 8px;border:1px solid rgba(212,175,55,.25);border-radius:8px;background:#17130a;color:#e7cd7b;font-size:10px}
+.tb-compare-toolbar{display:flex;align-items:center;gap:8px;margin:8px 0 12px;padding:9px;border:1px solid rgba(212,175,55,.2);border-radius:10px;background:#0c0c0c;color:#d8c58d;font-size:10px}
+.tb-compare-toolbar span{flex:1}
+.tb-compare-toolbar button{padding:7px 9px;border:1px solid rgba(212,175,55,.24);border-radius:8px;background:#19150b;color:#ead18a;font-size:10px}
+.tb-recent-viewed{margin:16px 0 20px;padding:0 2px}
+.tb-recent-viewed-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tb-recent-viewed-heading strong{font-size:13px;color:#e6d39a}
+.tb-recent-viewed-heading small{font-size:9px;color:#948a77}
+.tb-recent-viewed-strip{display:flex;gap:9px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.tb-recent-viewed-strip::-webkit-scrollbar{display:none}
+.tb-recent-viewed-card{flex:0 0 112px;min-width:0;display:flex;flex-direction:column;gap:5px;padding:7px;border:1px solid rgba(212,175,55,.16);border-radius:10px;background:#101010;color:#eee;text-align:right}
+.tb-recent-viewed-card img,.tb-recent-viewed-card>span{width:100%;aspect-ratio:1;object-fit:contain;border-radius:7px;background:#050505}
+.tb-recent-viewed-card>span{display:grid;place-items:center;color:#b99a4b;font-size:9px}
+.tb-recent-viewed-card strong{font-size:10px;line-height:1.35;min-height:2.7em;overflow:hidden}
+.tb-recent-viewed-card b{font-size:10px;color:#e5c66e}
+.tb-compare-overlay{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:14px;background:rgba(0,0,0,.88)}
+.tb-compare-dialog{width:min(100%,560px);max-height:min(82dvh,720px);overflow:auto;padding:15px;border:1px solid rgba(212,175,55,.32);border-radius:16px;background:#080808;color:#eee;box-shadow:0 20px 70px rgba(0,0,0,.6)}
+.tb-compare-dialog>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;color:#e7cd7b}
+.tb-compare-dialog>header button{border:0;background:transparent;color:#e7cd7b}
+.tb-compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tb-compare-grid article{display:flex;min-width:0;flex-direction:column;gap:7px;padding:8px;border:1px solid rgba(212,175,55,.15);border-radius:10px;background:#111}
+.tb-compare-grid img,.tb-compare-grid article>span{width:100%;aspect-ratio:1;object-fit:contain;background:#050505;border-radius:7px}
+.tb-compare-grid article>span{display:grid;place-items:center;color:#b99a4b;font-size:9px}
+.tb-compare-grid strong{font-size:10px;line-height:1.4;min-height:2.8em}
+.tb-compare-grid b{font-size:11px;color:#e6c56a}
+.tb-compare-grid small{font-size:9px;color:#b6ad9e}
+.tb-compare-grid button,.tb-compare-close{padding:7px;border:1px solid rgba(212,175,55,.25);border-radius:8px;background:#19150b;color:#e7cd7b;font-size:10px}
+.tb-compare-close{width:100%;margin-top:13px}
+@media(max-width:360px){.tb-recent-viewed-card{flex-basis:98px}.tb-compare-dialog{padding:10px}.tb-compare-grid{gap:5px}.tb-compare-grid article{padding:5px}}
+/* Dashboard reporting and stock alerts */
+.tb-dashboard-stock-alerts{display:flex;flex-direction:column;gap:8px}
+.tb-dashboard-stock-alerts article{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid rgba(212,175,55,.15);border-radius:10px;background:#0d0d0d}
+.tb-dashboard-stock-alerts article>div{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.tb-dashboard-stock-alerts article strong{font-size:11px;color:#e7dfd0}
+.tb-dashboard-stock-alerts article small{font-size:9px;color:#a89e8d}
+.tb-stock-warning{flex:0 0 auto;color:#e5c36b;font-size:11px}
+.tb-dashboard-stock-alerts article button{padding:7px 8px;border:1px solid rgba(212,175,55,.22);border-radius:8px;background:#19150b;color:#e8cf80;font-size:9px}
+.tb-dashboard-report-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.tb-dashboard-report-stats article{display:flex;flex-direction:column;gap:5px;padding:11px;border:1px solid rgba(212,175,55,.15);border-radius:10px;background:#0d0d0d}
+.tb-dashboard-report-stats article small{font-size:9px;color:#a99e89}
+.tb-dashboard-report-stats article strong{font-size:15px;color:#e8cd7b}
+.tb-dashboard-report-heading{margin:16px 0 9px;font-size:12px;color:#e5d29a}
+.tb-dashboard-report-chart{height:150px;display:flex;align-items:flex-end;gap:5px;overflow-x:auto;padding:8px 2px 0;border-bottom:1px solid rgba(212,175,55,.2);scrollbar-width:none}
+.tb-dashboard-report-chart::-webkit-scrollbar{display:none}
+.tb-dashboard-report-chart>div{height:100%;min-width:24px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+.tb-dashboard-report-chart i{display:block;width:100%;max-width:26px;min-height:3px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#e8cd7b,#8f6d25)}
+.tb-dashboard-report-chart small{font-size:8px;color:#a89e8d;white-space:nowrap}
