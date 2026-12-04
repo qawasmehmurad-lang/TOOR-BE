@@ -164,11 +164,24 @@ export default function EmptyPlatform() {
       supabase.from('ad_banners').select('id,image_url,title,subtitle,link_url,display_seconds').eq('is_active',true).order('sort_order').then(({data})=>{if(alive)setBanners((data||[]) as Banner[])}),
       supabase.from('ad_video_settings').select('video_url,is_active').eq('id',true).maybeSingle().then(({data})=>{if(alive&&data?.is_active&&data.video_url)setVideoUrl(data.video_url)}),
       supabase.from('platform_settings').select('value').eq('key','home_text_ads').maybeSingle().then(({data})=>{if(alive&&Array.isArray(data?.value)){const ads=(data.value as Array<{body?:string;color?:string}>).filter(ad=>typeof ad.body==='string'&&ad.body.trim()).map(ad=>({body:ad.body||'',color:ad.color||'#e8e2d9'}));setTextAds(ads)}}),
-      supabase.from('coupons').select('id,code,title,description,discount_type,discount_value,scope,minimum_cart_jod,max_discount_jod,expires_at').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('expires_at',new Date().toISOString()).then(({data})=>{if(alive)setActiveCoupons((data||[]) as Coupon[])}),
       supabase.auth.getUser().then(async({data})=>{if(!alive||!data.user)return;setCurrentUserId(data.user.id);const [{data:favorites},{data:cart},{data:profile}]=await Promise.all([supabase!.from('favorites').select('product_id').eq('user_id',data.user.id),supabase!.from('cart_items').select('quantity').eq('user_id',data.user.id),supabase!.from('profiles').select('gender').eq('id',data.user.id).maybeSingle()]);if(alive){setBuyerGender(profile?.gender==='male'||profile?.gender==='female'?profile.gender:null);setFavoriteIds((favorites||[]).map(row=>row.product_id));setCartCount((cart||[]).reduce((sum,row)=>sum+row.quantity,0))}})
     ])
     return()=>{alive=false}
   },[])
+
+  useEffect(()=>{
+    if(!supabase)return
+    let alive=true
+    void supabase.rpc('get_available_coupon_ids' as any).then(async({data,error})=>{
+      if(!alive)return
+      if(error){setActiveCoupons([]);return}
+      const ids=Array.isArray(data)?data.map((row:any)=>row.coupon_id):[]
+      if(!ids.length){setActiveCoupons([]);return}
+      const {data:rows}=await supabase!.from('coupons').select('id,code,title,description,discount_type,discount_value,scope,minimum_cart_jod,max_discount_jod,expires_at').in('id',ids).eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('expires_at',new Date().toISOString())
+      if(alive)setActiveCoupons((rows||[]) as Coupon[])
+    })
+    return()=>{alive=false}
+  },[currentUserId])
 
   useEffect(()=>{
     if(!supabase)return
