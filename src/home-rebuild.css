@@ -885,12 +885,9 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-auth-close{position:absolute;top:12px;left:12px}
 .tb-auth-role-list{display:grid;gap:10px;margin-bottom:16px}
 .tb-auth-role{position:relative;isolation:isolate;overflow:hidden;width:100%;min-height:49px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border:1px solid rgba(188,177,158,.2);border-radius:13px;background:linear-gradient(105deg,#211f1b,#111);color:#eee8df;text-align:right;font-size:13px;font-weight:700}
-.tb-auth-role:before{content:"";position:absolute;z-index:-1;top:-50%;bottom:-50%;left:-45%;width:24%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.68),transparent);animation:tb-auth-shine 2.8s ease-in-out infinite}
-.tb-auth-role:nth-child(2):before{animation-delay:.85s}
-.tb-auth-role:nth-child(3):before{animation-delay:1.65s}
 .tb-auth-role.selected{border-color:rgba(188,177,158,.56);background:linear-gradient(105deg,#393329,#171512)}
 .tb-auth-role svg{transform:rotate(180deg);color:#d4c9b8}
-@keyframes tb-auth-shine{0%,28%{left:-45%;opacity:0}45%{opacity:1}75%,100%{left:125%;opacity:0}}
+45%{opacity:1}75%,100%{left:125%;opacity:0}}
 .tb-password-wrap{position:relative}
 .tb-password-wrap .tb-field{padding-left:66px}
 .tb-password-eye{position:absolute;left:10px;top:50%;transform:translateY(-50%);border:0;border-radius:8px;padding:6px 8px;background:#25221d;color:#ddd3c4;font-size:10px}
@@ -1031,8 +1028,7 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-cart-header{background:#080808!important;background-color:#080808!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .tb-password-rules{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 12px!important}
 .tb-password-rules span{white-space:nowrap!important}
-.tb-auth-role:before{left:auto!important;right:-45%!important;animation-name:tb-auth-shine-reverse!important}
-@keyframes tb-auth-shine-reverse{0%,28%{right:-45%;opacity:0}45%{opacity:1}75%,100%{right:125%;opacity:0}}
+45%{opacity:1}75%,100%{right:125%;opacity:0}}
 .tb-app,.tb-content,.tb-store-page,.tb-trends-page,.tb-account-page,.tb-cart-page{min-height:100dvh!important}
 .tb-store-page,.tb-trends-page,.tb-account-page{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 .tb-account-welcome .tb-account-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
@@ -1051,7 +1047,6 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-dashboard-order-person>span{width:32px;height:32px;flex-basis:32px}
 @media(max-width:360px){.tb-dashboard-category-side-layout{grid-template-columns:96px minmax(0,1fr)}}
 
-.tb-auth-role:before{left:auto!important;right:-45%!important}
 
 .tb-top,.tb-bottom{z-index:150!important}
 .tb-trends-header{display:none!important}
@@ -1253,99 +1248,7 @@ textarea{resize:none!important;max-width:100%!important}
 }
 
 
-/* Account and product action buttons: shared auth-style shimmer */
-.tb-account-page .tb-account-menu-button,
-.tb-account-page .tb-account-tabs button,
-.tb-account-page .tb-account-shortcuts button,
-.tb-account-page .tb-account-dashboard-link,
-.tb-product-page-footer .tb-rate-button,
-.tb-product-page-footer .tb-add-cart-detail,
-.tb-product-card-actions .tb-add-action{
-  position:relative!important;
-  isolation:isolate!important;
-  overflow:hidden!important;
-}
-.tb-account-page .tb-account-menu-button,
-.tb-account-page .tb-account-tabs button,
-.tb-account-page .tb-account-shortcuts button,
-.tb-account-page .tb-account-dashboard-link{
-  background:linear-gradient(110deg,rgba(35,30,20,.82),rgba(12,12,12,.96) 58%,rgba(50,40,20,.55))!important;
-  border-color:rgba(212,175,55,.22)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 3px 12px rgba(212,175,55,.06)!important;
-}
-.tb-account-page .tb-account-menu-button:before,
-.tb-account-page .tb-account-tabs button:before,
-.tb-account-page .tb-account-shortcuts button:before,
-.tb-account-page .tb-account-dashboard-link:before,
-.tb-product-page-footer .tb-rate-button:before,
-.tb-product-page-footer .tb-add-cart-detail:before,
-.tb-product-card-actions .tb-add-action:before{
-  content:""!important;
-  position:absolute!important;
-  z-index:2!important;
-  top:-55%!important;
-  bottom:-55%!important;
-  left:-48%!important;
-  width:25%!important;
-  pointer-events:none!important;
-  transform:skewX(-22deg)!important;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent)!important;
-  animation:tb-auth-shine 3.2s ease-in-out infinite!important;
-}
-.tb-account-page .tb-account-menu-button:nth-child(2n):before,
-.tb-account-page .tb-account-tabs button:nth-child(2n):before,
-.tb-account-page .tb-account-shortcuts button:nth-child(2n):before,
-.tb-product-page-footer .tb-add-cart-detail:before{
-  animation-delay:1.1s!important;
-}
-.tb-account-page .tb-account-menu-button>*,
-.tb-account-page .tb-account-tabs button>*,
-.tb-account-page .tb-account-shortcuts button>*,
-.tb-account-page .tb-account-dashboard-link>*,
-.tb-product-page-footer .tb-rate-button,
-.tb-product-page-footer .tb-add-cart-detail{
-  position:relative!important;
-  z-index:3!important;
-}
-.tb-product-page-footer .tb-rate-button{
-  border-color:rgba(242,214,117,.62)!important;
-  background:linear-gradient(115deg,rgba(74,55,12,.5),rgba(20,17,10,.96),rgba(74,55,12,.42))!important;
-  color:#F2D675!important;
-  box-shadow:0 4px 16px rgba(212,175,55,.12),inset 0 1px 0 rgba(255,255,255,.12)!important;
-}
-.tb-product-page-footer .tb-add-cart-detail{
-  background:linear-gradient(120deg,#F2D675 0%,#D4AF37 48%,#A98222 100%)!important;
-  border:1px solid rgba(255,239,174,.75)!important;
-  color:#080808!important;
-  box-shadow:0 5px 20px rgba(212,175,55,.23),inset 0 1px 0 rgba(255,255,255,.48)!important;
-}
-.tb-product-card-actions .tb-add-action{
-  background:linear-gradient(135deg,#F2D675,#D4AF37 55%,#A98222)!important;
-  color:#080808!important;
-  box-shadow:0 3px 13px rgba(212,175,55,.24)!important;
-}
-.tb-product-card-actions .tb-add-action span{position:relative!important;z-index:3!important;color:#080808!important}
-.tb-account-page .tb-account-menu-button.tb-account-signout{
-  background:linear-gradient(110deg,rgba(92,35,28,.35),rgba(25,12,10,.92))!important;
-  border-color:rgba(212,100,78,.24)!important;
-}
-@media(prefers-reduced-motion:reduce){
-  .tb-account-page .tb-account-menu-button:before,
-  .tb-account-page .tb-account-tabs button:before,
-  .tb-account-page .tb-account-shortcuts button:before,
-  .tb-account-page .tb-account-dashboard-link:before,
-  .tb-product-page-footer .tb-rate-button:before,
-  .tb-product-page-footer .tb-add-cart-detail:before,
-  .tb-product-card-actions .tb-add-action:before{animation:none!important;display:none!important}
-}
-
-
-/* Unified royal-gold controls, white shimmer, selected categories and gold reviews */
-@keyframes tb-platform-white-shimmer{
-  0%,22%{background-position:180% 0;opacity:0}
-  42%{opacity:1}
-  72%,100%{background-position:-80% 0;opacity:0}
-}
+/* Unified royal-gold controls, selected categories and gold reviews */
 /* Authentication: every entry, role, form and submit action */
 .tb-auth-modal button,
 .tb-guest-account button,
@@ -1403,44 +1306,4 @@ textarea{resize:none!important;max-width:100%!important}
 @media(prefers-reduced-motion:reduce){
   .tb-auth-modal button,.tb-guest-account button,
   .tb-app button:not(.tb-bottom button):not(.tb-icon){animation:none!important}
-}
-
-
-/* Continuous white light sweep inside buttons; controls never fade or change layout */
-@keyframes tb-button-inner-light{
-  from{transform:translateX(-220%) skewX(-22deg)}
-  to{transform:translateX(520%) skewX(-22deg)}
-}
-.tb-app button,
-.tb-auth-modal button,
-.tb-guest-account button{
-  position:relative!important;
-  isolation:isolate!important;
-  overflow:hidden!important;
-}
-.tb-app button::after,
-.tb-auth-modal button::after,
-.tb-guest-account button::after{
-  content:""!important;
-  position:absolute!important;
-  z-index:0!important;
-  top:-45%!important;
-  bottom:-45%!important;
-  left:0!important;
-  width:24%!important;
-  pointer-events:none!important;
-  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.08) 22%,rgba(255,255,255,.78) 50%,rgba(255,255,255,.08) 78%,transparent 100%)!important;
-  transform:translateX(-220%) skewX(-22deg);
-  animation:tb-button-inner-light 2.8s linear infinite!important;
-}
-.tb-app button>*,
-.tb-auth-modal button>*,
-.tb-guest-account button>*{
-  position:relative;
-  z-index:1;
-}
-@media(prefers-reduced-motion:reduce){
-  .tb-app button::after,
-  .tb-auth-modal button::after,
-  .tb-guest-account button::after{animation:none!important;display:none!important}
 }
