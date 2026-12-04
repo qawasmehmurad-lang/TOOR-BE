@@ -334,7 +334,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     }).select('id').single()
     if(error||!created){notify('تعذر نسخ المنتج: '+(error?.message||'خطأ'));return}
     if(images?.length){const {error:imageError}=await client.from('product_images').insert(images.map((image,index)=>({product_id:created.id,image_url:image.image_url,alt_text:image.alt_text,sort_order:index})));if(imageError){notify('تم إنشاء النسخة لكن تعذر نسخ الصور: '+imageError.message);void load();return}}
-    if(variants?.length){const {error:variantError}=await client.from('product_variants').insert(variants.map((variant,index)=>({...variant,product_id:created.id,stock_quantity:0,sku:null})));if(variantError){notify('تم نسخ المنتج والصور لكن تعذر نسخ الخيارات: '+variantError.message);void load();return}}
+    if(variants?.length){const {error:variantError}=await client.from('product_variants').insert(variants.map(variant=>({...variant,product_id:created.id,stock_quantity:0,sku:null})));if(variantError){notify('تم نسخ المنتج والصور لكن تعذر نسخ الخيارات: '+variantError.message);void load();return}}
     notify('تم إنشاء نسخة كمسودة بمخزون صفر، أضف مخزونها ثم أرسلها للمراجعة')
     void load()
   }
