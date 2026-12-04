@@ -835,3 +835,13 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-dashboard-row,.tb-dashboard-application,.tb-dashboard-shipment,.tb-dashboard-settlement{min-width:0!important;overflow-wrap:anywhere}
 .tb-dashboard-panel h2{line-height:1.45!important}
 .tb-dashboard-help,.tb-store-heading>span,.tb-trends-header p{display:none!important}
+
+/* Keep dashboard navigation on its own clear rows above scrolling panels */
+.tb-dashboard-header{top:env(safe-area-inset-top)!important;min-height:60px!important}
+.tb-dashboard-tabs{top:calc(env(safe-area-inset-top) + 68px)!important;margin-top:0!important}
+.tb-dashboard-panel{flex:0 0 auto!important;min-width:0!important}
+.tb-dashboard-stats{flex:0 0 auto!important}
+.tb-dashboard-header>button,.tb-account-header>button,.tb-cart-close,.tb-trends-header>button,.tb-product-page-header>.tb-icon,.tb-search-back,.tb-modal>.tb-icon,.tb-rating-close,.tb-coupon-close{
+ display:grid!important;place-items:center!important;align-self:center!important;line-height:1!important;flex:0 0 auto!important
+}
+.tb-dashboard-header>button svg,.tb-account-header>button svg,.tb-cart-close svg,.tb-trends-header>button svg,.tb-product-page-header>.tb-icon svg,.tb-search-back svg,.tb-modal>.tb-icon svg,.tb-rating-close svg,.tb-coupon-close svg{display:block!important;margin:0!important}
