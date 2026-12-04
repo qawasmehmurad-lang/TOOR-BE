@@ -73,7 +73,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     setBusy(true)
     try{
       if(role==='admin'){
-        const [profiles,stores,productCount,orders,merchantPending,courierPending,appsM,appsC,orderRows,reportRows,ads,draftRows,settlementRows,requestRows,bannerRows,videoRow,discountRows,couponRows,activeProductRows,unassignedShipmentRows,approvedCourierRows]=await Promise.all([
+        const [profiles,stores,productCount,orders,merchantPending,courierPending,appsM,appsC,orderRows,reportRows,ads,draftRows,settlementRows,requestRows,bannerRows,videoRow,discountRows,couponRows,activeProductRows,unassignedShipmentRows,courierProfileRows]=await Promise.all([
           client.from('profiles').select('id',{count:'exact',head:true}),
           client.from('stores').select('id',{count:'exact',head:true}),
           client.from('products').select('id',{count:'exact',head:true}),
@@ -94,7 +94,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
           client.from('coupons').select('*').order('created_at',{ascending:false}).limit(100),
           client.from('products').select('id,name,price_jod,store_id').eq('status','active').order('name').limit(500),
           client.from('shipments').select('id,order_id,status,courier_id,orders(order_number,total_jod,buyer_id,addresses(recipient_name,phone,city,area,street,building,latitude,longitude))').is('courier_id',null).not('status','in','(delivered,cancelled)').order('created_at',{ascending:false}).limit(200),
-          client.from('courier_applications').select('user_id,city').eq('status','approved').limit(200)
+          client.from('profiles').select('id,full_name,phone').eq('role','courier').order('full_name').limit(200)
         ])
         setStats([{label:'الحسابات',value:profiles.count||0,icon:'users'},{label:'المتاجر',value:stores.count||0,icon:'store'},{label:'المنتجات',value:productCount.count||0,icon:'package'},{label:'الطلبات',value:orders.count||0,icon:'orders'},{label:'طلبات التجار',value:merchantPending.count||0,icon:'merchant'},{label:'طلبات المناديب',value:courierPending.count||0,icon:'courier'}])
         setMerchantApps((appsM.data||[]) as MerchantApplication[]);setCourierApps((appsC.data||[]) as CourierApplication[])
@@ -108,8 +108,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
         setCoupons((couponRows.data||[]) as unknown as CouponRow[])
         setAllProducts((activeProductRows.data||[]) as typeof allProducts)
         setAdminShipments((unassignedShipmentRows.data||[]) as unknown as AdminShipment[])
-        const courierIds=(approvedCourierRows.data||[]).map(row=>row.user_id)
-        if(courierIds.length){const {data:courierProfiles}=await client.from('profiles').select('id,full_name,phone').in('id',courierIds);const cityById=new Map((approvedCourierRows.data||[]).map(row=>[row.user_id,row.city]));setAvailableCouriers((courierProfiles||[]).map(row=>({id:row.id,full_name:row.full_name||'مندوب',phone:row.phone,city:cityById.get(row.id)||null})))}else setAvailableCouriers([])
+        setAvailableCouriers((courierProfileRows.data||[]).map(row=>({id:row.id,full_name:row.full_name||'مندوب',phone:row.phone,city:null})))
       }else if(role==='merchant'){
         const {data:storeRow}=await client.from('stores').select('id,name,status,commission_percent').eq('owner_id',userId).maybeSingle()
         if(storeRow){
