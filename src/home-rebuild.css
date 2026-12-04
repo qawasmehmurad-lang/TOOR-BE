@@ -887,7 +887,6 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-auth-role{position:relative;isolation:isolate;overflow:hidden;width:100%;min-height:49px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border:1px solid rgba(188,177,158,.2);border-radius:13px;background:linear-gradient(105deg,#211f1b,#111);color:#eee8df;text-align:right;font-size:13px;font-weight:700}
 .tb-auth-role.selected{border-color:rgba(188,177,158,.56);background:linear-gradient(105deg,#393329,#171512)}
 .tb-auth-role svg{transform:rotate(180deg);color:#d4c9b8}
-45%{opacity:1}75%,100%{left:125%;opacity:0}}
 .tb-password-wrap{position:relative}
 .tb-password-wrap .tb-field{padding-left:66px}
 .tb-password-eye{position:absolute;left:10px;top:50%;transform:translateY(-50%);border:0;border-radius:8px;padding:6px 8px;background:#25221d;color:#ddd3c4;font-size:10px}
