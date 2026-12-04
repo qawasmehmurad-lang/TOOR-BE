@@ -1305,3 +1305,27 @@ textarea{resize:none!important;max-width:100%!important}
   .tb-auth-modal button,.tb-guest-account button,
   .tb-app button:not(.tb-bottom button):not(.tb-icon){animation:none!important}
 }
+
+
+/* Royal gold coupon ticket with a soft white moving sheen */
+.tb-coupon-ticket{
+  border:1px solid rgba(122,86,15,.7);
+  background-image:
+    linear-gradient(110deg,#a87916 0%,#d4af37 24%,#f5df8a 43%,#d4af37 62%,#b88720 100%),
+    linear-gradient(105deg,transparent 38%,rgba(255,255,255,0) 44%,rgba(255,255,255,.78) 50%,rgba(255,255,255,0) 56%,transparent 62%);
+  background-size:100% 100%,220% 100%;
+  background-position:0 0,-120% 0;
+  animation:tb-coupon-gold-sheen 4.2s ease-in-out infinite;
+  color:#17130a;
+}
+.tb-coupon-ticket-label{color:#49360c}
+.tb-coupon-ticket strong{color:#17130a}
+.tb-coupon-ticket b{color:#17130a}
+.tb-coupon-ticket small{color:#49360c}
+.tb-coupon-ticket em{border-top-color:rgba(72,49,8,.25);color:#49360c}
+.tb-coupon-ticket em span{color:#17130a}
+@keyframes tb-coupon-gold-sheen{
+  0%,18%{background-position:0 0,-120% 0}
+  78%,100%{background-position:0 0,120% 0}
+}
+@media(prefers-reduced-motion:reduce){.tb-coupon-ticket{animation:none;background-position:0 0,50% 0}}
