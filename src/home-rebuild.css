@@ -1333,3 +1333,20 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-coupon-ticket:nth-of-type(3n){animation-duration:6.2s;animation-delay:-3.1s}
 .tb-coupon-ticket:nth-of-type(4n){animation-duration:4.7s;animation-delay:-2.2s}
 @media(prefers-reduced-motion:reduce){.tb-coupon-ticket{animation:none;background-position:0 0,50% 0}}
+
+
+/* Remove the container behind the store subcategory names */
+.tb-store-subcategories,
+.tb-store-subcategory-strip{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+.tb-store-subcategories::before,
+.tb-store-subcategories::after,
+.tb-store-subcategory-strip::before,
+.tb-store-subcategory-strip::after{
+  content:none!important;
+  display:none!important;
+}
