@@ -549,7 +549,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
       const records:string[][]=isXlsx?await readXlsxRows(file):[]
       if(!isXlsx){
         const source=(await file.text()).replace(/^\uFEFF/,'')
-        const records:string[][]=[]
+        const csvRecords:string[][]=[]
         let row:string[]=[],cell='',quoted=false
         for(let index=0;index<source.length;index++){
           const char=source[index]
@@ -561,12 +561,13 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
           else if(char===','){row.push(cell);cell=''}
           else if(char==='\n'||char==='\r'){
             row.push(cell);cell=''
-            if(row.some(value=>value.trim()))records.push(row)
+            if(row.some(value=>value.trim()))csvRecords.push(row)
             row=[]
             if(char==='\r'&&source[index+1]==='\n')index++
           }else cell+=char
         }
-        if(cell.length||row.length){row.push(cell);if(row.some(value=>value.trim()))records.push(row)}
+        if(cell.length||row.length){row.push(cell);if(row.some(value=>value.trim()))csvRecords.push(row)}
+        records.push(...csvRecords)
       }
       if(records.length<2)throw new Error('الملف لا يحتوي على صفوف منتجات')
       const headers=records[0].map(value=>value.trim().toLowerCase())
