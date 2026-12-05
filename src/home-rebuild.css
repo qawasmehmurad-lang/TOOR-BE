@@ -2015,3 +2015,37 @@ textarea{resize:none!important;max-width:100%!important}
   .tb-store-main-category{height:auto!important;align-self:start!important}
   .tb-store-main-category strong{max-width:76px!important;font-size:10px!important}
 }
+
+
+/* TOOR BE — remove icon containers, label review context, fade banners and tighten home spacing */
+.tb-product-card-actions .tb-card-action,
+.tb-trends-card-actions button,
+.tb-search-card-actions button{
+  width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;outline:0!important;backdrop-filter:none!important;
+}
+.tb-product-card-actions .tb-card-action{color:#e8c765!important}
+.tb-product-card-actions .tb-favorite-action.is-favorite,
+.tb-trends-card-actions button:first-child,
+.tb-search-card-actions button:first-child{color:#e8b0a9!important}
+.tb-product-card-actions .tb-add-action{color:#e8c765!important;font-size:25px!important;font-weight:400!important;line-height:1!important}
+.tb-trends-card-actions button,.tb-search-card-actions button{font-size:22px!important;line-height:1!important}
+.tb-card-review-summary>span{display:block!important;min-width:0!important}
+.tb-trends-comments-track article>small,
+.tb-review-product-name{font-size:9px!important;color:#d5b65e!important;font-weight:600!important}
+.tb-review-product-name{display:block!important;margin:2px 0 4px!important;line-height:1.35!important}
+.tb-trends-comments-track article>small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.tb-content>.tb-section.tb-media-section{margin-top:0!important;margin-bottom:0!important}
+.tb-media-section .tb-banner:after{
+  height:40%!important;
+  background:linear-gradient(180deg,rgba(8,8,8,0) 0%,rgba(8,8,8,.18) 30%,rgba(8,8,8,.62) 72%,#080808 100%)!important;
+}
+.tb-content>.tb-section.tb-home-category-section{
+  margin-top:0!important;margin-bottom:0!important;padding:3px 0 4px!important;
+}
+.tb-home-main-grid{padding-top:1px!important;padding-bottom:2px!important}
+.tb-home-subcategories{margin:0!important;padding-top:0!important;padding-bottom:0!important}
+.tb-home-subcategories .tb-store-subcategory-strip{padding-top:1px!important;padding-bottom:4px!important}
+.tb-content>.tb-section:has(.tb-grid){margin-top:2px!important;margin-bottom:8px!important;padding-top:0!important}
