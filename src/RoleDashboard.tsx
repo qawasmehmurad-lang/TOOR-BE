@@ -340,7 +340,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     finally{setBusy(false)}
   },[client,role,userId,selectedRoot])
 
-  useEffect(()=>{void load()},[load])
+  useEffect(()=>{const timer=window.setTimeout(()=>void load(),0);return()=>window.clearTimeout(timer)},[load])
   useEffect(()=>()=>{if(locationWatchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(locationWatchId)},[locationWatchId])
   const uploadStoreLogo=async()=>{
     if(!store||!storeLogoFile)return
@@ -944,7 +944,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     setProductPerformance((productsReport.data||[]) as ProductPerformance[])
     setReportBusy(false)
   },[client,reportDays,role,store])
-  useEffect(()=>{if(tab==='reports'&&(role==='admin'||store))void loadSalesReport()},[tab,role,store,loadSalesReport])
+  useEffect(()=>{if(tab!=='reports'||!(role==='admin'||store))return;const timer=window.setTimeout(()=>void loadSalesReport(),0);return()=>window.clearTimeout(timer)},[tab,role,store,loadSalesReport])
   const loadProductAudit=async(product:ProductRow)=>{
     setAuditProduct(product);setAuditBusy(true)
     const {data,error}=await client.from('product_change_log' as any).select('id,product_id,actor_role,change_type,before_data,after_data,created_at').eq('product_id',product.id).order('created_at',{ascending:false}).limit(30)
