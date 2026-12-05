@@ -548,13 +548,13 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     if(!editProductHasVariants)changes.stock_quantity=stock
     const invalidVariant=editProductVariants.find(variant=>!Number.isInteger(Number(variant.stock_quantity))||Number(variant.stock_quantity)<0||variant.price_override_jod!==null&&(!Number.isFinite(Number(variant.price_override_jod))||Number(variant.price_override_jod)<=0))
     if(invalidVariant){setEditProductBusy(false);notify('تحقق من سعر ومخزون الخيار '+invalidVariant.option_value);return}
+    const {data,error}=await (client.from('products') as any).update(changes).eq('id',editingProduct.id).eq('store_id',store.id).select('id').maybeSingle()
+    if(error||!data){setEditProductBusy(false);notify('تعذر حفظ تعديلات المنتج: '+(error?.message||'لم يتم تأكيد حفظ المنتج'));return}
     for(const variant of editProductVariants){
       const {error:variantError}=await client.from('product_variants').update({sku:variant.sku?.trim()||null,barcode:variant.barcode?.trim()||null,price_override_jod:variant.price_override_jod===null?null:Number(variant.price_override_jod),stock_quantity:Number(variant.stock_quantity)}).eq('id',variant.id).eq('product_id',editingProduct.id)
-      if(variantError){setEditProductBusy(false);notify('تم تحديث بيانات المنتج الأساسية، لكن تعذر تحديث الخيار '+variant.option_value+': '+variantError.message);void load();return}
+      if(variantError){setEditProductBusy(false);notify('تم حفظ بيانات المنتج الأساسية، لكن تعذر تحديث الخيار '+variant.option_value+': '+variantError.message);void load();return}
     }
-    const {data,error}=await (client.from('products') as any).update(changes).eq('id',editingProduct.id).eq('store_id',store.id).select('id').maybeSingle()
     setEditProductBusy(false)
-    if(error||!data){notify('تعذر حفظ تعديلات المنتج: '+(error?.message||'لم يتم تأكيد حفظ المنتج'));return}
     setEditingProduct(null);notify('تم حفظ تعديلات المنتج بنجاح');void load()
   }
   const prepareProductsCsv=async(file:File)=>{
