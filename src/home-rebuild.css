@@ -2165,3 +2165,30 @@ textarea{resize:none!important;max-width:100%!important}
   background:transparent!important;border:0!important;box-shadow:none!important;color:#E8D7A0!important;
 }
 @media(prefers-reduced-motion:reduce){.tb-app .tb-favorite-action svg,.tb-app .tb-trends-card-actions button:first-child svg,.tb-app .tb-search-card-actions button:first-child svg{animation:none!important}}
+
+
+/* TOOR BE shopping bag action icon — consistent gold shimmer */
+.tb-add-action svg,
+.tb-trends-card-actions button:last-child svg,
+.tb-search-card-actions button:last-child svg,
+.quick-add svg,
+.mr-add-button svg{
+  color:#D4AF37!important;
+  stroke:#F2D675!important;
+  filter:drop-shadow(0 0 3px rgba(212,175,55,.45));
+  animation:tb-shopping-bag-glint 2.8s ease-in-out infinite;
+}
+@keyframes tb-shopping-bag-glint{
+  0%,100%{filter:drop-shadow(0 0 2px rgba(212,175,55,.38)) brightness(1)}
+  45%{filter:drop-shadow(0 0 7px rgba(255,226,128,.9)) brightness(1.38)}
+  70%{filter:drop-shadow(0 0 10px rgba(212,175,55,.65)) brightness(1.16)}
+}
+.tb-trends-card-actions button:last-child,
+.tb-search-card-actions button:last-child,
+.quick-add{
+  color:#D4AF37!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .tb-add-action svg,.tb-trends-card-actions button:last-child svg,
+  .tb-search-card-actions button:last-child svg,.quick-add svg,.mr-add-button svg{animation:none!important}
+}
