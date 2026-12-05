@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Bell, Boxes, Check, ClipboardList, MapPin, Menu, Package, Plus, RefreshCw, Store, Truck, Wallet, X, ImagePlus, Trash2, UserRound } from 'lucide-react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Json } from './lib/database.types'
@@ -100,6 +100,8 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const [customColorHexByName,setCustomColorHexByName]=useState<Record<string,string>>({})
   const [productFiles,setProductFiles]=useState<File[]>([])
   const [showProductForm,setShowProductForm]=useState(false)
+  const [productSaving,setProductSaving]=useState(false)
+  const productSavingRef=useRef(false)
   const [mediaBanners,setMediaBanners]=useState<Array<{id:string;image_url:string;title:string;subtitle:string;link_url:string;display_seconds:number;sort_order:number}>>([])
   const [imageAdFiles,setImageAdFiles]=useState<File[]>([])
   const [mediaBusy,setMediaBusy]=useState(false)
@@ -300,7 +302,9 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const markAdminNotificationRead=async(id:string)=>{
     const now=new Date().toISOString()
     const {error}=await client.from('notifications').update({read_at:now}).eq('id',id).eq('user_id',userId)
-    if(!error)setAdminNotifications(rows=>rows.map(row=>row.id===id?{...row,read_at:now}:row))
+    if(error){notify('تعذر تحديد التنبيه كمقروء: '+error.message);return}
+    setAdminNotifications(rows=>rows.map(row=>row.id===id?{...row,read_at:now}:row))
+    notify('تم تحديد التنبيه كمقروء')
   }
 
   const startCourierLocationSharing=()=>{
@@ -336,47 +340,88 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     notify('تم تحديث حالة تجهيز المنتج');void load()
   }
   const createProduct=async()=>{
+    if(productSavingRef.current)return
     if(!store||!productDraft.name.trim()||!productDraft.price||!productDraft.stock||!productDraft.category_id){notify('أكمل اسم المنتج والسعر والمخزون والتصنيف');return}
     if(!selectedColors.length&&!selectedSizes.length){notify('اختر لوناً واحداً أو مقاساً واحداً على الأقل');return}
     if(clothingCategory&&(!selectedColors.length||!selectedSizes.length)){notify('منتجات الملابس تتطلب اختيار لون ومقاس معاً');return}
     if(productFiles.length>5){notify('الحد الأعلى خمس صور');return}
+    const allowedImageTypes=['image/jpeg','image/png','image/webp','image/avif']
+    const allImageFiles=[...productFiles,...Object.entries(colorImageFiles).filter(([color])=>selectedColors.includes(color)).map(([,file])=>file)]
+    const invalidImage=allImageFiles.find(file=>!allowedImageTypes.includes(file.type)||file.size>10*1024*1024)
+    if(invalidImage){notify(!allowedImageTypes.includes(invalidImage.type)?'صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WEBP أو AVIF':'حجم الصورة يتجاوز الحد المسموح (10 ميجابايت)');return}
     const quantity=Math.max(0,Math.floor(Number(productDraft.stock)))
     if(!Number.isFinite(quantity)||quantity<1||!Number.isFinite(Number(productDraft.price))||Number(productDraft.price)<=0){notify('تحقق من السعر والمخزون');return}
-    const slug=(productDraft.name.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'product')+'-'+Date.now().toString().slice(-6)
     const combinations=selectedCombinations
+    if(!combinations.length){notify('لم يتم إنشاء خيارات للمنتج. اختر اللون والمقاس ثم حاول مجدداً');return}
     const perVariant=combinations.map(option=>{const setting=variantSettings[variantKey(option.color,option.size)];const stock=setting?.stock===''||setting?.stock===undefined?quantity:Math.max(0,Math.floor(Number(setting.stock)));const price=setting?.price?Number(setting.price):null;return {...option,stock,price}})
     if(perVariant.some(option=>!Number.isFinite(option.stock)||option.stock<0||option.price!==null&&(!Number.isFinite(option.price)||option.price<=0))){notify('تحقق من مخزون وسعر كل توليفة');return}
     if(perVariant.every(option=>option.stock===0)){notify('يجب توفير مخزون لتوليفة واحدة على الأقل');return}
-    const merchantMetadata={brand:productDetails.brand.trim()||null,condition:productDetails.condition,origin:productDetails.origin.trim()||null,material:productDetails.material.trim()||null,fit:productDetails.fit,care:productDetails.care.trim()||null,shipping:{weight_g:productDetails.weight_g?Number(productDetails.weight_g):null,length_cm:productDetails.length_cm?Number(productDetails.length_cm):null,width_cm:productDetails.width_cm?Number(productDetails.width_cm):null,height_cm:productDetails.height_cm?Number(productDetails.height_cm):null},size_guide:productDetails.sizeGuide.trim()||null,tags:productDetails.tags.split(',').map(tag=>tag.trim()).filter(Boolean)}
-    const {data:created,error}=await client.from('products').insert({store_id:store.id,category_id:productDraft.category_id,name:productDraft.name.trim(),slug,description:productDraft.description.trim()||null,sku:productDraft.sku.trim()||null,price_jod:Number(productDraft.price),merchant_metadata:merchantMetadata as unknown as Json,stock_quantity:perVariant.reduce((sum,option)=>sum+option.stock,0),target_gender:/(رجالي|رجال|ذكور)/.test(clothingRoot?.name_ar||'')?'male':/(نسائي|ستاتي|نساء|حريمي)/.test(clothingRoot?.name_ar||'')?'female':'unisex',status:'draft'}).select('id').single()
-    if(error||!created){notify('تعذر إضافة المنتج: '+(error?.message||'خطأ غير معروف'));return}
-    const uploaded:string[]=[]
-    const uploadedColorImages:Record<string,string>={}
-    for(const [color,file] of Object.entries(colorImageFiles)){
-      if(!selectedColors.includes(color))continue
-      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-')
-      const path=store.id+'/'+created.id+'/colors/'+Date.now()+'-'+safeName
-      const {error:uploadError}=await client.storage.from('product-media').upload(path,file,{contentType:file.type,upsert:false})
-      if(uploadError){notify('تم إنشاء المسودة لكن تعذر رفع صورة اللون '+color+': '+uploadError.message);return}
-      uploadedColorImages[color]=client.storage.from('product-media').getPublicUrl(path).data.publicUrl
+    productSavingRef.current=true
+    setProductSaving(true)
+    let createdId:string|null=null
+    const uploadedPaths:string[]=[]
+    try{
+      const slug=(productDraft.name.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'product')+'-'+Date.now().toString().slice(-6)
+      const merchantMetadata={brand:productDetails.brand.trim()||null,condition:productDetails.condition,origin:productDetails.origin.trim()||null,material:productDetails.material.trim()||null,fit:productDetails.fit,care:productDetails.care.trim()||null,shipping:{weight_g:productDetails.weight_g?Number(productDetails.weight_g):null,length_cm:productDetails.length_cm?Number(productDetails.length_cm):null,width_cm:productDetails.width_cm?Number(productDetails.width_cm):null,height_cm:productDetails.height_cm?Number(productDetails.height_cm):null},size_guide:productDetails.sizeGuide.trim()||null,tags:productDetails.tags.split(',').map(tag=>tag.trim()).filter(Boolean)}
+      const {data:created,error:createError}=await client.from('products').insert({store_id:store.id,category_id:productDraft.category_id,name:productDraft.name.trim(),slug,description:productDraft.description.trim()||null,sku:productDraft.sku.trim()||null,price_jod:Number(productDraft.price),merchant_metadata:merchantMetadata as unknown as Json,stock_quantity:perVariant.reduce((sum,option)=>sum+option.stock,0),target_gender:/(رجالي|رجال|ذكور)/.test(clothingRoot?.name_ar||'')?'male':/(نسائي|ستاتي|نساء|حريمي)/.test(clothingRoot?.name_ar||'')?'female':'unisex',status:'draft'}).select('id').single()
+      if(createError||!created)throw new Error('تعذر إنشاء المنتج: '+(createError?.message||'لم يتم إرجاع رقم المنتج'))
+      createdId=created.id
+      const uploadImage=async(file:File,path:string)=>{
+        const {data,error}=await client.storage.from('product-media').upload(path,file,{contentType:file.type,upsert:false})
+        if(error)throw new Error('فشل رفع الصورة '+file.name+': '+error.message)
+        if(!data?.path||data.path!==path)throw new Error('لم يتم تأكيد رفع الصورة '+file.name)
+        uploadedPaths.push(path)
+        const publicUrl=client.storage.from('product-media').getPublicUrl(path).data.publicUrl
+        if(!publicUrl||!/^https?:\/\//.test(publicUrl))throw new Error('تعذر إنشاء رابط الصورة '+file.name)
+        return publicUrl
+      }
+      const uploadedColorImages:Record<string,string>={}
+      for(const [color,file] of Object.entries(colorImageFiles)){
+        if(!selectedColors.includes(color))continue
+        const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-')
+        const path=store.id+'/'+createdId+'/colors/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'-'+safeName
+        uploadedColorImages[color]=await uploadImage(file,path)
+      }
+      const uploaded:string[]=[]
+      for(let index=0;index<productFiles.length;index++){
+        const file=productFiles[index]
+        const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-')
+        const path=store.id+'/'+createdId+'/'+Date.now()+'-'+index+'-'+safeName
+        uploaded.push(await uploadImage(file,path))
+      }
+      if(uploaded.length){
+        const {data:imageRows,error:imageError}=await client.from('product_images').insert(uploaded.map((image_url,index)=>({product_id:createdId!,image_url,sort_order:index,alt_text:productDraft.name.trim()}))).select('id,image_url')
+        if(imageError)throw new Error('تم رفع الصور لكن تعذر ربطها بالمنتج: '+imageError.message)
+        if((imageRows||[]).length!==uploaded.length||(imageRows||[]).some(row=>!row.image_url))throw new Error('لم يتم تأكيد حفظ جميع صور المنتج في قاعدة البيانات')
+      }
+      const variants=perVariant.map((option,index)=>({product_id:createdId!,option_name:selectedColors.length&&selectedSizes.length?'اللون والمقاس':selectedColors.length?'اللون':'المقاس',option_value:[option.color,option.size].filter(Boolean).join(' - '),color:option.color,size:option.size,color_hex:COLORS.find(item=>item.name===option.color)?.hex||(option.color?customColorHexByName[option.color]||null:null),image_url:option.color?uploadedColorImages[option.color]||null:null,barcode:variantBarcodePrefix.trim()?variantBarcodePrefix.trim()+'-'+String(index+1).padStart(3,'0'):null,stock_quantity:option.stock,price_override_jod:option.price,sku:productDraft.sku.trim()?productDraft.sku.trim()+'-'+(index+1):null}))
+      const {data:variantRows,error:variantError}=await client.from('product_variants').insert(variants).select('id,color,size,stock_quantity,image_url')
+      if(variantError)throw new Error('تعذر حفظ الألوان والمقاسات: '+variantError.message)
+      if((variantRows||[]).length!==variants.length)throw new Error('لم يتم تأكيد حفظ جميع خيارات المنتج')
+      if(selectedColors.length&&selectedSizes.length&&new Set((variantRows||[]).map(row=>row.color+'::'+row.size)).size!==variants.length)throw new Error('بعض توليفات اللون والمقاس لم تُحفظ كما تم اختيارها')
+      for(const [color,url] of Object.entries(uploadedColorImages)){
+        if(!(variantRows||[]).some(row=>row.color===color&&row.image_url===url))throw new Error('تم رفع صورة اللون '+color+' لكن لم يتم ربطها بخيارات المنتج')
+      }
+      setProductDraft({name:'',sku:'',description:'',price:'',stock:'',category_id:''});setProductDetails({brand:'',condition:'new',origin:'',material:'',fit:'regular',care:'',weight_g:'',length_cm:'',width_cm:'',height_cm:'',sizeGuide:'',tags:''});setVariantBarcodePrefix('');setSelectedColors([]);setSelectedSizes([]);setVariantSettings({});setColorImageFiles({});setCustomColorName('');setCustomColorHex('#777777');setProductFiles([]);setShowProductForm(false)
+      notify('تم إرسال المنتج بنجاح إلى الإدارة للمراجعة، وتم تأكيد حفظ الألوان والمقاسات والصور')
+      void load()
+    }catch(error){
+      const reason=error instanceof Error?error.message:'خطأ غير معروف أثناء حفظ المنتج'
+      let cleanupMessage=''
+      if(uploadedPaths.length){
+        const {error:removeError}=await client.storage.from('product-media').remove(uploadedPaths)
+        if(removeError)cleanupMessage=' وتعذر حذف بعض الصور المرفوعة مؤقتاً: '+removeError.message
+      }
+      if(createdId){
+        const {error:deleteError}=await client.from('products').delete().eq('id',createdId)
+        if(deleteError)cleanupMessage+=' ولم نتمكن من حذف المسودة غير المكتملة ('+createdId+'): '+deleteError.message
+      }
+      notify('فشل إرسال المنتج: '+reason+(cleanupMessage||'')+'؛ لم يتم إرساله للمراجعة')
+      void load()
+    }finally{
+      productSavingRef.current=false
+      setProductSaving(false)
     }
-    for(let index=0;index<productFiles.length;index++){
-      const file=productFiles[index]
-      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-')
-      const path=store.id+'/'+created.id+'/'+Date.now()+'-'+index+'-'+safeName
-      const {error:uploadError}=await client.storage.from('product-media').upload(path,file,{contentType:file.type,upsert:false})
-      if(uploadError){notify('تم إنشاء المسودة لكن تعذر رفع صورة: '+uploadError.message);return}
-      uploaded.push(client.storage.from('product-media').getPublicUrl(path).data.publicUrl)
-    }
-    if(uploaded.length){
-      const {error:imageError}=await client.from('product_images').insert(uploaded.map((image_url,index)=>({product_id:created.id,image_url,sort_order:index,alt_text:productDraft.name.trim()})))
-      if(imageError){notify('تم إنشاء المسودة لكن تعذر حفظ روابط الصور: '+imageError.message);return}
-    }
-    const variants=perVariant.map((option,index)=>({product_id:created.id,option_name:selectedColors.length&&selectedSizes.length?'اللون والمقاس':selectedColors.length?'اللون':'المقاس',option_value:[option.color,option.size].filter(Boolean).join(' - '),color:option.color,size:option.size,color_hex:COLORS.find(item=>item.name===option.color)?.hex||(option.color?customColorHexByName[option.color]||null:null),image_url:option.color?uploadedColorImages[option.color]||null:null,barcode:variantBarcodePrefix.trim()?variantBarcodePrefix.trim()+'-'+String(index+1).padStart(3,'0'):null,stock_quantity:option.stock,price_override_jod:option.price,sku:productDraft.sku.trim()?productDraft.sku.trim()+'-'+(index+1):null}))
-    const {error:variantError}=await client.from('product_variants').insert(variants)
-    if(variantError){notify('تم حفظ المنتج والصور لكن تعذر حفظ الخيارات: '+variantError.message);return}
-    setProductDraft({name:'',sku:'',description:'',price:'',stock:'',category_id:''});setProductDetails({brand:'',condition:'new',origin:'',material:'',fit:'regular',care:'',weight_g:'',length_cm:'',width_cm:'',height_cm:'',sizeGuide:'',tags:''});setVariantBarcodePrefix('');setSelectedColors([]);setSelectedSizes([]);setVariantSettings({});setColorImageFiles({});setCustomColorName('');setCustomColorHex('#777777');setProductFiles([]);setShowProductForm(false)
-    notify('تم إرسال المنتج مع الصور والخيارات إلى الإدارة للمراجعة');void load()
   }
   const reviewProduct=async(product:ProductRow,approve:boolean)=>{
     const {error}=await client.from('products').update({status:approve?'active':'hidden',updated_at:new Date().toISOString()}).eq('id',product.id).eq('status','draft')
@@ -429,7 +474,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   }
   const updateReport=async(id:string,status:string)=>{
     const {error}=await client.from('support_reports').update({status,updated_at:new Date().toISOString(),resolved_at:status==='resolved'?new Date().toISOString():null}).eq('id',id)
-    if(error){notify('تعذر تحديث البلاغ');return}
+    if(error){notify('تعذر تحديث البلاغ: '+error.message);return}
     notify('تم تحديث البلاغ');void load()
   }
 
@@ -597,7 +642,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
         <label className="tb-dashboard-upload"><ImagePlus size={18}/><span>صور المنتج — حتى 5 صور، اختر العدد الذي تريده</span><input type="file" accept="image/*" multiple onChange={e=>{const files=Array.from(e.target.files||[]).filter(file=>file.type.startsWith('image/')).slice(0,5);setProductFiles(files)}}/><small>{productFiles.length} / 5 صور مختارة</small></label>
         {productFiles.length>0&&<div className="tb-dashboard-file-list">{productFiles.map((file,index)=><div key={index}><span>{file.name}</span><button type="button" onClick={()=>setProductFiles(old=>old.filter((_,i)=>i!==index))}><Trash2 size={14}/></button></div>)}</div>}
         <p className="tb-dashboard-help">{clothingCategory?'لأن القسم خاص بالملابس، يجب تحديد لون ومقاس واحد على الأقل.':'يجب تحديد لون أو مقاس واحد على الأقل لكل منتج.'} المنتج سيصل إلى الإدارة كمسودة للمراجعة قبل النشر.</p>
-        <button type="button" className="primary" disabled={!productDraft.category_id||!productDraft.name.trim()} onClick={()=>void createProduct()}>حفظ وإرسال إلى الإدارة</button>
+        <button type="button" className="primary" disabled={productSaving||!productDraft.category_id||!productDraft.name.trim()} onClick={()=>void createProduct()}>{productSaving?'جارٍ حفظ المنتج ورفع الصور...':'حفظ وإرسال إلى الإدارة'}</button>
       </div>}{inventoryProductId&&<div className="tb-dashboard-product-form tb-inventory-form"><strong>إضافة مخزون: {products.find(item=>item.id===inventoryProductId)?.name||'المنتج المحدد'}</strong>{inventoryVariants.length>0&&<>{inventoryVariants.some(variant=>variant.color)&&<label>اللون<select value={inventoryVariants.find(variant=>variant.id===inventoryVariantId)?.color||inventoryVariants.find(variant=>variant.color)?.color||''} onChange={e=>{const next=inventoryVariants.find(variant=>variant.color===e.target.value);if(next)setInventoryVariantId(next.id)}}>{Array.from(new Set(inventoryVariants.map(variant=>variant.color).filter((value):value is string=>Boolean(value)))).map(color=><option key={color} value={color}>{color}</option>)}</select></label>}{inventoryVariants.some(variant=>variant.size)&&<label>المقاس<select value={inventoryVariants.find(variant=>variant.id===inventoryVariantId)?.size||inventoryVariants.find(variant=>variant.size)?.size||''} onChange={e=>{const color=inventoryVariants.find(variant=>variant.id===inventoryVariantId)?.color;const next=inventoryVariants.find(variant=>variant.size===e.target.value&&(!color||variant.color===color));if(next)setInventoryVariantId(next.id)}}>{Array.from(new Set(inventoryVariants.filter(variant=>!inventoryVariants.find(row=>row.id===inventoryVariantId)?.color||variant.color===inventoryVariants.find(row=>row.id===inventoryVariantId)?.color).map(variant=>variant.size).filter((value):value is string=>Boolean(value)))).map(size=><option key={size} value={size}>{size}</option>)}</select></label>}{!inventoryVariants.some(variant=>variant.color||variant.size)&&<label>خيار المنتج<select value={inventoryVariantId} onChange={e=>setInventoryVariantId(e.target.value)}>{inventoryVariants.map(variant=><option key={variant.id} value={variant.id}>{variant.option_value} · المتوفر {variant.stock_quantity}</option>)}</select></label>}<small className="tb-dashboard-help">الخيار المحدد: {inventoryVariants.find(variant=>variant.id===inventoryVariantId)?.option_value} · المتوفر {inventoryVariants.find(variant=>variant.id===inventoryVariantId)?.stock_quantity??0}</small></>}<label>الكمية المراد إضافتها<input type="number" min="1" step="1" value={inventoryQuantity} onChange={e=>setInventoryQuantity(e.target.value)} placeholder="مثال: 20"/></label><div className="tb-dashboard-actions"><button type="button" disabled={inventoryBusy} onClick={()=>void addInventory()}>{inventoryBusy?'جارٍ الحفظ...':'حفظ زيادة المخزون'}</button><button type="button" onClick={()=>{setInventoryProductId('');setInventoryVariants([])}}>إلغاء</button></div></div>}{products.map(product=><article className="tb-dashboard-product-row" key={product.id}><div className="tb-dashboard-product-thumb">{product.product_images?.[0]?.image_url&&<img src={product.product_images[0].image_url} alt="" loading="lazy" decoding="async"/>}</div><div><strong>{product.name}</strong><small>{product.sku||'بدون SKU'} · المخزون {product.stock_quantity}</small><small>{statusText[product.status]||product.status}</small></div><b>{money(product.price_jod)}</b><div className="tb-dashboard-actions compact"><button type="button" onClick={()=>void openInventory(product)}>إضافة مخزون</button><button type="button" onClick={()=>void duplicateProduct(product)}>نسخ المنتج</button>{['active','hidden'].includes(product.status)&&<button type="button" onClick={()=>void toggleProductVisibility(product)}>{product.status==='active'?'إيقاف مؤقت':'إعادة النشر'}</button>}<button type="button" onClick={()=>void loadProductAudit(product)}>سجل التعديلات</button></div></article>)}{!products.length&&<p className="tb-dashboard-empty">لا توجد منتجات لهذا المتجر.</p>}{auditProduct&&<section className="tb-dashboard-panel tb-dashboard-audit"><div className="tb-dashboard-panel-title"><h3>سجل تعديلات: {auditProduct.name}</h3><button type="button" onClick={()=>{setAuditProduct(null);setProductAudit([])}}>إغلاق</button></div>{auditBusy?<p className="tb-dashboard-empty">جارٍ تحميل السجل...</p>:productAudit.length?productAudit.map(row=><article className="tb-dashboard-settlement" key={row.id}><strong>{row.change_type==='price'?'تغيير السعر':row.change_type==='stock'?'تغيير المخزون':row.change_type==='status'?'تغيير حالة المنتج':'تعديل البيانات'}</strong><small>{new Date(row.created_at).toLocaleString('ar-JO')} · {row.actor_role||'مستخدم'}</small><small>قبل: {JSON.stringify(row.before_data||{})}</small><small>بعد: {JSON.stringify(row.after_data||{})}</small></article>):<p className="tb-dashboard-empty">لا توجد تعديلات مسجلة لهذا المنتج.</p>}</section>}</section>}{tab==='discounts'&&<section className="tb-dashboard-panel"><h2><Bell size={17}/> إنشاء خصم لمنتجات متجرك</h2><div className="tb-dashboard-product-form">
         <label>عنوان الخصم<input value={discountDraft.title} onChange={e=>setDiscountDraft(v=>({...v,title:e.target.value}))} placeholder="مثال: تخفيضات الموسم"/></label>
         <div><label>نوع الخصم<select value={discountDraft.discount_type} onChange={e=>setDiscountDraft(v=>({...v,discount_type:e.target.value as 'percent'|'fixed'}))}><option value="percent">نسبة مئوية %</option><option value="fixed">قيمة ثابتة بالدينار</option></select></label><label>قيمة الخصم<input type="number" min="0.01" step="0.01" value={discountDraft.discount_value} onChange={e=>setDiscountDraft(v=>({...v,discount_value:e.target.value}))}/></label></div>
