@@ -1,1 +1,15 @@
 :root{font-family:'DM Sans','Tajawal',Arial,sans-serif;color:#f5f2e9;background:#080808;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;color-scheme:dark}*{box-sizing:border-box}html{min-width:320px;min-height:100%;background:#080808}body{margin:0;min-width:320px;min-height:100vh;background:#080808;color:#f5f2e9}button,input,textarea,select{font:inherit}#root{min-height:100vh;background:#080808;color:#f5f2e9}
+
+/* Merchant catalog variant editor */
+.tb-dashboard-variant-editor{display:grid;gap:10px;margin:12px 0;padding:13px;border:1px solid rgba(212,175,55,.22);border-radius:13px;background:#101010;color:#eee}
+.tb-dashboard-variant-editor>strong{color:#d4af37;font-size:13px}
+.tb-dashboard-variant-editor>small{color:#aaa;font-size:11px;line-height:1.7}
+.tb-dashboard-variant-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(90px,130px));gap:9px;align-items:end;padding:9px 0;border-top:1px solid rgba(212,175,55,.12)}
+.tb-dashboard-variant-row>b{align-self:center;color:#eee;font-size:11px;overflow-wrap:anywhere}
+.tb-dashboard-variant-row label,.tb-dashboard-custom-color{display:grid;gap:5px;color:#c9b77b;font-size:10px}
+.tb-dashboard-variant-row input,.tb-dashboard-custom-color input{width:100%;min-width:0;box-sizing:border-box;background:#080808!important;color:#eee!important;border:1px solid rgba(212,175,55,.24)!important;border-radius:8px;padding:8px;font-size:12px}
+.tb-dashboard-custom-color{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tb-dashboard-custom-color input:first-child{flex:1}
+.tb-dashboard-custom-color input[type=color]{width:42px;height:36px;padding:3px}
+.tb-dashboard-custom-color button{border:1px solid rgba(212,175,55,.4);border-radius:8px;background:#17130a;color:#d4af37;padding:8px 10px;font-size:11px}
+@media(max-width:480px){.tb-dashboard-variant-row{grid-template-columns:1fr 1fr}.tb-dashboard-variant-row>b{grid-column:1/-1}.tb-dashboard-custom-color{flex-wrap:wrap}}
