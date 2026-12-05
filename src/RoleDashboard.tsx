@@ -193,9 +193,10 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     setStoreLogoBusy(true)
     const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg'
     const path=`${userId}/${store.id}/${Date.now()}.${extension}`
-    const {error:uploadError}=await client.storage.from('merchant-logos').upload(path,file,{contentType:file.type,upsert:false})
-    if(uploadError){setStoreLogoBusy(false);notify('تعذر رفع شعار المتجر: '+uploadError.message);return}
+    const {data:uploadData,error:uploadError}=await client.storage.from('merchant-logos').upload(path,file,{contentType:file.type,upsert:false})
+    if(uploadError||uploadData?.path!==path){setStoreLogoBusy(false);notify('تعذر تأكيد رفع شعار المتجر: '+(uploadError?.message||'لم يتم تأكيد مسار الملف'));return}
     const logoUrl=client.storage.from('merchant-logos').getPublicUrl(path).data.publicUrl
+    if(!logoUrl){setStoreLogoBusy(false);notify('تم رفع الشعار لكن تعذر إنشاء رابط عرضه');return}
     const {error:updateError}=await client.from('stores').update({logo_url:logoUrl,updated_at:new Date().toISOString()}).eq('id',store.id).eq('owner_id',userId)
     setStoreLogoBusy(false)
     if(updateError){notify('تم رفع الصورة لكن تعذر ربطها بالمتجر: '+updateError.message);return}
@@ -237,9 +238,11 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
       for(let index=0;index<imageAdFiles.length;index++){
         const file=imageAdFiles[index],extension=file.name.split('.').pop()?.toLowerCase()||'jpg'
         const path=`banners/${userId}/${Date.now()}-${index}.${extension}`
-        const {error:uploadError}=await client.storage.from('ad-media').upload(path,file,{upsert:false,contentType:file.type})
+        const {data:uploadData,error:uploadError}=await client.storage.from('ad-media').upload(path,file,{upsert:false,contentType:file.type})
         if(uploadError)throw uploadError
+        if(uploadData?.path!==path)throw new Error('لم يتم تأكيد رفع الصورة الإعلانية '+file.name)
         const {data:publicData}=client.storage.from('ad-media').getPublicUrl(path)
+        if(!publicData.publicUrl)throw new Error('تعذر إنشاء رابط الصورة الإعلانية '+file.name)
         uploaded.push({image_url:publicData.publicUrl,title:'',subtitle:'',link_url:'',display_seconds:4,sort_order:mediaBanners.length+index,created_by:userId})
       }
       const {data,error}=await client.from('ad_banners').insert(uploaded).select('id,image_url,title,subtitle,link_url,display_seconds,sort_order')
@@ -254,8 +257,9 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     if(error){notify('تعذر حذف الإعلان: '+error.message);return}
     const marker='/storage/v1/object/public/ad-media/'
     const path=item.image_url.includes(marker)?decodeURIComponent(item.image_url.split(marker)[1].split('?')[0]):''
-    if(path)await client.storage.from('ad-media').remove([path])
-    setMediaBanners(old=>old.filter(row=>row.id!==item.id));notify('تم حذف الإعلان المصور')
+    let storageWarning=''
+    if(path){const {error:storageError}=await client.storage.from('ad-media').remove([path]);if(storageError)storageWarning='، لكن تعذر حذف ملف الصورة من التخزين: '+storageError.message}
+    setMediaBanners(old=>old.filter(row=>row.id!==item.id));notify('تم حذف الإعلان المصور'+storageWarning)
   }
   const openInventory=async(product:ProductRow)=>{
     setInventoryProductId(product.id);setInventoryQuantity('');setInventoryVariantId('');setInventoryVariants([])
@@ -275,10 +279,11 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   }
   const duplicateProduct=async(product:ProductRow)=>{
     if(!store)return
-    const [{data:images},{data:variants}]=await Promise.all([
+    const [{data:images,error:imageLoadError},{data:variants,error:variantLoadError}]=await Promise.all([
       client.from('product_images').select('image_url,alt_text,sort_order').eq('product_id',product.id).order('sort_order'),
       client.from('product_variants').select('option_name,option_value,color,size').eq('product_id',product.id)
     ])
+    if(imageLoadError||variantLoadError){notify('تعذر تحميل صور أو خيارات المنتج لنسخه: '+(imageLoadError?.message||variantLoadError?.message));return}
     const {data:created,error}=await client.from('products').insert({
       store_id:store.id,category_id:product.category_id,name:product.name+' (نسخة)',
       slug:(product.name.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').slice(0,38)||'product')+'-'+Date.now().toString().slice(-7),
@@ -444,7 +449,8 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const reviewDiscountRequest=async(row:DiscountRequest,publish:boolean)=>{
     const {error}=await client.from('merchant_discount_requests' as any).update({status:publish?'published':'rejected',reviewed_by:userId,reviewed_at:new Date().toISOString(),published_at:publish?new Date().toISOString():null}).eq('id',row.id).eq('status','pending')
     if(error){notify('تعذر تحديث طلب الخصم: '+error.message);return}
-    await client.from('notifications').insert({user_id:row.merchant_id,title:publish?'تم اعتماد طلب الخصم':'تم رفض طلب الخصم',body:publish?'اعتمدت الإدارة طلب الخصم وسيظهر للمستخدمين عبر الرسائل الداخلية.':'لم توافق الإدارة على طلب الخصم.',kind:'merchant_discount_review',data:{discount_request_id:row.id,destination:'store'}})
+    const {error:merchantNoticeError}=await client.from('notifications').insert({user_id:row.merchant_id,title:publish?'تم اعتماد طلب الخصم':'تم رفض طلب الخصم',body:publish?'اعتمدت الإدارة طلب الخصم وسيظهر للمستخدمين عبر الرسائل الداخلية.':'لم توافق الإدارة على طلب الخصم.',kind:'merchant_discount_review',data:{discount_request_id:row.id,destination:'store'}})
+    if(merchantNoticeError)notify('تم تحديث طلب الخصم، لكن تعذر إرسال إشعار للتاجر: '+merchantNoticeError.message)
     if(publish){
       const {data:buyers,error:buyerError}=await client.from('profiles').select('id').eq('role','buyer')
       if(buyerError){notify('تم اعتماد الخصم لكن تعذر تحميل مستلمي الرسائل');void load();return}
