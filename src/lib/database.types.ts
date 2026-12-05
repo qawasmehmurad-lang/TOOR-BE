@@ -1338,7 +1338,6 @@ export type Database = {
           image_url: string | null
           option_name: string
           option_value: string
-          price_override_jod?: number | null
           price_override_jod: number | null
           product_id: string
           size: string | null
@@ -1354,6 +1353,7 @@ export type Database = {
           image_url?: string | null
           option_name: string
           option_value: string
+          price_override_jod?: number | null
           product_id: string
           size?: string | null
           sku?: string | null
@@ -1361,11 +1361,14 @@ export type Database = {
           stock_quantity?: number
         }
         Update: {
+          barcode?: string | null
           color?: string | null
+          color_hex?: string | null
           id?: string
           image_url?: string | null
           option_name?: string
           option_value?: string
+          price_override_jod?: number | null
           product_id?: string
           size?: string | null
           sku?: string | null
