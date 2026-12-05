@@ -384,7 +384,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     const metadata={...previous,attributes:editProductAttributes.filter(item=>item.name.trim()&&item.value.trim()).map(item=>({name:item.name.trim(),value:item.value.trim()}))}
     const changes:{name:string;sku:string|null;description:string|null;price_jod:number;category_id:string;merchant_metadata:Json;updated_at:string;stock_quantity?:number}={name:editProductDraft.name.trim(),sku:editProductDraft.sku.trim()||null,description:editProductDraft.description.trim()||null,price_jod:price,category_id:editProductDraft.category_id,merchant_metadata:metadata as unknown as Json,updated_at:new Date().toISOString()}
     if(!editProductHasVariants)changes.stock_quantity=stock
-    const {data,error}=await client.from('products').update(changes).eq('id',editingProduct.id).eq('store_id',store.id).select('id').maybeSingle()
+    const {data,error}=await (client.from('products') as any).update(changes).eq('id',editingProduct.id).eq('store_id',store.id).select('id').maybeSingle()
     setEditProductBusy(false)
     if(error||!data){notify('تعذر حفظ تعديلات المنتج: '+(error?.message||'لم يتم تأكيد حفظ المنتج'));return}
     setEditingProduct(null);notify('تم حفظ تعديلات المنتج بنجاح');void load()
