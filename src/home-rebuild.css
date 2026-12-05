@@ -2049,3 +2049,119 @@ textarea{resize:none!important;max-width:100%!important}
 .tb-home-subcategories{margin:0!important;padding-top:0!important;padding-bottom:0!important}
 .tb-home-subcategories .tb-store-subcategory-strip{padding-top:1px!important;padding-bottom:4px!important}
 .tb-content>.tb-section:has(.tb-grid){margin-top:2px!important;margin-bottom:8px!important;padding-top:0!important}
+
+
+/* TOOR BE refinement: gold favorites, glass store actions, opaque account, auth, trends and banner fade */
+@keyframes tb-heart-gold-shimmer{
+  0%,100%{filter:drop-shadow(0 0 2px rgba(212,175,55,.38)) brightness(1)}
+  45%{filter:drop-shadow(0 0 5px rgba(255,226,128,.95)) brightness(1.45)}
+  70%{filter:drop-shadow(0 0 9px rgba(212,175,55,.72)) brightness(1.18)}
+}
+.tb-app .tb-favorite-action,
+.tb-app .tb-trends-card-actions button:first-child,
+.tb-app .tb-search-card-actions button:first-child{color:#D4AF37!important}
+.tb-app .tb-favorite-action.is-favorite svg,
+.tb-app .tb-trends-card-actions button:first-child svg[fill="currentColor"],
+.tb-app .tb-search-card-actions button:first-child svg[fill="currentColor"]{
+  fill:#D4AF37!important;stroke:#F8E7A2!important;
+  animation:tb-heart-gold-shimmer 2.4s ease-in-out infinite;
+}
+.tb-app .tb-favorite-action svg[fill="currentColor"]{
+  fill:#D4AF37!important;stroke:#F8E7A2!important;
+  animation:tb-heart-gold-shimmer 2.4s ease-in-out infinite;
+}
+
+/* The glass tray is limited to product actions inside the Store page */
+.tb-store-page .tb-store-product-image .tb-product-card-actions,
+.tb-store-page .tb-store-product-image .tb-trends-card-actions{
+  display:flex!important;align-items:center!important;gap:7px!important;
+  padding:5px!important;border:1px solid rgba(238,220,160,.32)!important;
+  border-radius:15px!important;
+  background:rgba(12,12,12,.34)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(145%)!important;
+  backdrop-filter:blur(16px) saturate(145%)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.tb-store-page .tb-store-product-image .tb-product-card-actions .tb-card-action,
+.tb-store-page .tb-store-product-image .tb-trends-card-actions button{
+  width:27px!important;height:27px!important;border:0!important;
+  border-radius:50%!important;background:transparent!important;box-shadow:none!important;
+}
+
+/* Force a visible fade over every current and future home banner image */
+.tb-media-section .tb-banner{isolation:isolate!important;position:relative!important;overflow:hidden!important}
+.tb-media-section .tb-banner>a{position:relative!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important}
+.tb-media-section .tb-banner img{position:relative!important;z-index:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+.tb-media-section .tb-banner:after{
+  content:""!important;display:block!important;position:absolute!important;z-index:2!important;
+  inset:auto 0 0!important;height:46%!important;pointer-events:none!important;
+  background:linear-gradient(180deg,rgba(8,8,8,0) 0%,rgba(8,8,8,.12) 22%,rgba(8,8,8,.55) 68%,#080808 100%)!important;
+}
+
+/* Account surfaces: opaque black with refined charcoal controls */
+.tb-account-page,.tb-account-settings-page,.tb-shortcut-page{
+  background:#080808!important;color:#F2EAD8!important;
+}
+.tb-account-page .tb-account-welcome,.tb-account-page .tb-account-panel,
+.tb-account-page .tb-account-menu,.tb-account-page .tb-guest-account,
+.tb-account-settings-page .tb-account-panel{
+  background:#0B0B0B!important;border-color:rgba(212,175,55,.16)!important;
+}
+.tb-account-page .tb-account-menu-button,
+.tb-account-page .tb-guest-account>button,
+.tb-account-settings-page button:not(.tb-account-header button){
+  background:linear-gradient(145deg,#242424,#171717)!important;
+  color:#E8E1D4!important;border:1px solid rgba(212,175,55,.19)!important;
+  border-radius:13px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+  min-height:43px!important;
+}
+.tb-account-page .tb-account-menu-button:active,
+.tb-account-settings-page button:active{border-color:rgba(212,175,55,.55)!important}
+
+/* Cleaner centered authentication with a black/gold hierarchy */
+.tb-modal-backdrop:has(.tb-auth-modal){background:rgba(0,0,0,.86)!important;backdrop-filter:blur(8px)!important}
+.tb-auth-modal{
+  width:min(100%,420px)!important;max-height:calc(100dvh - 28px)!important;
+  padding:30px 22px 22px!important;border:1px solid rgba(212,175,55,.24)!important;
+  border-radius:22px!important;background:linear-gradient(160deg,#171717 0%,#0B0B0B 58%,#050505 100%)!important;
+  box-shadow:0 24px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+.tb-auth-modal h2{color:#F2D675!important;font-size:19px!important;font-weight:800!important;letter-spacing:.1px!important}
+.tb-auth-modal .tb-auth-intro{color:#AAA39A!important;font-size:12px!important;line-height:1.8!important}
+.tb-auth-modal .tb-auth-role{
+  min-height:50px!important;padding:0 16px!important;border:1px solid rgba(212,175,55,.22)!important;
+  border-radius:13px!important;background:linear-gradient(145deg,#202020,#111)!important;
+  color:#F0E9DC!important;font-size:13px!important;font-weight:700!important;
+}
+.tb-auth-modal .tb-field{
+  min-height:46px!important;border:1px solid rgba(212,175,55,.16)!important;
+  border-radius:12px!important;background:#111!important;color:#F4EEE3!important;
+  font:inherit!important;font-size:13px!important;
+}
+.tb-auth-modal .tb-auth-back{color:#D4AF37!important}
+.tb-auth-modal .tb-auth-close{background:rgba(212,175,55,.08)!important;border:1px solid rgba(212,175,55,.22)!important}
+
+/* TRENDS information strips become tighter beneath each product */
+.tb-trends-product-metrics{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:5px!important;width:calc(100% - 10px)!important;min-height:15px!important;
+  margin:2px auto 0!important;padding:2px 5px!important;
+  border-radius:0 0 8px 8px!important;background:rgba(212,175,55,.055)!important;
+  font-size:9px!important;line-height:1.25!important;
+}
+.tb-trends-product>small{display:block!important;width:calc(100% - 10px)!important;margin:0 auto!important;padding:2px 5px 3px!important;font-size:9px!important;line-height:1.25!important}
+
+/* Glass close surfaces; the X itself stays visually unboxed */
+.tb-auth-close,.tb-coupon-close,.tb-rating-close,.tb-modal>.tb-icon,
+.tb-trends-header>button,.tb-cart-close,.tb-account-header>button{
+  background:rgba(255,255,255,.055)!important;
+  border:1px solid rgba(212,175,55,.18)!important;
+  border-radius:13px!important;
+  -webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+.tb-auth-close svg,.tb-coupon-close svg,.tb-rating-close svg,
+.tb-modal>.tb-icon svg,.tb-trends-header>button svg,.tb-cart-close svg,.tb-account-header>button svg{
+  background:transparent!important;border:0!important;box-shadow:none!important;color:#E8D7A0!important;
+}
+@media(prefers-reduced-motion:reduce){.tb-app .tb-favorite-action svg,.tb-app .tb-trends-card-actions button:first-child svg,.tb-app .tb-search-card-actions button:first-child svg{animation:none!important}}
