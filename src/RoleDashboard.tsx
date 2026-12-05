@@ -365,7 +365,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     if(hasVariants&&!combinations.length){notify('لم يتم إنشاء خيارات للمنتج. راجع الألوان والمقاسات المختارة');return}
     const perVariant=combinations.map(option=>{const setting=variantSettings[variantKey(option.color,option.size)];const stock=setting?.stock===''||setting?.stock===undefined?quantity:Math.max(0,Math.floor(Number(setting.stock)));const price=setting?.price?Number(setting.price):null;return {...option,stock,price}})
     if(perVariant.some(option=>!Number.isFinite(option.stock)||option.stock<0||option.price!==null&&(!Number.isFinite(option.price)||option.price<=0))){notify('تحقق من مخزون وسعر كل توليفة');return}
-    if(perVariant.every(option=>option.stock===0)){notify('يجب توفير مخزون لتوليفة واحدة على الأقل');return}
+    if(perVariant.length&&perVariant.every(option=>option.stock===0)){notify('يجب توفير مخزون لتوليفة واحدة على الأقل');return}
     productSavingRef.current=true
     setProductSaving(true)
     let createdId:string|null=null
