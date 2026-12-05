@@ -1331,11 +1331,15 @@ export type Database = {
       }
       product_variants: {
         Row: {
+          barcode: string | null
           color: string | null
+          color_hex: string | null
           id: string
           image_url: string | null
           option_name: string
           option_value: string
+          price_override_jod?: number | null
+          price_override_jod: number | null
           product_id: string
           size: string | null
           sku: string | null
@@ -1343,7 +1347,9 @@ export type Database = {
           stock_quantity: number
         }
         Insert: {
+          barcode?: string | null
           color?: string | null
+          color_hex?: string | null
           id?: string
           image_url?: string | null
           option_name: string
@@ -1384,6 +1390,7 @@ export type Database = {
           description: string | null
           id: string
           is_featured: boolean
+          merchant_metadata: Json
           name: string
           price_jod: number
           sku: string | null
@@ -1402,6 +1409,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_featured?: boolean
+          merchant_metadata?: Json
           name: string
           price_jod: number
           sku?: string | null
