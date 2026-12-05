@@ -2698,3 +2698,42 @@ textarea{resize:none!important;max-width:100%!important}
 @media(prefers-reduced-motion:reduce){
   .tb-account-order,.tb-dashboard-main button,.tb-dashboard-footer button{transition:none!important}
 }
+
+
+/* Dashboard scroll fix: allow natural vertical touch scrolling on every screen size */
+.tb-dashboard{
+  min-height:100dvh!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+}
+.tb-dashboard-layout{
+  min-height:0!important;
+  overflow:visible!important;
+}
+.tb-dashboard-main{
+  max-height:none!important;
+  overflow:visible!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior: auto!important;
+}
+.tb-dashboard-sidebar{
+  max-height:none!important;
+  overflow:visible!important;
+}
+@media(max-width:900px){
+  .tb-dashboard{
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    touch-action:pan-y!important;
+  }
+  .tb-dashboard-layout,
+  .tb-dashboard-main{
+    overflow:visible!important;
+    max-height:none!important;
+  }
+}
