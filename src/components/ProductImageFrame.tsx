@@ -59,28 +59,20 @@ export default function ProductImageFrame({
   imageClassName = '',
   isDarkProduct,
 }: ProductImageFrameProps) {
-  const [detectedDark, setDetectedDark] = useState(false)
+  const [detectedDarkImage, setDetectedDarkImage] = useState<{ src: string; isDark: boolean } | null>(null)
 
   useEffect(() => {
-    let cancelled = false
-    if (!src) {
-      setDetectedDark(false)
-      return
-    }
-    if (typeof isDarkProduct === 'boolean') {
-      setDetectedDark(isDarkProduct)
-      return
-    }
+    if (!src || typeof isDarkProduct === 'boolean') return
 
-    setDetectedDark(false)
+    let cancelled = false
     const image = new Image()
     image.crossOrigin = 'anonymous'
     image.decoding = 'async'
     image.onload = () => {
-      if (!cancelled) setDetectedDark(detectDarkProduct(image))
+      if (!cancelled) setDetectedDarkImage({ src, isDark: detectDarkProduct(image) })
     }
     image.onerror = () => {
-      if (!cancelled) setDetectedDark(false)
+      if (!cancelled) setDetectedDarkImage({ src, isDark: false })
     }
     image.src = src
 
@@ -90,6 +82,10 @@ export default function ProductImageFrame({
       image.onerror = null
     }
   }, [src, isDarkProduct])
+
+  const detectedDark = typeof isDarkProduct === 'boolean'
+    ? isDarkProduct
+    : detectedDarkImage?.src === src && detectedDarkImage.isDark
 
   return (
     <div className={`toor-product-image-box${detectedDark ? ' is-dark-product' : ''}`}>
