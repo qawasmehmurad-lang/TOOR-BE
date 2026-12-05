@@ -429,11 +429,12 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     }
   }
   const reviewProduct=async(product:ProductRow,approve:boolean)=>{
-    const {error}=await client.from('products').update({status:approve?'active':'hidden',updated_at:new Date().toISOString()}).eq('id',product.id).eq('status','draft')
-    if(error){notify('تعذر تحديث المنتج: '+error.message);return}
+    const {data:updated,error}=await client.from('products').update({status:approve?'active':'hidden',updated_at:new Date().toISOString()}).eq('id',product.id).eq('status','draft').select('id').maybeSingle()
+    if(error||!updated){notify('تعذر تحديث المنتج: '+(error?.message||'المنتج لم يعد بانتظار المراجعة'));return}
     const owner=product.stores?.owner_id
-    if(owner)await client.from('notifications').insert({user_id:owner,title:approve?'تم اعتماد منتجك':'لم تتم الموافقة على منتجك',body:approve?'أصبح منتجك منشوراً في المتجر.':'راجع بيانات المنتج ثم تواصل مع الإدارة.',kind:'product_review',data:{product_id:product.id,destination:'store'} as unknown as Json})
-    notify(approve?'تم اعتماد المنتج ونشره':'تم رفض المنتج');void load()
+    const {error:noticeError}=owner?await client.from('notifications').insert({user_id:owner,title:approve?'تم اعتماد منتجك':'لم تتم الموافقة على منتجك',body:approve?'أصبح منتجك منشوراً في المتجر.':'راجع بيانات المنتج ثم تواصل مع الإدارة.',kind:'product_review',data:{product_id:product.id,destination:'store'} as unknown as Json}):{error:null}
+    notify((approve?'تم اعتماد المنتج ونشره':'تم رفض المنتج')+(noticeError?'، لكن تعذر إرسال إشعار للتاجر: '+noticeError.message:''))
+    void load()
   }
   const createMerchantDiscount=async()=>{
     if(!store||!discountDraft.title.trim()||!discountDraft.discount_value){notify('أدخل عنوان الخصم وقيمته');return}
@@ -450,7 +451,6 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     const {error}=await client.from('merchant_discount_requests' as any).update({status:publish?'published':'rejected',reviewed_by:userId,reviewed_at:new Date().toISOString(),published_at:publish?new Date().toISOString():null}).eq('id',row.id).eq('status','pending')
     if(error){notify('تعذر تحديث طلب الخصم: '+error.message);return}
     const {error:merchantNoticeError}=await client.from('notifications').insert({user_id:row.merchant_id,title:publish?'تم اعتماد طلب الخصم':'تم رفض طلب الخصم',body:publish?'اعتمدت الإدارة طلب الخصم وسيظهر للمستخدمين عبر الرسائل الداخلية.':'لم توافق الإدارة على طلب الخصم.',kind:'merchant_discount_review',data:{discount_request_id:row.id,destination:'store'}})
-    if(merchantNoticeError)notify('تم تحديث طلب الخصم، لكن تعذر إرسال إشعار للتاجر: '+merchantNoticeError.message)
     if(publish){
       const {data:buyers,error:buyerError}=await client.from('profiles').select('id').eq('role','buyer')
       if(buyerError){notify('تم اعتماد الخصم لكن تعذر تحميل مستلمي الرسائل');void load();return}
