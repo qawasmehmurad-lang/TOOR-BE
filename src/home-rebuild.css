@@ -1918,3 +1918,60 @@ textarea{resize:none!important;max-width:100%!important}
   pointer-events:none!important;
   background:linear-gradient(180deg,rgba(8,8,8,0) 0%,rgba(8,8,8,.24) 38%,rgba(8,8,8,.72) 78%,#080808 100%)!important;
 }
+
+
+/* TOOR BE — requested home and storefront category refinements */
+.tb-banner{position:relative!important;overflow:hidden!important}
+.tb-coupon-gift{
+  position:absolute!important;right:13px!important;bottom:13px!important;left:auto!important;top:auto!important;
+  z-index:8!important;width:42px!important;height:42px!important;padding:0!important;
+  display:grid!important;place-items:center!important;background:transparent!important;
+  border:0!important;border-radius:50%!important;box-shadow:none!important;
+  font-size:29px!important;line-height:1!important;touch-action:pan-y!important;
+  user-select:none!important;-webkit-user-select:none!important;
+}
+.tb-gift-hint{
+  position:absolute!important;right:62px!important;bottom:19px!important;z-index:8!important;
+  display:block!important;padding:7px 12px!important;border:1px solid rgba(212,175,55,.55)!important;
+  border-radius:9px!important;background:rgba(8,8,8,.9)!important;color:#f0d477!important;
+  box-shadow:0 5px 20px #0009!important;font-size:11px!important;font-weight:800!important;
+  white-space:nowrap!important;animation:tb-gift-hint-in .35s ease both!important;
+  pointer-events:none!important;
+}
+@keyframes tb-gift-hint-in{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.tb-home-category-section{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  margin-top:8px!important;padding:12px 0 13px!important;
+  background-size:cover!important;background-position:center 42%!important;background-repeat:no-repeat!important;
+}
+.tb-home-category-section>*{position:relative!important;z-index:1!important}
+.tb-home-main-grid{padding-top:5px!important;padding-bottom:5px!important;gap:14px!important}
+.tb-home-main-grid .tb-store-main-category{flex-basis:70px!important;width:70px!important;min-width:70px!important;gap:5px!important}
+.tb-home-main-grid .tb-store-category-image{width:56px!important;height:56px!important}
+.tb-home-main-grid .tb-store-main-category strong{font-size:10px!important;min-height:22px!important}
+.tb-home-subcategories{margin-top:0!important;padding-top:0!important}
+.tb-home-subcategories .tb-store-subcategory-strip{padding-top:3px!important;padding-bottom:7px!important}
+.tb-content .tb-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.tb-store-page{padding-left:0!important;padding-right:0!important}
+.tb-store-categories,.tb-store-subcategories,.tb-store-products{padding-left:10px!important;padding-right:10px!important}
+.tb-store-hero-backdrop{height:455px!important;background-position:center 34%!important}
+.tb-store-categories{padding-top:205px!important;margin-bottom:0!important}
+.tb-store-main-grid{padding-top:5px!important;padding-bottom:4px!important;gap:10px!important}
+.tb-store-main-category{flex-basis:72px!important;width:72px!important;min-width:72px!important;gap:5px!important}
+.tb-store-main-category .tb-store-category-image{width:60px!important;height:60px!important}
+.tb-store-subcategories{margin:0!important;padding-top:0!important;padding-bottom:0!important;background:transparent!important}
+.tb-store-subcategory-strip{padding-top:3px!important;padding-bottom:7px!important;background:transparent!important}
+.tb-store-subcategory-strip button{background:transparent!important;box-shadow:none!important}
+.tb-store-products{margin-top:9px!important;padding-top:0!important}
+.tb-store-products,.tb-store-product-grid{position:relative!important;z-index:1!important}
+@media(max-width:390px){
+  .tb-home-main-grid{gap:11px!important}
+  .tb-home-main-grid .tb-store-main-category{flex-basis:66px!important;width:66px!important;min-width:66px!important}
+  .tb-home-main-grid .tb-store-category-image{width:53px!important;height:53px!important}
+  .tb-store-hero-backdrop{height:435px!important;background-position:center 30%!important}
+  .tb-store-categories{padding-top:190px!important}
+}
+@media(min-width:700px){
+  .tb-store-categories{padding-top:230px!important}
+  .tb-store-hero-backdrop{height:500px!important}
+}
