@@ -396,7 +396,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const prepareProductsCsv=async(file:File)=>{
     if(file.size>5*1024*1024){notify('حجم ملف CSV يجب ألا يتجاوز 5 ميجابايت');return}
     try{
-      const source=(await file.text()).replace(/^\\uFEFF/,'')
+      const source=(await file.text()).replace(/^\uFEFF/,'')
       const records:string[][]=[]
       let row:string[]=[],cell='',quoted=false
       for(let index=0;index<source.length;index++){
@@ -407,11 +407,11 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
           else cell+=char
         }else if(char==='"'&&cell==='')quoted=true
         else if(char===','){row.push(cell);cell=''}
-        else if(char==='\\n'||char==='\\r'){
+        else if(char==='\n'||char==='\r'){
           row.push(cell);cell=''
           if(row.some(value=>value.trim()))records.push(row)
           row=[]
-          if(char==='\\r'&&source[index+1]==='\\n')index++
+          if(char==='\r'&&source[index+1]==='\n')index++
         }else cell+=char
       }
       if(cell.length||row.length){row.push(cell);if(row.some(value=>value.trim()))records.push(row)}
@@ -457,7 +457,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
         if(duplicates.length)throw new Error('رموز SKU موجودة مسبقاً في المتجر: '+duplicates.join('، '))
       }
       const now=Date.now()
-      const payload=csvImportRows.map((row,index)=>({store_id:store.id,category_id:row.category_id,name:row.name,slug:(row.name.toLowerCase().replace(/[^a-z0-9\\u0600-\\u06ff]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'product')+'-'+(now+index).toString(36),description:row.description,sku:row.sku,price_jod:row.price_jod,stock_quantity:row.stock_quantity,target_gender:'unisex',status:'draft' as const}))
+      const payload=csvImportRows.map((row,index)=>({store_id:store.id,category_id:row.category_id,name:row.name,slug:(row.name.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'product')+'-'+(now+index).toString(36),description:row.description,sku:row.sku,price_jod:row.price_jod,stock_quantity:row.stock_quantity,target_gender:'unisex',status:'draft' as const}))
       const {data,error}=await client.from('products').insert(payload).select('id')
       if(error||(data||[]).length!==payload.length)throw new Error(error?.message||'لم يتم تأكيد استيراد جميع المنتجات')
       setCsvImportRows([]);setCsvImportErrors([])
