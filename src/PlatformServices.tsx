@@ -75,7 +75,7 @@ export default function PlatformServices({client,userId,role,onClose}:Props) {
   }catch{notify('تعذر تحميل بعض بيانات البرامج والخدمات')}
   finally{setBusy(false)}
  },[client,role,userId,storeId])
- useEffect(()=>{void load()},[load])
+ useEffect(()=>{const timer=window.setTimeout(()=>void load(),0);return()=>window.clearTimeout(timer)},[load])
  const saveProgram=async()=>{
   if(!storeId){notify('لم يتم العثور على متجر مرتبط بالحساب');return}
   if(!acceptance.platform_terms_accepted){notify('يجب قبول شروط منصة TOOR BE أولاً');return}
