@@ -93,7 +93,6 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const [editingProduct,setEditingProduct]=useState<ProductRow|null>(null)
   const [editProductDraft,setEditProductDraft]=useState({name:'',sku:'',description:'',price:'',compare_at_price:'',stock:'',category_id:''})
   const [editProductVariants,setEditProductVariants]=useState<ProductEditVariant[]>([])
-  const [editProductVariantBusy,setEditProductVariantBusy]=useState(false)
   const [editProductAttributes,setEditProductAttributes]=useState<Array<{name:string;value:string}>>([])
   const [editProductImages,setEditProductImages]=useState<Array<{id:string;image_url:string;sort_order:number}>>([])
   const [editProductImageFiles,setEditProductImageFiles]=useState<File[]>([])
