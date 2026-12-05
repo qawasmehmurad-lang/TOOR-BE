@@ -36,6 +36,7 @@ export default function SupportCenter({onClose}:{onClose:()=>void}){
   if(error){setError('تعذر تحميل المحادثة.');return}
   setMessages((data||[]) as Message[])
  },[])
+ const activeId=active?.id
  useEffect(()=>{
   let channel:any
   const start=async()=>{
@@ -48,12 +49,12 @@ export default function SupportCenter({onClose}:{onClose:()=>void}){
    await loadReports()
    channel=supabase.channel('support-center-'+user.id)
     .on('postgres_changes',{event:'*',schema:'public',table:'support_reports'},()=>void loadReports())
-    .on('postgres_changes',{event:'*',schema:'public',table:'support_report_messages'},()=>{if(active)void loadMessages(active.id)})
+    .on('postgres_changes',{event:'*',schema:'public',table:'support_report_messages'},()=>{if(activeId)void loadMessages(activeId)})
     .subscribe()
   }
   void start()
   return()=>{if(channel&&supabase)supabase.removeChannel(channel)}
- },[loadReports,loadMessages,active?.id])
+ },[loadReports,loadMessages,activeId])
  const openReport=async(report:Report)=>{setActive(report);setStatus(report.status);setError('');await loadMessages(report.id)}
  const createReport=async()=>{
   if(!supabase||!userId)return
