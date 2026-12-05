@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, Video, Megaphone, Flame, LoaderCircle, X, Gift, Eye, EyeOff } from 'lucide-react'
+import { ArrowRight, Bell, Heart, Home, Search, ShoppingBag, Store, UserRound, Megaphone, Flame, LoaderCircle, X, Gift, Eye, EyeOff } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import './home-rebuild.css'
 const RoleDashboard = lazy(() => import('./RoleDashboard'))
