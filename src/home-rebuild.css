@@ -1975,3 +1975,43 @@ textarea{resize:none!important;max-width:100%!important}
   .tb-store-categories{padding-top:230px!important}
   .tb-store-hero-backdrop{height:500px!important}
 }
+
+
+/* Final mobile alignment refinements: category labels, selection and storefront edges */
+.tb-store-main-category.selected .tb-store-category-image{
+  outline:0!important;
+  outline-offset:0!important;
+  box-shadow:none!important;
+}
+.tb-store-main-category .tb-store-category-image{
+  box-shadow:none!important;
+}
+.tb-store-main-category strong{
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  min-height:2.8em!important;
+  line-height:1.4!important;
+  text-align:center!important;
+  max-width:82px!important;
+}
+.tb-store-page .tb-store-categories,
+.tb-store-page .tb-store-subcategories,
+.tb-store-page .tb-store-products{
+  padding-left:0!important;
+  padding-right:0!important;
+}
+.tb-store-page .tb-store-product-grid{
+  width:100%!important;
+  margin-inline:0!important;
+}
+.tb-store-page .tb-store-products{
+  width:100%!important;
+}
+@media(max-width:600px){
+  .tb-store-main-grid{align-items:start!important}
+  .tb-store-main-category{height:auto!important;align-self:start!important}
+  .tb-store-main-category strong{max-width:76px!important;font-size:10px!important}
+}
