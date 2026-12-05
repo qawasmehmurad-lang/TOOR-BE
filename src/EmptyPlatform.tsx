@@ -39,7 +39,8 @@ export default function EmptyPlatform() {
   const [hasMore,setHasMore]=useState(true)
   const [loading,setLoading]=useState(false)
   const loadingRef=useRef(false)
-  const pageRef=useRef(page);pageRef.current=page
+  const pageRef=useRef(page)
+  useEffect(()=>{pageRef.current=page},[page])
   const [bannerIndex,setBannerIndex]=useState(0)
   const [scrolled,setScrolled]=useState(false)
   const [headerHidden,setHeaderHidden]=useState(false)
