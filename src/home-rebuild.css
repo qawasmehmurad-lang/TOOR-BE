@@ -3094,3 +3094,60 @@ textarea{resize:none!important;max-width:100%!important}
  .tb-product-studio .tb-dashboard-variant-row{grid-template-columns:1fr 1fr!important}
  .tb-product-studio .tb-dashboard-variant-row>b{grid-column:1/-1!important}
 }
+
+
+/* Dashboard visual system refresh — consistent hierarchy, spacing and readable controls */
+.tb-dashboard{--dash-gold:#d8bb72;--dash-border:rgba(216,187,114,.18);--dash-muted:#aaa394;color:#eee9dc}
+.tb-dashboard-header{background:rgba(12,12,11,.96)!important;border-bottom:1px solid var(--dash-border)!important;backdrop-filter:blur(16px)!important}
+.tb-dashboard-header h1{color:#ead49a!important;font-weight:800!important;letter-spacing:.1px!important}
+.tb-dashboard-sidebar{background:linear-gradient(180deg,#11110f,#090909)!important;border:1px solid var(--dash-border)!important;border-radius:18px!important;padding:12px!important}
+.tb-dashboard-sidebar-heading{padding:13px!important;border-bottom:1px solid var(--dash-border)!important}
+.tb-dashboard-sidebar-heading span{color:#a98d50!important;letter-spacing:1.8px!important}
+.tb-dashboard-sidebar-heading strong{color:#e9d7aa!important;font-size:13px!important}
+.tb-dashboard-sidebar>button,.tb-dashboard-drawer>button{min-height:44px!important;margin:3px 0!important;padding:10px 13px!important;border:1px solid transparent!important;border-radius:10px!important;color:#c9c1b0!important;transition:background .18s,border-color .18s,color .18s!important}
+.tb-dashboard-sidebar>button:hover,.tb-dashboard-drawer>button:hover{background:#191813!important;border-color:var(--dash-border)!important;color:#f3dfaa!important}
+.tb-dashboard-sidebar>button.selected,.tb-dashboard-drawer>button.selected{background:linear-gradient(100deg,rgba(216,187,114,.17),rgba(216,187,114,.045))!important;border-color:rgba(216,187,114,.34)!important;color:#f0d99e!important}
+.tb-dashboard-main{padding:clamp(12px,2vw,25px)!important;min-width:0!important}
+.tb-dashboard-panel{padding:clamp(14px,2vw,22px)!important;margin:0 0 16px!important;border:1px solid var(--dash-border)!important;border-radius:16px!important;background:linear-gradient(145deg,#141411,#0c0c0b)!important;box-shadow:0 12px 34px rgba(0,0,0,.18)!important;min-width:0!important}
+.tb-dashboard-panel h2,.tb-dashboard-panel-title h2{display:flex!important;align-items:center!important;gap:9px!important;color:#e6cc8c!important;font-size:15px!important;font-weight:800!important;line-height:1.6!important}
+.tb-dashboard-panel h3,.tb-dashboard-report-heading{color:#ddc88f!important;font-size:13px!important}
+.tb-dashboard-help,.tb-dashboard-panel p{color:#aaa394!important;line-height:1.85!important;font-size:12px!important}
+.tb-dashboard-panel article,.tb-dashboard-row,.tb-dashboard-application,.tb-dashboard-settlement,.tb-dashboard-review-product{min-width:0!important;border:1px solid rgba(216,187,114,.13)!important;border-radius:12px!important;background:#10100e!important;padding:13px!important;margin:9px 0!important}
+.tb-dashboard-panel article strong,.tb-dashboard-row strong,.tb-dashboard-application strong{color:#eee6d4!important}
+.tb-dashboard-panel article small,.tb-dashboard-row small,.tb-dashboard-application small{color:#a69e8e!important;line-height:1.7!important}
+.tb-dashboard-panel button,.tb-dashboard-drawer button{font-weight:700!important}
+.tb-dashboard-panel button:not(.danger),.tb-dashboard-panel-title button:not(.danger),.tb-dashboard-actions button:not(.danger){border:1px solid rgba(216,187,114,.35)!important;border-radius:9px!important;background:rgba(216,187,114,.1)!important;color:#e6cd91!important;min-height:38px!important;padding:8px 12px!important}
+.tb-dashboard-panel button.primary,.tb-dashboard-panel .primary,.tb-dashboard-product-studio-page .primary{background:linear-gradient(115deg,#e5ce8b,#b18c49)!important;color:#17130a!important;border-color:#e3c77d!important}
+.tb-dashboard-panel button.danger,.tb-dashboard-actions button.danger{background:rgba(125,43,35,.2)!important;border:1px solid rgba(190,105,91,.36)!important;color:#e0aaa0!important;border-radius:9px!important}
+.tb-dashboard-panel input,.tb-dashboard-panel select,.tb-dashboard-panel textarea,.tb-dashboard-product-studio-page input,.tb-dashboard-product-studio-page select,.tb-dashboard-product-studio-page textarea{background:#080808!important;color:#f0eadc!important;border:1px solid rgba(216,187,114,.22)!important;border-radius:9px!important;min-height:43px!important;max-width:100%!important}
+.tb-dashboard-panel input:focus,.tb-dashboard-panel select:focus,.tb-dashboard-panel textarea:focus,.tb-dashboard-product-studio-page input:focus,.tb-dashboard-product-studio-page select:focus,.tb-dashboard-product-studio-page textarea:focus{outline:none!important;border-color:#d8bb72!important;box-shadow:0 0 0 3px rgba(216,187,114,.09)!important}
+.tb-dashboard-panel label{display:grid!important;gap:7px!important;color:#c9bea4!important;font-size:11px!important;font-weight:700!important;min-width:0!important}
+.tb-dashboard-panel-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;margin-bottom:14px!important}
+.tb-dashboard-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important}
+.tb-dashboard-product-studio-page{width:100%!important;max-width:1180px!important;margin:0 auto!important;display:grid!important;gap:16px!important;min-width:0!important}
+.tb-dashboard-product-studio-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:15px!important;padding:20px!important;border:1px solid rgba(216,187,114,.24)!important;border-radius:17px!important;background:radial-gradient(ellipse at 100% 0%,rgba(216,187,114,.12),transparent 45%),linear-gradient(135deg,#171610,#0a0a09)!important}
+.tb-dashboard-product-studio-heading>div{min-width:0!important}
+.tb-dashboard-product-studio-heading span{color:#ad9254!important;font-size:9px!important;font-weight:800!important;letter-spacing:1.8px!important}
+.tb-dashboard-product-studio-heading h2{margin:7px 0!important;color:#f0dca7!important;font-size:clamp(19px,3vw,26px)!important}
+.tb-dashboard-product-studio-heading p{margin:0!important;color:#aaa394!important;font-size:12px!important;line-height:1.8!important}
+.tb-dashboard-product-studio-heading>button{flex:0 0 auto!important;min-height:40px!important;padding:8px 13px!important;border:1px solid rgba(216,187,114,.35)!important;border-radius:9px!important;background:#17150f!important;color:#e4ca8a!important}
+.tb-dashboard-product-studio-page .tb-product-studio{margin:0!important;max-width:none!important}
+.tb-dashboard-product-studio-page .tb-product-studio-progress{display:none!important}
+.tb-dashboard-product-studio-page .tb-product-studio-hero{padding:18px!important}
+.tb-dashboard-product-studio-page .tb-product-studio-hero h3{font-size:19px!important}
+.tb-dashboard-product-studio-page .tb-product-studio-section-head{margin-top:2px!important}
+.tb-dashboard-product-studio-page .tb-product-studio-section-head>span{border-radius:9px!important}
+.tb-dashboard-product-studio-page .tb-product-studio-submit{position:relative!important}
+.tb-dashboard-product-studio-page .tb-product-studio-submit>button{min-height:48px!important}
+.tb-dashboard-empty{padding:24px!important;border:1px dashed rgba(216,187,114,.24)!important;border-radius:12px!important;background:#10100e!important;color:#aaa394!important;text-align:center!important}
+@media(max-width:760px){
+ .tb-dashboard-main{padding:11px!important}
+ .tb-dashboard-panel{padding:13px!important;border-radius:13px!important;margin-bottom:12px!important}
+ .tb-dashboard-panel-title{align-items:stretch!important}
+ .tb-dashboard-panel-title>.tb-dashboard-actions{width:100%!important}
+ .tb-dashboard-panel-title>.tb-dashboard-actions button{flex:1 1 auto!important}
+ .tb-dashboard-product-studio-heading{align-items:stretch!important;flex-direction:column!important;padding:15px!important}
+ .tb-dashboard-product-studio-heading>button{width:100%!important}
+ .tb-dashboard-panel article,.tb-dashboard-row,.tb-dashboard-application,.tb-dashboard-settlement,.tb-dashboard-review-product{padding:11px!important}
+ .tb-dashboard-actions{gap:6px!important}
+}
