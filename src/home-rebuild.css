@@ -2293,3 +2293,149 @@ textarea{resize:none!important;max-width:100%!important}
 @media(prefers-reduced-motion:reduce){
   .tb-account-page .tb-account-menu-button{transition:none!important}
 }
+
+
+/* 2026 complete account and dashboard workspace redesign */
+.tb-account-redesign{
+  --royal-gold:#d8b65b;--royal-gold-soft:#9d8243;--panel:#11110f;--panel-raised:#171612;--muted:#a39b8e;
+  position:fixed!important;inset:0!important;z-index:116!important;width:100%!important;max-width:none!important;left:0!important;right:0!important;transform:none!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;padding:calc(env(safe-area-inset-top) + 20px) clamp(18px,4vw,64px) calc(34px + env(safe-area-inset-bottom))!important;
+  border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 84% 8%,rgba(216,182,91,.13),transparent 31%),radial-gradient(ellipse at 8% 75%,rgba(216,182,91,.045),transparent 32%),#080808!important;
+  box-shadow:none!important;color:#f2eee5!important;
+}
+.tb-account-redesign>*{width:min(100%,1160px)!important;margin-left:auto!important;margin-right:auto!important}
+.tb-account-redesign-header{min-height:70px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;margin-bottom:30px!important;padding-bottom:16px!important;border-bottom:1px solid rgba(216,182,91,.18)!important}
+.tb-account-redesign-header>div{display:grid!important;gap:5px!important}
+.tb-account-redesign-header>div>small{font-size:9px!important;letter-spacing:2.4px!important;color:#8f805c!important}
+.tb-account-redesign-header .tb-account-brand{font-size:20px!important;letter-spacing:3px!important;color:#e6c66f!important;font-weight:900!important}
+.tb-account-redesign-header>button{width:42px!important;height:42px!important;border:1px solid rgba(216,182,91,.22)!important;border-radius:13px!important;background:rgba(216,182,91,.06)!important;color:#e6c66f!important}
+.tb-account-hero{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:24px!important;
+  min-height:210px!important;padding:clamp(24px,4vw,42px)!important;margin-bottom:20px!important;border:1px solid rgba(216,182,91,.28)!important;border-radius:26px!important;
+  background:linear-gradient(112deg,rgba(216,182,91,.13),rgba(27,25,20,.97) 48%,#10100e 100%)!important;
+  box-shadow:0 22px 65px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.055)!important;
+}
+.tb-account-hero-copy{position:relative!important;z-index:2!important;display:grid!important;gap:9px!important;min-width:0!important}
+.tb-account-kicker{font-size:9px!important;font-weight:800!important;letter-spacing:2.1px!important;color:#b69a54!important}
+.tb-account-hero h1{margin:0!important;font-size:clamp(24px,4vw,36px)!important;font-weight:800!important;line-height:1.45!important;color:#f5f0e5!important}
+.tb-account-hero h1 em{font-style:normal!important;color:#e2bf61!important}
+.tb-account-hero p{margin:0!important;color:#b7ad9d!important;font-size:12px!important;overflow-wrap:anywhere!important}
+.tb-account-role-chip{width:max-content!important;padding:6px 12px!important;border:1px solid rgba(216,182,91,.3)!important;border-radius:30px!important;background:rgba(216,182,91,.09)!important;color:#e5c978!important;font-size:10px!important}
+.tb-account-hero-avatar{position:relative!important;z-index:2!important;display:grid!important;place-items:center!important;flex:0 0 104px!important;width:104px!important;height:104px!important;overflow:hidden!important;border:1px solid rgba(230,198,111,.6)!important;border-radius:50%!important;background:linear-gradient(145deg,#3b3321,#111)!important;color:#e6c66f!important;box-shadow:0 0 0 9px rgba(216,182,91,.055),0 12px 35px #0008!important}
+.tb-account-hero-avatar img{width:100%!important;height:100%!important;object-fit:cover!important}
+.tb-account-hero-orbit{position:absolute!important;z-index:1!important;left:-72px!important;bottom:-180px!important;width:360px!important;height:360px!important;border:1px solid rgba(216,182,91,.13)!important;border-radius:50%!important;box-shadow:0 0 0 28px rgba(216,182,91,.025),0 0 0 58px rgba(216,182,91,.018)!important;pointer-events:none!important}
+.tb-account-overview{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;margin:0 auto 42px!important}
+.tb-account-overview article{display:grid!important;gap:7px!important;min-width:0!important;min-height:112px!important;padding:18px!important;border:1px solid rgba(216,182,91,.16)!important;border-radius:17px!important;background:linear-gradient(145deg,#171612,#0d0d0c)!important}
+.tb-account-overview article span{font-size:11px!important;color:#b4aa98!important}
+.tb-account-overview article strong{font-size:28px!important;line-height:1.1!important;color:#e4c46b!important;font-variant-numeric:tabular-nums!important}
+.tb-account-overview article small{font-size:9px!important;color:#777166!important}
+.tb-account-workspace-heading{display:flex!important;align-items:end!important;justify-content:space-between!important;gap:15px!important;margin:0 auto 18px!important}
+.tb-account-workspace-heading>div{display:grid!important;gap:5px!important}
+.tb-account-workspace-heading h2{margin:0!important;font-size:23px!important;color:#f2eee5!important}
+.tb-account-workspace-heading>small{color:#8c8579!important;font-size:10px!important}
+.tb-account-dashboard-feature{display:flex!important;align-items:center!important;gap:16px!important;width:100%!important;min-height:94px!important;margin:0 auto 30px!important;padding:18px 20px!important;border:1px solid rgba(216,182,91,.35)!important;border-radius:18px!important;background:linear-gradient(100deg,rgba(216,182,91,.17),rgba(29,26,19,.9) 60%,#111)!important;color:#f1e6c9!important;text-align:right!important}
+.tb-account-feature-icon{display:grid!important;place-items:center!important;flex:0 0 52px!important;width:52px!important;height:52px!important;border-radius:15px!important;background:rgba(216,182,91,.14)!important;color:#e5c46a!important}
+.tb-account-dashboard-feature>span:nth-child(2){display:grid!important;gap:4px!important;flex:1!important}
+.tb-account-dashboard-feature small{font-size:8px!important;letter-spacing:1.5px!important;color:#a78f52!important}
+.tb-account-dashboard-feature strong{font-size:14px!important}
+.tb-account-dashboard-feature em{font-size:10px!important;font-style:normal!important;color:#a9a091!important}
+.tb-account-dashboard-feature>svg{color:#e2bf61!important}
+.tb-account-link-group{margin:0 auto 28px!important}
+.tb-account-link-heading{display:flex!important;align-items:center!important;gap:14px!important;margin-bottom:13px!important}
+.tb-account-link-heading>span{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;border:1px solid rgba(216,182,91,.24)!important;border-radius:12px!important;color:#d9b85e!important;font-size:11px!important;font-weight:800!important}
+.tb-account-link-heading>div{display:grid!important;gap:3px!important}
+.tb-account-link-heading h3{margin:0!important;color:#eee8dc!important;font-size:15px!important}
+.tb-account-link-heading p{margin:0!important;color:#817a70!important;font-size:10px!important}
+.tb-account-link-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.tb-account-link-grid>button{display:flex!important;align-items:center!important;gap:13px!important;min-width:0!important;min-height:84px!important;padding:15px!important;border:1px solid rgba(216,182,91,.14)!important;border-radius:16px!important;background:linear-gradient(145deg,#171613,#0e0e0d)!important;color:#eee8dc!important;text-align:right!important;transition:transform .18s ease,border-color .18s ease,background .18s ease!important}
+.tb-account-link-grid>button:active{transform:scale(.985)!important;border-color:rgba(216,182,91,.5)!important}
+.tb-account-link-icon{display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important;border-radius:13px!important;background:rgba(216,182,91,.09)!important;color:#d9b85e!important}
+.tb-account-link-grid>button>span:nth-child(2){display:grid!important;gap:5px!important;flex:1!important;min-width:0!important}
+.tb-account-link-grid strong{font-size:12px!important;color:#f0e9da!important}
+.tb-account-link-grid small{font-size:9px!important;color:#8e877b!important;line-height:1.6!important}
+.tb-account-link-grid>button>svg:last-child{flex:0 0 auto!important;color:#897448!important}
+.tb-account-session-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;margin:36px auto 22px!important;padding:19px 0!important;border-top:1px solid rgba(216,182,91,.15)!important;border-bottom:1px solid rgba(216,182,91,.15)!important}
+.tb-account-session-row>div{display:grid!important;gap:5px!important}
+.tb-account-session-row strong{font-size:12px!important;color:#d9d1c2!important}
+.tb-account-session-row small{font-size:9px!important;color:#797267!important}
+.tb-account-session-row button{display:flex!important;align-items:center!important;gap:7px!important;padding:10px 13px!important;border:1px solid rgba(174,91,77,.28)!important;border-radius:11px!important;background:rgba(117,48,39,.12)!important;color:#d5a39a!important;font-size:10px!important}
+.tb-account-footer-note{display:flex!important;justify-content:space-between!important;gap:10px!important;padding:8px 0 0!important}
+.tb-account-footer-note span{font-size:10px!important;letter-spacing:2px!important;color:#aa8c45!important;font-weight:900!important}
+.tb-account-footer-note small{font-size:9px!important;color:#625d55!important}
+.tb-account-guest-layout{width:min(100%,620px)!important;min-height:min(66dvh,620px)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;margin:35px auto!important;padding:clamp(24px,5vw,50px)!important;border:1px solid rgba(216,182,91,.24)!important;border-radius:28px!important;background:radial-gradient(circle at 50% 0,rgba(216,182,91,.13),transparent 50%),linear-gradient(150deg,#171612,#090909)!important;text-align:center!important}
+.tb-account-guest-mark{display:grid!important;place-items:center!important;width:76px!important;height:76px!important;margin-bottom:23px!important;border:1px solid rgba(216,182,91,.4)!important;border-radius:24px!important;background:rgba(216,182,91,.1)!important;color:#e3c267!important}
+.tb-account-guest-layout h1{margin:12px 0!important;font-size:clamp(26px,5vw,38px)!important;line-height:1.55!important;color:#f3eee4!important}
+.tb-account-guest-layout h1 em{font-style:normal!important;color:#e2bf61!important}
+.tb-account-guest-layout p{max-width:390px!important;color:#a49b8e!important;font-size:12px!important;line-height:2!important}
+.tb-account-guest-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;width:100%!important;max-width:420px!important;margin-top:20px!important}
+.tb-account-guest-actions button{min-height:48px!important;border-radius:12px!important;font-size:11px!important}
+.tb-account-primary-action{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;border:1px solid #e0bf63!important;background:linear-gradient(110deg,#e5c66f,#a98536)!important;color:#15120b!important;font-weight:850!important}
+.tb-account-secondary-action{border:1px solid rgba(216,182,91,.25)!important;background:rgba(216,182,91,.06)!important;color:#e4d4ad!important}
+.tb-dashboard{
+  --dash-gold:#d8b65b;--dash-muted:#a49b8e;
+  display:flex!important;flex-direction:column!important;gap:20px!important;
+  padding:calc(18px + env(safe-area-inset-top)) clamp(18px,3vw,36px) calc(26px + env(safe-area-inset-bottom))!important;
+  overflow:hidden!important;background:radial-gradient(ellipse at 76% 0,rgba(216,182,91,.09),transparent 32%),#080808!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+.tb-dashboard-header{position:relative!important;top:auto!important;z-index:5!important;min-height:76px!important;padding:0 0 16px!important;border-bottom:1px solid rgba(216,182,91,.17)!important;background:transparent!important}
+.tb-dashboard-header h1{font-size:clamp(20px,2.2vw,27px)!important;font-weight:850!important;color:#f2ecdf!important}
+.tb-dashboard-header>div{display:grid!important;gap:4px!important}
+.tb-dashboard-header>div:after{content:'TOOR BE  /  BUSINESS WORKSPACE';font-size:8px!important;letter-spacing:1.8px!important;color:#9c8550!important}
+.tb-dashboard-menu-toggle{width:44px!important;height:44px!important;border:1px solid rgba(216,182,91,.24)!important;border-radius:13px!important;background:rgba(216,182,91,.07)!important;color:#e3c36b!important}
+.tb-dashboard-layout{display:grid!important;grid-template-columns:270px minmax(0,1fr)!important;gap:24px!important;direction:rtl!important;flex:1 1 auto!important;min-height:0!important}
+.tb-dashboard-sidebar{position:sticky!important;top:0!important;right:auto!important;bottom:auto!important;display:flex!important;align-self:start!important;width:100%!important;max-height:calc(100dvh - 150px)!important;overflow-y:auto!important;flex-direction:column!important;gap:6px!important;padding:18px 14px!important;border:1px solid rgba(216,182,91,.2)!important;border-radius:20px!important;background:linear-gradient(165deg,#171611,#0b0b0a)!important;box-shadow:0 18px 50px #0008!important}
+.tb-dashboard-sidebar-heading{display:grid!important;gap:7px!important;padding:4px 9px 17px!important;margin-bottom:6px!important;border-bottom:1px solid rgba(216,182,91,.15)!important}
+.tb-dashboard-sidebar-heading span{font-size:8px!important;letter-spacing:2px!important;color:#9c8550!important}
+.tb-dashboard-sidebar-heading strong{font-size:13px!important;color:#e6d39a!important}
+.tb-dashboard-sidebar>button{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:47px!important;padding:10px 13px!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;color:#bcb3a4!important;text-align:right!important;font-size:12px!important;font-weight:650!important}
+.tb-dashboard-sidebar>button b{font-size:19px!important;font-weight:400!important;color:#7e6b40!important}
+.tb-dashboard-sidebar>button:hover{background:rgba(216,182,91,.07)!important;color:#f0e5c7!important}
+.tb-dashboard-sidebar>button.selected{border-color:rgba(216,182,91,.26)!important;background:linear-gradient(100deg,rgba(216,182,91,.16),rgba(216,182,91,.035))!important;color:#f2d47c!important;box-shadow:inset -3px 0 #d8b65b!important}
+.tb-dashboard-main{display:flex!important;flex-direction:column!important;gap:18px!important;min-width:0!important;min-height:0!important;max-height:calc(100dvh - 150px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:0 2px 20px!important;scrollbar-width:thin!important;scrollbar-color:rgba(216,182,91,.25) transparent!important}
+.tb-dashboard-main>.tb-dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+.tb-dashboard-main>.tb-dashboard-stats article{min-height:120px!important;justify-content:center!important;padding:20px!important;border:1px solid rgba(216,182,91,.16)!important;border-radius:17px!important;background:linear-gradient(145deg,#181713,#0c0c0b)!important}
+.tb-dashboard-main>.tb-dashboard-stats article strong{font-size:clamp(23px,2.4vw,32px)!important;color:#e3c36b!important}
+.tb-dashboard-main>.tb-dashboard-stats article span{font-size:10px!important;color:#aaa08f!important}
+.tb-dashboard-main>.tb-dashboard-panel{padding:clamp(19px,2.2vw,28px)!important;border:1px solid rgba(216,182,91,.15)!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(24,22,17,.97),rgba(10,10,9,.98))!important;box-shadow:0 18px 42px rgba(0,0,0,.24)!important}
+.tb-dashboard-main .tb-dashboard-panel h2{font-size:17px!important;color:#f1eadb!important;margin-bottom:19px!important}
+.tb-dashboard-main .tb-dashboard-panel h2 svg{color:#d8b65b!important}
+.tb-dashboard-main .tb-dashboard-row,.tb-dashboard-main .tb-dashboard-application,.tb-dashboard-main .tb-dashboard-shipment,.tb-dashboard-main .tb-dashboard-settlement,.tb-dashboard-main .tb-dashboard-review-product,.tb-dashboard-main .tb-dashboard-product-row{margin:10px 0!important;padding:16px!important;border:1px solid rgba(216,182,91,.12)!important;border-radius:14px!important;background:rgba(7,7,7,.46)!important}
+.tb-dashboard-drawer-backdrop{z-index:240!important}
+.tb-dashboard-drawer{z-index:241!important;border-left:1px solid rgba(216,182,91,.25)!important;background:linear-gradient(160deg,#211e16,#080808 78%)!important}
+.tb-dashboard-drawer>button.selected{background:rgba(216,182,91,.14)!important;color:#f1d27a!important;box-shadow:inset -3px 0 #d8b65b!important}
+.tb-dashboard-footer{display:flex!important;gap:10px!important;margin-top:0!important;padding:12px 0 0!important;border-top:1px solid rgba(216,182,91,.14)!important}
+.tb-dashboard-footer button{min-height:44px!important;border:1px solid rgba(216,182,91,.2)!important;border-radius:12px!important;background:rgba(216,182,91,.07)!important;color:#ddc47f!important}
+.tb-dashboard-toast{z-index:300!important}
+@media(max-width:900px){
+  .tb-account-overview{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .tb-dashboard{gap:14px!important;padding-inline:16px!important}
+  .tb-dashboard-layout{display:block!important;min-height:0!important}
+  .tb-dashboard-sidebar{display:none!important}
+  .tb-dashboard-main{max-height:none!important;overflow:visible!important;padding:0 0 18px!important}
+  .tb-dashboard-main>.tb-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:560px){
+  .tb-account-redesign{padding-inline:16px!important}
+  .tb-account-redesign-header{margin-bottom:20px!important}
+  .tb-account-hero{min-height:180px!important;padding:20px!important;border-radius:20px!important}
+  .tb-account-hero-avatar{flex-basis:76px!important;width:76px!important;height:76px!important}
+  .tb-account-hero h1{font-size:24px!important}
+  .tb-account-overview{gap:9px!important;margin-bottom:32px!important}
+  .tb-account-overview article{min-height:94px!important;padding:13px!important}
+  .tb-account-overview article strong{font-size:24px!important}
+  .tb-account-workspace-heading h2{font-size:20px!important}
+  .tb-account-link-grid{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+  .tb-account-link-grid>button{min-height:72px!important}
+  .tb-account-session-row{align-items:flex-start!important;flex-direction:column!important}
+  .tb-account-footer-note{flex-direction:column!important}
+  .tb-account-guest-actions{grid-template-columns:minmax(0,1fr)!important}
+  .tb-dashboard-header{min-height:62px!important}
+  .tb-dashboard-header h1{font-size:19px!important}
+  .tb-dashboard-main>.tb-dashboard-stats{gap:9px!important}
+  .tb-dashboard-main>.tb-dashboard-stats article{min-height:100px!important;padding:14px!important}
+  .tb-dashboard-main>.tb-dashboard-panel{padding:16px!important;border-radius:16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .tb-account-link-grid>button{transition:none!important}
+}
