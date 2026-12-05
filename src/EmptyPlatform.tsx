@@ -38,6 +38,8 @@ export default function EmptyPlatform() {
   const [page,setPage]=useState(0)
   const [hasMore,setHasMore]=useState(true)
   const [loading,setLoading]=useState(false)
+  const loadingRef=useRef(false)
+  const pageRef=useRef(page);pageRef.current=page
   const [bannerIndex,setBannerIndex]=useState(0)
   const [scrolled,setScrolled]=useState(false)
   const [headerHidden,setHeaderHidden]=useState(false)
@@ -158,9 +160,10 @@ export default function EmptyPlatform() {
   const pageSize=24
 
   const loadProducts=useCallback(async(reset=false)=>{
-    if(!supabase||loading)return
+    if(!supabase||loadingRef.current)return
+    loadingRef.current=true
     setLoading(true)
-    const next=reset?0:page
+    const next=reset?0:pageRef.current
     const useStoreFilters=activeView==='store'
     const useCategoryFilters=activeView==='store'||activeView==='home'
     const categoryId=useCategoryFilters?(selectedStoreSubcategory||(selectedStoreRoot&&selectedStoreRoot!=='all'?selectedStoreRoot:null)):null
@@ -187,8 +190,9 @@ export default function EmptyPlatform() {
     const uniqueRows=Array.from(new Map(rows.map(product=>[product.id,product])).values())
     setProducts(old=>reset?uniqueRows:Array.from(new Map([...old,...uniqueRows].map(product=>[product.id,product])).values()))
     setPage(next+1);setHasMore(rows.length===pageSize)
+    loadingRef.current=false
     setLoading(false)
-  },[page,loading,search,buyerGender,activeView,selectedStoreRoot,selectedStoreSubcategory,filterMinPrice,filterMaxPrice,filterColor,filterSize])
+  },[search,buyerGender,activeView,selectedStoreRoot,selectedStoreSubcategory,filterMinPrice,filterMaxPrice,filterColor,filterSize])
 
     useEffect(()=>{if(authOpen)setAuthStep('choice')},[authOpen])
 
@@ -301,7 +305,7 @@ export default function EmptyPlatform() {
     void loadTrends()
     return()=>{alive=false}
   },[activeView])
-  useEffect(()=>{if(['home','store','trends'].includes(activeView))void loadProducts(true)},[search,buyerGender,activeView,selectedStoreRoot,selectedStoreSubcategory,filterMinPrice,filterMaxPrice,filterColor,filterSize])
+  useEffect(()=>{if(['home','store','trends'].includes(activeView))void loadProducts(true)},[search,buyerGender,activeView,selectedStoreRoot,selectedStoreSubcategory,filterMinPrice,filterMaxPrice,filterColor,filterSize,loadProducts])
   useEffect(()=>{
     const onScroll=()=>{const current=window.scrollY;setScrolled(current>48);if(current<24){setHeaderHidden(false)}else if(current>lastScrollY.current+3){setHeaderHidden(true)}else if(current<lastScrollY.current-3){setHeaderHidden(false)}lastScrollY.current=current}
     lastScrollY.current=window.scrollY
