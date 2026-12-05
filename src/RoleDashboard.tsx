@@ -543,7 +543,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     setEditingProduct(null);notify('تم حفظ تعديلات المنتج بنجاح');void load()
   }
   const prepareProductsCsv=async(file:File)=>{
-    if(file.size>5*1024*1024){notify('حجم ملف CSV يجب ألا يتجاوز 5 ميجابايت');return}
+    if(file.size>5*1024*1024){notify('حجم ملف Excel أو CSV يجب ألا يتجاوز 5 ميجابايت');return}
     try{
       const isXlsx=/\.xlsx$/i.test(file.name)
       const records:string[][]=isXlsx?await readXlsxRows(file):[]
