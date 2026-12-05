@@ -29,6 +29,11 @@ type ProductPerformance = {product_id:string;product_name:string;sales:number;re
 type AdminActivity = {id:string;admin_id:string|null;action:string;entity_type:string;entity_id:string|null;details:Record<string,unknown>;created_at:string}
 type Props = {client:Client;userId:string;role:Role;onClose:()=>void;onOpenStore:()=>void}
 type ColorChoice = {name:string;hex:string}
+const INITIAL_DATE=new Date().toISOString().slice(0,10)
+const INITIAL_DATE_TIME=new Date().toISOString().slice(0,16)
+const INITIAL_DATE_TIME_PLUS_7_DAYS=new Date(Date.now()+7*86400000).toISOString().slice(0,16)
+const INITIAL_DATE_TIME_PLUS_30_DAYS=new Date(Date.now()+30*86400000).toISOString().slice(0,16)
+const createUniqueToken=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)
 const COLORS:ColorChoice[]=[{name:'أسود',hex:'#111111'},{name:'أبيض',hex:'#f5f2ed'},{name:'أوف وايت',hex:'#eee9df'},{name:'عاجي',hex:'#f3ead5'},{name:'كريمي',hex:'#e8ddc5'},{name:'رمادي',hex:'#858585'},{name:'رصاصي',hex:'#55565a'},{name:'فحمي',hex:'#343434'},{name:'فضي',hex:'#c0c0c0'},{name:'أحمر',hex:'#d62828'},{name:'خمري',hex:'#741b2b'},{name:'نبيذي',hex:'#722f37'},{name:'وردي',hex:'#e88eaa'},{name:'زهري فاتح',hex:'#f4c2d7'},{name:'مرجاني',hex:'#f08080'},{name:'برتقالي',hex:'#ed8733'},{name:'أصفر',hex:'#f0d34e'},{name:'خردلي',hex:'#c49a24'},{name:'ذهبي',hex:'#b99a55'},{name:'أخضر',hex:'#3b8c58'},{name:'زيتي',hex:'#666b3e'},{name:'كاكي',hex:'#8b8a62'},{name:'نعناعي',hex:'#a8d5ba'},{name:'أزرق',hex:'#2865a6'},{name:'كحلي',hex:'#182a4b'},{name:'سماوي',hex:'#78b9d4'},{name:'أزرق ملكي',hex:'#2447a8'},{name:'تركواز',hex:'#36a6a6'},{name:'بنفسجي',hex:'#8052a0'},{name:'لافندر',hex:'#b7a4d1'},{name:'بني',hex:'#79513b'},{name:'شوكولاتة',hex:'#4b2e23'},{name:'جملي',hex:'#b58b62'},{name:'بيج',hex:'#c8b99f'},{name:'بيج فاتح',hex:'#e3d3bd'},{name:'بيج غامق',hex:'#a68a6a'},{name:'سكري',hex:'#f4eddc'},{name:'لون البشرة',hex:'#d5a58c'},{name:'سالمون',hex:'#fa8072'},{name:'مشمشي',hex:'#ffbf9b'},{name:'موف',hex:'#8e789f'},{name:'ليلكي',hex:'#c8a2c8'},{name:'جينز',hex:'#4f6f9f'},{name:'أزرق فاتح',hex:'#8eb8e5'},{name:'أخضر غامق',hex:'#1f5b3a'},{name:'بني فاتح',hex:'#a67c52'},{name:'نحاسي',hex:'#b87333'},{name:'متعدد الألوان',hex:'#777777'},{name:'شفاف',hex:'#d8d8d8'}]
 const SIZES=['XS','S','M','L','XL','XXL','XXXL','4XL','5XL','28','29','30','31','32','33','34','35','36','37','38','39','40','41','42','43','44','45','46','47','48','49','50','مقاس موحد']
 const money=(value:number|string|null|undefined)=>`${Number(value||0).toFixed(2)} د.أ`
@@ -206,7 +211,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const [buyerAccounts,setBuyerAccounts]=useState<AvailableBuyer[]>([])
   const [settlementStores,setSettlementStores]=useState<Array<{id:string;name:string}>>([])
   const [settlementStoreId,setSettlementStoreId]=useState('')
-  const [settlementPeriodStart,setSettlementPeriodStart]=useState(new Date().toISOString().slice(0,10))
+  const [settlementPeriodStart,setSettlementPeriodStart]=useState(INITIAL_DATE)
   const [settlementPeriodEnd,setSettlementPeriodEnd]=useState(new Date().toISOString().slice(0,10))
   const [settlementBuildBusy,setSettlementBuildBusy]=useState(false)
   const [inventoryProductId,setInventoryProductId]=useState('')
@@ -260,9 +265,10 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const [discountRequests,setDiscountRequests]=useState<DiscountRequest[]>([])
   const [allProducts,setAllProducts]=useState<Array<{id:string;name:string;price_jod:number;store_id:string}>>([])
   const [coupons,setCoupons]=useState<CouponRow[]>([])
-  const [discountDraft,setDiscountDraft]=useState({title:'',discount_type:'percent' as 'percent'|'fixed',discount_value:'',applies_to_all:true,product_ids:[] as string[],starts_at:new Date().toISOString().slice(0,16),expires_at:new Date(Date.now()+7*86400000).toISOString().slice(0,16)})
-  const [couponDraft,setCouponDraft]=useState({code:'',title:'',description:'',discount_type:'percent' as 'percent'|'fixed',discount_value:'',scope:'cart' as 'cart'|'products',product_ids:[] as string[],minimum_cart_jod:'0',max_discount_jod:'',usage_limit:'',per_user_limit:'1',starts_at:new Date().toISOString().slice(0,16),expires_at:new Date(Date.now()+30*86400000).toISOString().slice(0,16)})
+  const [discountDraft,setDiscountDraft]=useState({title:'',discount_type:'percent' as 'percent'|'fixed',discount_value:'',applies_to_all:true,product_ids:[] as string[],starts_at:INITIAL_DATE_TIME,expires_at:INITIAL_DATE_TIME_PLUS_7_DAYS})
+  const [couponDraft,setCouponDraft]=useState({code:'',title:'',description:'',discount_type:'percent' as 'percent'|'fixed',discount_value:'',scope:'cart' as 'cart'|'products',product_ids:[] as string[],minimum_cart_jod:'0',max_discount_jod:'',usage_limit:'',per_user_limit:'1',starts_at:INITIAL_DATE_TIME,expires_at:INITIAL_DATE_TIME_PLUS_30_DAYS})
 
+  const notify=(message:string)=>{setNotice(message);window.setTimeout(()=>setNotice(''),3500)}
   const load=useCallback(async()=>{
     setBusy(true)
     try{
@@ -336,7 +342,6 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
 
   useEffect(()=>{void load()},[load])
   useEffect(()=>()=>{if(locationWatchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(locationWatchId)},[locationWatchId])
-  const notify=(message:string)=>{setNotice(message);window.setTimeout(()=>setNotice(''),3500)}
   const uploadStoreLogo=async()=>{
     if(!store||!storeLogoFile)return
     const file=storeLogoFile
@@ -483,7 +488,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
       const rows:Array<{product_id:string;image_url:string;sort_order:number;alt_text:string}>=[]
       for(let index=0;index<editProductImageFiles.length;index++){
         const file=editProductImageFiles[index],safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-')
-        const path=store.id+'/'+editingProduct.id+'/'+Date.now()+'-'+index+'-'+safeName
+        const path=store.id+'/'+editingProduct.id+'/'+createUniqueToken()+'-'+index+'-'+safeName
         const {data,error}=await client.storage.from('product-media').upload(path,file,{contentType:file.type,upsert:false})
         if(error||data?.path!==path)throw new Error(error?.message||'لم يتم تأكيد رفع '+file.name)
         paths.push(path)
@@ -732,7 +737,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     let createdId:string|null=null
     const uploadedPaths:string[]=[]
     try{
-      const slug=(productDraft.name.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'product')+'-'+Date.now().toString().slice(-6)
+      const slug=(productDraft.name.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'product')+'-'+createUniqueToken()
       const merchantMetadata={brand:productDetails.brand.trim()||null,condition:productDetails.condition,origin:productDetails.origin.trim()||null,material:productDetails.material.trim()||null,fit:productDetails.fit,care:productDetails.care.trim()||null,shipping:{weight_g:productDetails.weight_g?Number(productDetails.weight_g):null,length_cm:productDetails.length_cm?Number(productDetails.length_cm):null,width_cm:productDetails.width_cm?Number(productDetails.width_cm):null,height_cm:productDetails.height_cm?Number(productDetails.height_cm):null},size_guide:productDetails.sizeGuide.trim()||null,tags:productDetails.tags.split(',').map(tag=>tag.trim()).filter(Boolean),attributes:customProductAttributes.filter(item=>item.name.trim()&&item.value.trim()).map(item=>({name:item.name.trim(),value:item.value.trim()}))}
       const {data:created,error:createError}=await client.from('products').insert({store_id:store.id,category_id:productDraft.category_id,name:productDraft.name.trim(),slug,description:productDraft.description.trim()||null,sku:productDraft.sku.trim()||null,price_jod:Number(productDraft.price),barcode:productDraft.barcode.trim()||null,compare_at_price_jod:productDraft.compare_at_price.trim()?Number(productDraft.compare_at_price):null,merchant_metadata:merchantMetadata as unknown as Json,stock_quantity:perVariant.length?perVariant.reduce((sum,option)=>sum+option.stock,0):quantity,target_gender:/(رجالي|رجال|ذكور)/.test(clothingRoot?.name_ar||'')?'male':/(نسائي|ستاتي|نساء|حريمي)/.test(clothingRoot?.name_ar||'')?'female':'unisex',status:'draft'}).select('id').single()
       if(createError||!created)throw new Error('تعذر إنشاء المنتج: '+(createError?.message||'لم يتم إرجاع رقم المنتج'))
@@ -750,7 +755,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
       for(const [color,file] of Object.entries(colorImageFiles)){
         if(!selectedColors.includes(color))continue
         const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-')
-        const path=store.id+'/'+createdId+'/colors/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'-'+safeName
+        const path=store.id+'/'+createdId+'/colors/'+createUniqueToken()+'-'+safeName
         uploadedColorImages[color]=await uploadImage(file,path)
       }
       const uploaded:string[]=[]
