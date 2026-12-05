@@ -197,9 +197,9 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     if(uploadError||uploadData?.path!==path){setStoreLogoBusy(false);notify('تعذر تأكيد رفع شعار المتجر: '+(uploadError?.message||'لم يتم تأكيد مسار الملف'));return}
     const logoUrl=client.storage.from('merchant-logos').getPublicUrl(path).data.publicUrl
     if(!logoUrl){setStoreLogoBusy(false);notify('تم رفع الشعار لكن تعذر إنشاء رابط عرضه');return}
-    const {error:updateError}=await client.from('stores').update({logo_url:logoUrl,updated_at:new Date().toISOString()}).eq('id',store.id).eq('owner_id',userId)
+    const {data:updatedStore,error:updateError}=await client.from('stores').update({logo_url:logoUrl,updated_at:new Date().toISOString()}).eq('id',store.id).eq('owner_id',userId).select('logo_url').maybeSingle()
     setStoreLogoBusy(false)
-    if(updateError){notify('تم رفع الصورة لكن تعذر ربطها بالمتجر: '+updateError.message);return}
+    if(updateError||updatedStore?.logo_url!==logoUrl){await client.storage.from('merchant-logos').remove([path]);notify('فشل حفظ شعار المتجر: '+(updateError?.message||'لم يتم تأكيد ربط الصورة بالمتجر'));return}
     setStore(current=>current?{...current,logo_url:logoUrl}:current)
     setStoreLogoFile(null)
     notify('تم تحديث شعار المتجر بنجاح')
@@ -230,26 +230,31 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     notify(approve?'تم اعتماد الطلب':'تم رفض الطلب');void load()
   }
   const uploadAdImages=async()=>{
-    if(!imageAdFiles.length)return
+    if(!imageAdFiles.length){notify('اختر صورة إعلانية واحدة على الأقل');return}
     if(mediaBanners.length+imageAdFiles.length>10){notify('الحد الأعلى 10 صور إعلانية إجمالاً');return}
     setMediaBusy(true)
+    const uploadedPaths:string[]=[]
     try{
       const uploaded:Array<{image_url:string;title:string;subtitle:string;link_url:string;display_seconds:number;sort_order:number;created_by:string}>=[]
       for(let index=0;index<imageAdFiles.length;index++){
         const file=imageAdFiles[index],extension=file.name.split('.').pop()?.toLowerCase()||'jpg'
-        const path=`banners/${userId}/${Date.now()}-${index}.${extension}`
+        const path='banners/'+userId+'/'+Date.now()+'-'+index+'.'+extension
         const {data:uploadData,error:uploadError}=await client.storage.from('ad-media').upload(path,file,{upsert:false,contentType:file.type})
         if(uploadError)throw uploadError
         if(uploadData?.path!==path)throw new Error('لم يتم تأكيد رفع الصورة الإعلانية '+file.name)
+        uploadedPaths.push(path)
         const {data:publicData}=client.storage.from('ad-media').getPublicUrl(path)
         if(!publicData.publicUrl)throw new Error('تعذر إنشاء رابط الصورة الإعلانية '+file.name)
         uploaded.push({image_url:publicData.publicUrl,title:'',subtitle:'',link_url:'',display_seconds:4,sort_order:mediaBanners.length+index,created_by:userId})
       }
       const {data,error}=await client.from('ad_banners').insert(uploaded).select('id,image_url,title,subtitle,link_url,display_seconds,sort_order')
       if(error)throw error
-      setMediaBanners(old=>[...old,...((data||[]) as typeof mediaBanners)]);setImageAdFiles([]);notify('تم رفع الصور الإعلانية بنجاح')
-    }catch(error){notify('تعذر رفع الصور: '+(error instanceof Error?error.message:'خطأ غير معروف'))}
-    finally{setMediaBusy(false)}
+      if((data||[]).length!==uploaded.length)throw new Error('لم يتم تأكيد حفظ جميع سجلات الصور الإعلانية')
+      setMediaBanners(old=>[...old,...(data as typeof mediaBanners)]);setImageAdFiles([]);notify('تم رفع الصور الإعلانية وحفظها بنجاح')
+    }catch(error){
+      if(uploadedPaths.length)await client.storage.from('ad-media').remove(uploadedPaths)
+      notify('تعذر رفع الصور الإعلانية أو حفظها: '+(error instanceof Error?error.message:'خطأ غير معروف'))
+    }finally{setMediaBusy(false)}
   }
   const removeAdImage=async(item:typeof mediaBanners[number])=>{
     if(!window.confirm('هل تريد إزالة هذا الإعلان المصور؟'))return
