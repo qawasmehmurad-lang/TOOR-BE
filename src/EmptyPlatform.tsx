@@ -194,7 +194,7 @@ export default function EmptyPlatform() {
     setLoading(false)
   },[search,buyerGender,activeView,selectedStoreRoot,selectedStoreSubcategory,filterMinPrice,filterMaxPrice,filterColor,filterSize])
 
-    useEffect(()=>{if(authOpen)setAuthStep('choice')},[authOpen])
+    useEffect(()=>{if(!authOpen)return;const timer=window.setTimeout(()=>setAuthStep('choice'),0);return()=>window.clearTimeout(timer)},[authOpen])
 
   useEffect(()=>{
     if(!supabase)return
@@ -234,7 +234,7 @@ export default function EmptyPlatform() {
   useEffect(()=>{
     if((activeView!=='store'&&activeView!=='home')||!supabase)return
     let alive=true
-    setStoreCategoriesLoading(true)
+    const loadingTimer=window.setTimeout(()=>{if(alive)setStoreCategoriesLoading(true)},0)
     void Promise.all([
       supabase.from('categories').select('id,parent_id,name_ar,name_en,image_url,sort_order').eq('is_active',true).order('sort_order'),
       supabase.rpc('get_store_category_rankings' as any)
@@ -250,7 +250,7 @@ export default function EmptyPlatform() {
       setCategoryRanking(ranks)
       setStoreCategoriesLoading(false)
     })
-    return()=>{alive=false}
+    return()=>{alive=false;window.clearTimeout(loadingTimer)}
   },[activeView])
 
   useEffect(()=>{
@@ -319,7 +319,7 @@ export default function EmptyPlatform() {
     return()=>window.clearTimeout(timer)
   },[banners,bannerIndex])
   useEffect(()=>{
-    if(activeView!=='home'||!activeCoupons.length||giftDismissed){setGiftHintVisible(false);return}
+    if(activeView!=='home'||!activeCoupons.length||giftDismissed){const timer=window.setTimeout(()=>setGiftHintVisible(false),0);return()=>window.clearTimeout(timer)}
     const interval=window.setInterval(()=>{
       setGiftHintVisible(true)
       window.setTimeout(()=>setGiftHintVisible(false),4200)
@@ -627,7 +627,7 @@ export default function EmptyPlatform() {
   const orderStatusLabel=(status:string)=>({placed:'تم استلام الطلب',confirmed:'تم تأكيد الطلب',at_hub:'وصل مركز التجهيز',out_for_delivery:'خرج للتوصيل',delivered:'تم التسليم',cancelled:'ملغي',return_requested:'طلب إرجاع',returned:'تم الإرجاع'} as Record<string,string>)[status]||status
   const applyCoupon=(coupon:Coupon)=>{setAppliedCoupon(coupon);setCouponCardOpen(false);window.scrollTo({top:productsSectionRef.current?.offsetTop||0,behavior:'smooth'})}
   const compareProducts=compareIds.map(id=>compareSnapshots.find(product=>product.id===id)||products.find(product=>product.id===id)).filter((product):product is Product=>Boolean(product))
-  useEffect(()=>{if(!supabase||!compareIds.length){setCompareVariantDetails({});return}let alive=true;void supabase.from('product_variants').select('product_id,color,size,option_value').in('product_id',compareIds).then(({data})=>{if(!alive)return;const grouped:Record<string,string[]>={};for(const row of data||[]){const label=[row.color,row.size,row.option_value].filter(Boolean).join(' · ');if(label)(grouped[row.product_id]??=[]).push(label)}setCompareVariantDetails(grouped)});return()=>{alive=false}},[compareIds])
+  useEffect(()=>{if(!supabase||!compareIds.length){const timer=window.setTimeout(()=>setCompareVariantDetails({}),0);return()=>window.clearTimeout(timer)}let alive=true;void supabase.from('product_variants').select('product_id,color,size,option_value').in('product_id',compareIds).then(({data})=>{if(!alive)return;const grouped:Record<string,string[]>={};for(const row of data||[]){const label=[row.color,row.size,row.option_value].filter(Boolean).join(' · ');if(label)(grouped[row.product_id]??=[]).push(label)}setCompareVariantDetails(grouped)});return()=>{alive=false}},[compareIds])
   const storeVisibleProducts=products.filter(product=>!selectedStoreSubcategory?(selectedStoreRoot==='all'||!selectedStoreRoot||product.category_id===selectedStoreRoot||storeCategories.some(category=>category.id===product.category_id&&category.parent_id===selectedStoreRoot)):product.category_id===selectedStoreSubcategory).sort((a,b)=>saleFirst?(Number(Number(b.compare_at_price_jod)>Number(b.price_jod))-Number(Number(a.compare_at_price_jod)>Number(a.price_jod))):0)
 
   const activeStoreHeroCategory=selectedStoreRoot&&selectedStoreRoot!=='all'?storeCategories.find(category=>category.id===selectedStoreRoot):null
