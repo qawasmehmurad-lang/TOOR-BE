@@ -8,6 +8,7 @@ type Client = SupabaseClient<Database>
 type Role = 'admin' | 'merchant' | 'courier'
 type MerchantApplication = {id:string;user_id:string;proposed_store_name:string;contact_phone:string;city:string;status:string;created_at:string}
 type CourierApplication = {id:string;user_id:string;alternate_phone:string|null;vehicle_type:string;vehicle_plate:string;city:string;status:string;created_at:string}
+type CsvProductImportRow = {line:number;name:string;sku:string|null;price_jod:number;stock_quantity:number;category_id:string;description:string|null}
 type ProductRow = {id:string;name:string;sku:string|null;price_jod:number;stock_quantity:number;status:string;category_id:string|null;created_at:string;description?:string|null;merchant_metadata?:Json;product_images?:Array<{image_url:string}>;stores?:{name:string;owner_id:string}|null}
 type MerchantOrderItem = {id:string;order_id:string;product_name:string;quantity:number;merchant_status:string;line_total_jod:number;orders:{order_number:string;status:string;created_at:string;shipments?:Array<{status:string;courier_id:string|null}>}|null}
 type CourierShipment = {id:string;order_id:string;status:string;hub_received_at:string|null;picked_up_at:string|null;delivered_at:string|null;orders:{order_number:string;total_jod:number;buyer?:{full_name:string|null;avatar_url:string|null}|null;addresses:{recipient_name:string;phone:string;city:string;area:string;street:string;building:string|null;latitude:number|null;longitude:number|null}|null}|null}
@@ -94,6 +95,9 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const [editProductImages,setEditProductImages]=useState<Array<{id:string;image_url:string;sort_order:number}>>([])
   const [editProductImageFiles,setEditProductImageFiles]=useState<File[]>([])
   const [editProductImagesBusy,setEditProductImagesBusy]=useState(false)
+  const [csvImportRows,setCsvImportRows]=useState<CsvProductImportRow[]>([])
+  const [csvImportErrors,setCsvImportErrors]=useState<string[]>([])
+  const [csvImportBusy,setCsvImportBusy]=useState(false)
   const [editProductHasVariants,setEditProductHasVariants]=useState(false)
   const [editProductBusy,setEditProductBusy]=useState(false)
   const [productDetails,setProductDetails]=useState({brand:'',condition:'new',origin:'',material:'',fit:'regular',care:'',weight_g:'',length_cm:'',width_cm:'',height_cm:'',sizeGuide:'',tags:''})
@@ -388,6 +392,79 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     setEditProductBusy(false)
     if(error||!data){notify('تعذر حفظ تعديلات المنتج: '+(error?.message||'لم يتم تأكيد حفظ المنتج'));return}
     setEditingProduct(null);notify('تم حفظ تعديلات المنتج بنجاح');void load()
+  }
+  const prepareProductsCsv=async(file:File)=>{
+    if(file.size>5*1024*1024){notify('حجم ملف CSV يجب ألا يتجاوز 5 ميجابايت');return}
+    try{
+      const source=(await file.text()).replace(/^\\uFEFF/,'')
+      const records:string[][]=[]
+      let row:string[]=[],cell='',quoted=false
+      for(let index=0;index<source.length;index++){
+        const char=source[index]
+        if(quoted){
+          if(char==='"'&&source[index+1]==='"'){cell+='"';index++}
+          else if(char==='"')quoted=false
+          else cell+=char
+        }else if(char==='"'&&cell==='')quoted=true
+        else if(char===','){row.push(cell);cell=''}
+        else if(char==='\\n'||char==='\\r'){
+          row.push(cell);cell=''
+          if(row.some(value=>value.trim()))records.push(row)
+          row=[]
+          if(char==='\\r'&&source[index+1]==='\\n')index++
+        }else cell+=char
+      }
+      if(cell.length||row.length){row.push(cell);if(row.some(value=>value.trim()))records.push(row)}
+      if(records.length<2)throw new Error('الملف لا يحتوي على صفوف منتجات')
+      const headers=records[0].map(value=>value.trim().toLowerCase())
+      const required=['name','price_jod','stock_quantity','category_id']
+      const missing=required.filter(header=>!headers.includes(header))
+      if(missing.length)throw new Error('الأعمدة المطلوبة غير موجودة: '+missing.join(', '))
+      const column=(record:string[],name:string)=>record[headers.indexOf(name)]?.trim()||''
+      const errors:string[]=[],prepared:CsvProductImportRow[]=[]
+      const seenSkus=new Set<string>()
+      for(let index=1;index<records.length;index++){
+        const record=records[index],line=index+1
+        const name=column(record,'name'),sku=column(record,'sku')||null,price=Number(column(record,'price_jod')),stock=Number(column(record,'stock_quantity')),categoryId=column(record,'category_id')
+        const category=categories.find(item=>item.id===categoryId)
+        const root=category?.parent_id?categories.find(item=>item.id===category.parent_id):category
+        const isClothing=Boolean(category&&/(رجالي|رجال|نسائي|ستاتي|نساء|حريمي|أطفال|داخلية)/.test((root?.name_ar||'')+' '+category.name_ar))
+        const problems:string[]=[]
+        if(!name)problems.push('اسم المنتج فارغ')
+        if(!Number.isFinite(price)||price<=0)problems.push('السعر غير صحيح')
+        if(!Number.isInteger(stock)||stock<0)problems.push('المخزون يجب أن يكون عدداً صحيحاً غير سالب')
+        if(!category)problems.push('معرّف التصنيف غير موجود أو غير نشط')
+        if(isClothing)problems.push('منتجات الملابس يجب استيراد خياراتها من نموذج الإضافة الكامل')
+        if(sku&&seenSkus.has(sku.toLowerCase()))problems.push('رمز SKU مكرر داخل الملف')
+        if(sku)seenSkus.add(sku.toLowerCase())
+        if(problems.length)errors.push('السطر '+line+': '+problems.join('، '))
+        else prepared.push({line,name,sku,price_jod:price,stock_quantity:stock,category_id:categoryId,description:column(record,'description')||null})
+      }
+      if(prepared.length>200)throw new Error('الحد الأعلى 200 منتج في عملية الاستيراد الواحدة')
+      setCsvImportRows(prepared);setCsvImportErrors(errors)
+      notify('تمت قراءة الملف: '+prepared.length+' منتج صالح و'+errors.length+' سطر يحتاج تصحيحاً')
+    }catch(error){setCsvImportRows([]);setCsvImportErrors([]);notify('تعذر قراءة ملف CSV: '+(error instanceof Error?error.message:'خطأ غير معروف'))}
+  }
+  const importProductsCsv=async()=>{
+    if(!store||!csvImportRows.length||csvImportBusy)return
+    setCsvImportBusy(true)
+    try{
+      const skus=csvImportRows.map(row=>row.sku).filter((value):value is string=>Boolean(value))
+      if(skus.length){
+        const {data:existing,error}=await client.from('products').select('sku').eq('store_id',store.id).in('sku',skus)
+        if(error)throw new Error('تعذر التحقق من رموز SKU الحالية: '+error.message)
+        const duplicates=(existing||[]).map(row=>row.sku).filter((value):value is string=>Boolean(value))
+        if(duplicates.length)throw new Error('رموز SKU موجودة مسبقاً في المتجر: '+duplicates.join('، '))
+      }
+      const now=Date.now()
+      const payload=csvImportRows.map((row,index)=>({store_id:store.id,category_id:row.category_id,name:row.name,slug:(row.name.toLowerCase().replace(/[^a-z0-9\\u0600-\\u06ff]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'product')+'-'+(now+index).toString(36),description:row.description,sku:row.sku,price_jod:row.price_jod,stock_quantity:row.stock_quantity,target_gender:'unisex',status:'draft' as const}))
+      const {data,error}=await client.from('products').insert(payload).select('id')
+      if(error||(data||[]).length!==payload.length)throw new Error(error?.message||'لم يتم تأكيد استيراد جميع المنتجات')
+      setCsvImportRows([]);setCsvImportErrors([])
+      notify('تم استيراد '+data.length+' منتج كمسودات بانتظار مراجعة الإدارة')
+      void load()
+    }catch(error){notify('تعذر استيراد المنتجات: '+(error instanceof Error?error.message:'خطأ غير معروف'))}
+    finally{setCsvImportBusy(false)}
   }
   const exportProductsCsv=()=>{
     const columns=['id','name','sku','price_jod','stock_quantity','status','category_id','description']
@@ -740,7 +817,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
 <div className="tb-dashboard-ad-gallery">{mediaBanners.map(item=><article key={item.id}><img src={item.image_url} alt={item.title||'إعلان مصور'}/><button type="button" className="danger" onClick={()=>void removeAdImage(item)}><Trash2 size={14}/> إزالة</button></article>)}</div>{!mediaBanners.length&&<p className="tb-dashboard-empty">لا توجد إعلانات صور حالياً.</p>}</div>
 </section>
 </>}
-      {role==='merchant'&&<><section className="tb-dashboard-panel tb-dashboard-store"><h2><Store size={17}/> {store?.name||'متجرك'}</h2>{store?<div className="tb-dashboard-store-meta"><span>حالة المتجر: {store.status}</span><span>العمولة: {Number(store.commission_percent).toFixed(1)}%</span><span>عدد المنتجات: {products.length}</span><span>بانتظار مراجعة الإدارة: {products.filter(item=>item.status==='draft').length}</span></div>:<p>لا يوجد متجر معتمد مرتبط بهذا الحساب بعد.</p>}</section>{tab==='orders'&&<section className="tb-dashboard-panel"><h2><ClipboardList size={17}/> طلبات متجرك</h2>{merchantOrders.map(item=><article className="tb-dashboard-order-item" key={item.id}><div><strong>{item.product_name} × {item.quantity}</strong><small>طلب #{item.orders?.order_number||item.order_id.slice(0,8)} · {money(item.line_total_jod)}</small><small>حالة الطلب: {statusText[item.orders?.status||'']||item.orders?.status||'—'} · التجهيز: {statusText[item.merchant_status]||item.merchant_status||'جديد'}</small><small>التوصيل: {item.orders?.shipments?.[0]?statusText[item.orders.shipments[0].status]||item.orders.shipments[0].status:'بانتظار إسناد المندوب'}</small></div><div className="tb-dashboard-actions compact">{item.merchant_status==='new'&&<><button type="button" onClick={()=>void updateMerchantStatus(item,'accepted')}>قبول</button><button type="button" className="danger" onClick={()=>void updateMerchantStatus(item,'rejected')}>تعذر التوفير</button></>}{item.merchant_status==='accepted'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'preparing')}>بدء التجهيز</button>}{item.merchant_status==='preparing'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'ready_for_pickup')}>جاهز للاستلام</button>}</div></article>)}{!merchantOrders.length&&<p className="tb-dashboard-empty">لا توجد طلبات لمنتجات متجرك.</p>}</section>}{tab==='products'&&<section className="tb-dashboard-panel"><div className="tb-dashboard-panel-title"><h2><Boxes size={17}/> منتجات المتجر</h2><div className="tb-dashboard-actions compact"><button type="button" onClick={exportProductsCsv}>تصدير CSV</button><button type="button" onClick={()=>setShowProductForm(value=>!value)}><Plus size={16}/> إضافة منتج</button></div></div><div className="tb-dashboard-store-logo"><div className="tb-dashboard-store-logo-preview">{store?.logo_url?<img src={store.logo_url} alt="شعار المتجر" loading="lazy" decoding="async"/>:<Store size={22}/>}</div><div className="tb-dashboard-store-logo-copy"><strong>شعار المتجر</strong><small>اختر الصورة مباشرة من هاتفك · JPG أو PNG أو WEBP · حتى 5 ميجابايت</small><label className="tb-dashboard-logo-picker"><ImagePlus size={15}/> {storeLogoFile?storeLogoFile.name:'اختيار صورة من الهاتف'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setStoreLogoFile(e.target.files?.[0]||null)}/></label>{storeLogoFile&&<button type="button" disabled={storeLogoBusy} onClick={()=>void uploadStoreLogo()}>{storeLogoBusy?'جارٍ الرفع...':'حفظ شعار المتجر'}</button>}</div></div>{showProductForm&&<div className="tb-dashboard-product-form">
+      {role==='merchant'&&<><section className="tb-dashboard-panel tb-dashboard-store"><h2><Store size={17}/> {store?.name||'متجرك'}</h2>{store?<div className="tb-dashboard-store-meta"><span>حالة المتجر: {store.status}</span><span>العمولة: {Number(store.commission_percent).toFixed(1)}%</span><span>عدد المنتجات: {products.length}</span><span>بانتظار مراجعة الإدارة: {products.filter(item=>item.status==='draft').length}</span></div>:<p>لا يوجد متجر معتمد مرتبط بهذا الحساب بعد.</p>}</section>{tab==='orders'&&<section className="tb-dashboard-panel"><h2><ClipboardList size={17}/> طلبات متجرك</h2>{merchantOrders.map(item=><article className="tb-dashboard-order-item" key={item.id}><div><strong>{item.product_name} × {item.quantity}</strong><small>طلب #{item.orders?.order_number||item.order_id.slice(0,8)} · {money(item.line_total_jod)}</small><small>حالة الطلب: {statusText[item.orders?.status||'']||item.orders?.status||'—'} · التجهيز: {statusText[item.merchant_status]||item.merchant_status||'جديد'}</small><small>التوصيل: {item.orders?.shipments?.[0]?statusText[item.orders.shipments[0].status]||item.orders.shipments[0].status:'بانتظار إسناد المندوب'}</small></div><div className="tb-dashboard-actions compact">{item.merchant_status==='new'&&<><button type="button" onClick={()=>void updateMerchantStatus(item,'accepted')}>قبول</button><button type="button" className="danger" onClick={()=>void updateMerchantStatus(item,'rejected')}>تعذر التوفير</button></>}{item.merchant_status==='accepted'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'preparing')}>بدء التجهيز</button>}{item.merchant_status==='preparing'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'ready_for_pickup')}>جاهز للاستلام</button>}</div></article>)}{!merchantOrders.length&&<p className="tb-dashboard-empty">لا توجد طلبات لمنتجات متجرك.</p>}</section>}{tab==='products'&&<section className="tb-dashboard-panel"><div className="tb-dashboard-panel-title"><h2><Boxes size={17}/> منتجات المتجر</h2><div className="tb-dashboard-actions compact"><button type="button" onClick={exportProductsCsv}>تصدير CSV</button><button type="button" onClick={()=>setShowProductForm(value=>!value)}><Plus size={16}/> إضافة منتج</button></div></div><div className="tb-dashboard-product-form"><strong>استيراد منتجات من CSV</strong><small className="tb-dashboard-help">يدعم المنتجات البسيطة فقط. الأعمدة المطلوبة: name, price_jod, stock_quantity, category_id. الأعمدة الاختيارية: sku, description. المنتجات المستوردة تُحفظ كمسودات للمراجعة.</small><label className="tb-dashboard-upload"><span>اختيار ملف CSV من الهاتف</span><input type="file" accept=".csv,text/csv" onChange={e=>{const file=e.target.files?.[0];if(file)void prepareProductsCsv(file)}}/><small>{csvImportRows.length} منتج صالح للاستيراد</small></label>{csvImportErrors.length>0&&<div className="tb-dashboard-help">{csvImportErrors.slice(0,8).map((error,index)=><p key={index}>{error}</p>)}{csvImportErrors.length>8&&<p>وأخطاء أخرى: {csvImportErrors.length-8}</p>}</div>}{csvImportRows.length>0&&<button type="button" disabled={csvImportBusy} onClick={()=>void importProductsCsv()}>{csvImportBusy?'جارٍ استيراد المنتجات...':'استيراد المنتجات الصالحة كمسودات'}</button>}</div><div className="tb-dashboard-store-logo"><div className="tb-dashboard-store-logo-preview">{store?.logo_url?<img src={store.logo_url} alt="شعار المتجر" loading="lazy" decoding="async"/>:<Store size={22}/>}</div><div className="tb-dashboard-store-logo-copy"><strong>شعار المتجر</strong><small>اختر الصورة مباشرة من هاتفك · JPG أو PNG أو WEBP · حتى 5 ميجابايت</small><label className="tb-dashboard-logo-picker"><ImagePlus size={15}/> {storeLogoFile?storeLogoFile.name:'اختيار صورة من الهاتف'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setStoreLogoFile(e.target.files?.[0]||null)}/></label>{storeLogoFile&&<button type="button" disabled={storeLogoBusy} onClick={()=>void uploadStoreLogo()}>{storeLogoBusy?'جارٍ الرفع...':'حفظ شعار المتجر'}</button>}</div></div>{showProductForm&&<div className="tb-dashboard-product-form">
         <label>اسم المنتج<input placeholder="مثال: بنطال جينز" value={productDraft.name} onChange={e=>setProductDraft(v=>({...v,name:e.target.value}))}/></label>
         <label>رمز المنتج (اختياري)<input placeholder="SKU" value={productDraft.sku} onChange={e=>setProductDraft(v=>({...v,sku:e.target.value}))}/></label>
         <label>وصف المنتج<textarea rows={3} placeholder="تفاصيل المنتج" value={productDraft.description} onChange={e=>setProductDraft(v=>({...v,description:e.target.value}))}/></label>
