@@ -212,7 +212,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const [settlementStores,setSettlementStores]=useState<Array<{id:string;name:string}>>([])
   const [settlementStoreId,setSettlementStoreId]=useState('')
   const [settlementPeriodStart,setSettlementPeriodStart]=useState(INITIAL_DATE)
-  const [settlementPeriodEnd,setSettlementPeriodEnd]=useState(new Date().toISOString().slice(0,10))
+  const [settlementPeriodEnd,setSettlementPeriodEnd]=useState(INITIAL_DATE)
   const [settlementBuildBusy,setSettlementBuildBusy]=useState(false)
   const [inventoryProductId,setInventoryProductId]=useState('')
   const [inventoryQuantity,setInventoryQuantity]=useState('')
@@ -762,7 +762,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
       for(let index=0;index<productFiles.length;index++){
         const file=productFiles[index]
         const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-')
-        const path=store.id+'/'+createdId+'/'+Date.now()+'-'+index+'-'+safeName
+        const path=store.id+'/'+createdId+'/'+createUniqueToken()+'-'+index+'-'+safeName
         uploaded.push(await uploadImage(file,path))
       }
       if(uploaded.length){
