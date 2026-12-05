@@ -527,6 +527,16 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     const price=Number(editProductDraft.price),stock=Math.floor(Number(editProductDraft.stock))
     if(!editProductDraft.name.trim()||!Number.isFinite(price)||price<=0||(!editProductHasVariants&&(!Number.isFinite(stock)||stock<0))){notify('تحقق من الاسم والسعر والمخزون');return}
     if(!editProductDraft.category_id){notify('اختر تصنيف المنتج');return}
+    const editCategory=categories.find(category=>category.id===editProductDraft.category_id)
+    const editRoot=editCategory?.parent_id?categories.find(category=>category.id===editCategory.parent_id):editCategory
+    const editClothing=/(رجالي|رجال|نسائي|ستاتي|نساء|حريمي|أطفال|داخلية)/.test((editRoot?.name_ar||'')+' '+(editCategory?.name_ar||''))
+    if(editClothing&&(!editProductVariants.length||editProductVariants.some(variant=>!variant.color||!variant.size))){notify('تصنيف الملابس يتطلب وجود لون ومقاس لكل خيار من خيارات المنتج');return}
+    const variantSkus=editProductVariants.map(variant=>variant.sku?.trim().toLowerCase()).filter(Boolean)
+    const variantBarcodes=editProductVariants.map(variant=>variant.barcode?.trim().toLowerCase()).filter(Boolean)
+    if(new Set(variantSkus).size!==variantSkus.length){notify('يوجد SKU مكرر بين خيارات المنتج');return}
+    if(new Set(variantBarcodes).size!==variantBarcodes.length){notify('يوجد باركود مكرر بين خيارات المنتج');return}
+    const measurements=[editProductDetails.weight_g,editProductDetails.length_cm,editProductDetails.width_cm,editProductDetails.height_cm].filter(value=>value.trim()!=='').map(Number)
+    if(measurements.some(value=>!Number.isFinite(value)||value<0)){notify('تحقق من الوزن والأبعاد؛ يجب أن تكون أرقاماً غير سالبة');return}
     setEditProductBusy(true)
     const previous=editingProduct.merchant_metadata&&typeof editingProduct.merchant_metadata==='object'&&!Array.isArray(editingProduct.merchant_metadata)?editingProduct.merchant_metadata as Record<string,unknown>:{}
     const previousShipping=previous.shipping&&typeof previous.shipping==='object'&&!Array.isArray(previous.shipping)?previous.shipping as Record<string,unknown>:{}
