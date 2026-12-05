@@ -10,14 +10,15 @@ declare
  v_subtotal numeric(12,3):=0; v_unit_price numeric(12,3):=0; v_delivery_fee numeric(12,3):=2.000; v_discount numeric(12,3):=0; v_eligible numeric(12,3):=0;
  v_item jsonb; v_product public.products%rowtype; v_variant public.product_variants%rowtype; v_coupon public.coupons%rowtype;
  v_variant_id uuid; v_variant_label text; v_qty integer; v_used_count integer; v_user_used_count integer;
- v_otp text:=lpad(floor(random()*1000000)::int::text,6,'0'); v_first_order boolean:=false;
+ v_otp text:=lpad(floor(random()*1000000)::int::text,6,'0'); v_first_order boolean:=false; v_has_previous_order boolean:=false;
 begin
  if v_user is null then raise exception 'Authentication required'; end if;
  if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'Cart is empty'; end if;
  select * into v_address from public.addresses where id=p_address_id and user_id=v_user;
  if not found then raise exception 'Delivery address not found'; end if;
  perform pg_advisory_xact_lock(hashtextextended(v_user::text, 0));
- select exists(select 1 from auth.users au where au.id=v_user and au.created_at>=now()-interval '7 days') and not exists(select 1 from public.orders where buyer_id=v_user and status not in ('cancelled','returned')) into v_first_order;
+ select exists(select 1 from public.orders where buyer_id=v_user and status not in ('cancelled','returned')) into v_has_previous_order;
+ select exists(select 1 from auth.users au where au.id=v_user and au.created_at>=now()-interval '7 days') and not v_has_previous_order into v_first_order;
  select coalesce((value->>'default_fee_jod')::numeric,2.000) into v_delivery_fee from public.platform_settings where key='delivery';
  v_delivery_fee:=coalesce(v_delivery_fee,2.000);
  if nullif(trim(p_coupon_code),'') is not null then
@@ -55,7 +56,7 @@ begin
   values(v_order_id,v_product.store_id,v_product.id,v_product.name,v_unit_price,v_qty,v_unit_price*v_qty,v_variant_id,v_variant_label);
   v_subtotal:=v_subtotal+(v_unit_price*v_qty);
  end loop;
- if v_first_order and v_subtotal>=50 then
+ if (v_first_order and v_subtotal>=20) or (v_has_previous_order and v_subtotal>=50) then
   v_delivery_fee:=0;
   update public.orders set delivery_fee_jod=0 where id=v_order_id;
  end if;
