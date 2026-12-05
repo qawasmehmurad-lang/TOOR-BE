@@ -2737,3 +2737,219 @@ textarea{resize:none!important;max-width:100%!important}
     max-height:none!important;
   }
 }
+
+/* TOOR BE reference UI — account subpages aligned with approved black/gold screens */
+:root{
+  --tb-reference-black:#080808;
+  --tb-reference-surface:#11110f;
+  --tb-reference-surface-2:#171613;
+  --tb-reference-gold:#c9aa62;
+  --tb-reference-gold-bright:#dfc276;
+  --tb-reference-border:rgba(201,170,98,.34);
+  --tb-reference-muted:#9b9385;
+}
+.tb-account-page:not(.tb-account-redesign),
+.tb-shortcut-page{
+  background:#080808!important;
+  background-image:none!important;
+  color:#f0ece3!important;
+  padding:calc(env(safe-area-inset-top) + 12px) clamp(14px,3vw,42px) calc(26px + env(safe-area-inset-bottom))!important;
+}
+.tb-account-page:not(.tb-account-redesign)>*,
+.tb-shortcut-page>*{width:min(100%,1040px)!important}
+.tb-account-page:not(.tb-account-redesign) .tb-account-header,
+.tb-shortcut-page .tb-account-header{
+  min-height:62px!important;
+  margin-bottom:18px!important;
+  padding:0 0 12px!important;
+  border-bottom:1px solid rgba(201,170,98,.28)!important;
+}
+.tb-account-page:not(.tb-account-redesign) .tb-account-header>div,
+.tb-shortcut-page .tb-account-header>div{display:grid!important;gap:3px!important}
+.tb-account-page:not(.tb-account-redesign) .tb-account-header small,
+.tb-shortcut-page .tb-account-header small{
+  color:#9b8760!important;font-size:9px!important;letter-spacing:2px!important
+}
+.tb-account-page:not(.tb-account-redesign) .tb-account-header h1,
+.tb-shortcut-page .tb-account-header h1{
+  margin:0!important;color:#c9aa62!important;font-size:clamp(19px,3vw,25px)!important;font-weight:700!important
+}
+.tb-account-page:not(.tb-account-redesign) .tb-account-brand,
+.tb-shortcut-page .tb-account-brand{
+  color:#c9aa62!important;font-size:19px!important;font-weight:600!important;letter-spacing:2px!important
+}
+.tb-account-page:not(.tb-account-redesign) .tb-account-header button,
+.tb-shortcut-page .tb-account-header button{
+  width:38px!important;height:38px!important;border:1px solid var(--tb-reference-border)!important;
+  border-radius:9px!important;background:#11110f!important;color:#d8bd7c!important
+}
+.tb-account-page:not(.tb-account-redesign) h2,
+.tb-account-page:not(.tb-account-redesign) h3,
+.tb-shortcut-page h2,.tb-shortcut-page h3{color:#d2b66f!important;font-weight:650!important}
+.tb-account-page:not(.tb-account-redesign) p,
+.tb-shortcut-page p{color:#aaa294!important;line-height:1.85!important}
+.tb-account-page:not(.tb-account-redesign) article,
+.tb-shortcut-page article,
+.tb-account-page:not(.tb-account-redesign) .tb-account-panel,
+.tb-account-page:not(.tb-account-redesign) .tb-role-profile,
+.tb-shortcut-page .tb-address-form,
+.tb-shortcut-page .tb-order-delivery-code,
+.tb-shortcut-page .tb-order-detail-summary,
+.tb-shortcut-page .tb-order-timeline,
+.tb-shortcut-page .tb-order-courier,
+.tb-shortcut-page .tb-order-items-detail,
+.tb-shortcut-page .tb-terms-content{
+  border:1px solid var(--tb-reference-border)!important;
+  border-radius:12px!important;
+  background:#10100f!important;
+  box-shadow:none!important;
+}
+.tb-account-page:not(.tb-account-redesign) .tb-account-panel,
+.tb-account-page:not(.tb-account-redesign) .tb-role-profile,
+.tb-shortcut-page .tb-address-form,
+.tb-shortcut-page .tb-order-delivery-code,
+.tb-shortcut-page .tb-order-detail-summary,
+.tb-shortcut-page .tb-order-timeline,
+.tb-shortcut-page .tb-order-courier,
+.tb-shortcut-page .tb-order-items-detail,
+.tb-shortcut-page .tb-terms-content{padding:18px!important}
+.tb-shortcut-page .tb-account-order,
+.tb-shortcut-page .tb-account-address,
+.tb-shortcut-page .tb-account-notification,
+.tb-shortcut-page .tb-favorite-product{
+  border:1px solid rgba(201,170,98,.28)!important;
+  border-radius:10px!important;
+  background:#10100f!important;
+  box-shadow:none!important;
+}
+.tb-shortcut-page .tb-account-orders,
+.tb-shortcut-page .tb-address-management,
+.tb-shortcut-page .tb-account-notifications,
+.tb-shortcut-page .tb-account-favorites{gap:10px!important}
+.tb-shortcut-page .tb-account-order{padding:14px!important}
+.tb-shortcut-page .tb-account-order-head{border-bottom:1px solid rgba(201,170,98,.18)!important}
+.tb-shortcut-page .tb-account-order-head>strong{color:#eee8dc!important}
+.tb-shortcut-page .tb-order-status-chip{
+  border:1px solid rgba(201,170,98,.38)!important;border-radius:7px!important;
+  background:rgba(201,170,98,.10)!important;color:#d8bd7c!important
+}
+.tb-shortcut-page .tb-account-order-item{border-bottom:1px solid rgba(255,255,255,.06)!important}
+.tb-shortcut-page .tb-account-order-item img{
+  border:1px solid rgba(201,170,98,.18)!important;border-radius:7px!important;background:#080808!important
+}
+.tb-shortcut-page .tb-account-order-item b,
+.tb-shortcut-page .tb-account-order-foot>strong{color:#d6b96f!important}
+.tb-account-page:not(.tb-account-redesign) button:not(.tb-account-header button),
+.tb-shortcut-page button:not(.tb-account-header button){
+  border-radius:8px!important;box-shadow:none!important
+}
+.tb-shortcut-page .tb-account-order-foot button,
+.tb-shortcut-page .tb-address-actions button,
+.tb-shortcut-page .tb-address-add-button,
+.tb-shortcut-page .tb-address-locate,
+.tb-account-page:not(.tb-account-redesign) .tb-profile-save{
+  min-height:40px!important;border:1px solid rgba(201,170,98,.48)!important;
+  background:linear-gradient(110deg,#d8bd7c,#b18d4a)!important;color:#17130b!important;
+  font-weight:750!important
+}
+.tb-shortcut-page .tb-address-actions button:last-child{
+  border-color:rgba(190,105,91,.4)!important;background:#291715!important;color:#dba69c!important
+}
+.tb-shortcut-page .tb-address-fields{gap:10px!important}
+.tb-shortcut-page .tb-address-form input,
+.tb-shortcut-page .tb-address-form textarea,
+.tb-account-page:not(.tb-account-redesign) input,
+.tb-account-page:not(.tb-account-redesign) select,
+.tb-account-page:not(.tb-account-redesign) textarea,
+.tb-shortcut-page input,.tb-shortcut-page select,.tb-shortcut-page textarea{
+  min-height:44px!important;border:1px solid rgba(201,170,98,.26)!important;
+  border-radius:8px!important;background:#090909!important;color:#f0ece3!important;
+  box-shadow:none!important
+}
+.tb-shortcut-page input:focus,
+.tb-shortcut-page select:focus,
+.tb-shortcut-page textarea:focus,
+.tb-account-page:not(.tb-account-redesign) input:focus,
+.tb-account-page:not(.tb-account-redesign) select:focus,
+.tb-account-page:not(.tb-account-redesign) textarea:focus{
+  border-color:#c9aa62!important;box-shadow:0 0 0 2px rgba(201,170,98,.1)!important
+}
+.tb-shortcut-page .tb-favorite-groups-tools{
+  display:grid!important;gap:12px!important;margin:0 0 16px!important;padding:14px!important;
+  border:1px solid rgba(201,170,98,.26)!important;border-radius:11px!important;background:#10100f!important
+}
+.tb-shortcut-page .tb-favorite-group-create{display:flex!important;gap:8px!important}
+.tb-shortcut-page .tb-favorite-group-create button,
+.tb-shortcut-page .tb-favorite-group-tabs button{
+  border:1px solid rgba(201,170,98,.35)!important;background:#171613!important;color:#d8bd7c!important
+}
+.tb-shortcut-page .tb-favorite-group-tabs button.selected{
+  background:#c9aa62!important;color:#17130b!important;border-color:#c9aa62!important
+}
+.tb-shortcut-page .tb-account-favorites{
+  grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important
+}
+.tb-shortcut-page .tb-favorite-product{padding:10px!important;gap:8px!important}
+.tb-shortcut-page .tb-favorite-product-open>span{
+  border:1px solid rgba(201,170,98,.2)!important;border-radius:8px!important;background:#080808!important
+}
+.tb-shortcut-page .tb-favorite-product-open strong{color:#eee8dc!important}
+.tb-shortcut-page .tb-favorite-product-open small{color:#d6b96f!important}
+.tb-shortcut-page .tb-account-notification{
+  display:grid!important;width:100%!important;gap:7px!important;padding:15px!important;
+  text-align:right!important;color:#eee8dc!important
+}
+.tb-shortcut-page .tb-account-notification strong{color:#eee8dc!important;font-size:13px!important}
+.tb-shortcut-page .tb-account-notification span{color:#aaa294!important;font-size:11px!important;line-height:1.8!important}
+.tb-shortcut-page .tb-account-notification small{color:#8c826e!important;font-size:10px!important}
+.tb-shortcut-page .tb-account-notification.unread{
+  border-right:3px solid #d8bd7c!important;background:#171510!important
+}
+.tb-shortcut-page .tb-order-delivery-code,
+.tb-shortcut-page .tb-order-detail-summary,
+.tb-shortcut-page .tb-order-timeline,
+.tb-shortcut-page .tb-order-courier,
+.tb-shortcut-page .tb-order-items-detail{margin:12px 0!important}
+.tb-shortcut-page .tb-order-code-value{color:#dfc276!important;letter-spacing:5px!important}
+.tb-shortcut-page .tb-order-stage-mark{border-color:#b99b58!important;color:#d8bd7c!important}
+.tb-shortcut-page .tb-order-stage.completed .tb-order-stage-mark,
+.tb-shortcut-page .tb-order-stage.active .tb-order-stage-mark{background:#c9aa62!important;color:#15120b!important}
+.tb-shortcut-page .tb-order-items-detail>div{border-bottom:1px solid rgba(201,170,98,.14)!important}
+.tb-shortcut-page .tb-order-detail-total b{color:#dfc276!important}
+.tb-shortcut-page .tb-terms-content{line-height:1.9!important}
+.tb-shortcut-page .tb-terms-content section{padding:13px 0!important;border-bottom:1px solid rgba(201,170,98,.15)!important}
+.tb-account-page:not(.tb-account-redesign) .tb-account-empty,
+.tb-shortcut-page .tb-account-empty{
+  border:1px dashed rgba(201,170,98,.3)!important;border-radius:10px!important;
+  background:#10100f!important;color:#aaa294!important
+}
+.tb-shortcut-page .tb-address-delete-backdrop,
+.tb-account-page:not(.tb-account-redesign) .tb-account-delete-backdrop{
+  background:rgba(0,0,0,.88)!important;backdrop-filter:blur(5px)!important
+}
+.tb-shortcut-page .tb-address-delete-dialog,
+.tb-account-page:not(.tb-account-redesign) .tb-account-delete-dialog{
+  border:1px solid rgba(201,170,98,.42)!important;border-radius:12px!important;
+  background:#10100f!important;box-shadow:0 18px 50px #000b!important
+}
+@media(max-width:600px){
+  .tb-account-page:not(.tb-account-redesign),
+  .tb-shortcut-page{padding-inline:13px!important}
+  .tb-account-page:not(.tb-account-redesign) .tb-account-header,
+  .tb-shortcut-page .tb-account-header{min-height:56px!important;margin-bottom:14px!important}
+  .tb-account-page:not(.tb-account-redesign) .tb-account-panel,
+  .tb-account-page:not(.tb-account-redesign) .tb-role-profile,
+  .tb-shortcut-page .tb-address-form,
+  .tb-shortcut-page .tb-order-delivery-code,
+  .tb-shortcut-page .tb-order-detail-summary,
+  .tb-shortcut-page .tb-order-timeline,
+  .tb-shortcut-page .tb-order-courier,
+  .tb-shortcut-page .tb-order-items-detail,
+  .tb-shortcut-page .tb-terms-content{padding:13px!important}
+  .tb-shortcut-page .tb-favorite-group-create{display:grid!important;grid-template-columns:1fr!important}
+  .tb-shortcut-page .tb-account-favorites{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .tb-shortcut-page .tb-favorite-product{padding:8px!important}
+  .tb-shortcut-page .tb-account-order-foot{gap:8px!important}
+  .tb-shortcut-page .tb-account-order-foot button{min-height:36px!important;padding:7px 10px!important}
+}
+
