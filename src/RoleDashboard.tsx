@@ -34,6 +34,142 @@ const SIZES=['XS','S','M','L','XL','XXL','XXXL','4XL','5XL','28','29','30','31',
 const money=(value:number|string|null|undefined)=>`${Number(value||0).toFixed(2)} د.أ`
 const statusText:Record<string,string>={placed:'جديد',confirmed:'مؤكد',at_hub:'في مركز التجهيز',out_for_delivery:'خرج للتوصيل',delivered:'مكتمل',cancelled:'ملغي',new:'جديد',accepted:'تم القبول',rejected:'مرفوض',preparing:'قيد التجهيز',ready_for_pickup:'جاهز للاستلام',assigned:'تم الإسناد',collecting:'استلام الشحنة',draft:'بانتظار مراجعة الإدارة',active:'منشور',hidden:'مخفي',out_of_stock:'نفد المخزون',approved:'موافق عليه',paid:'مدفوع'}
 
+
+const normalizeZipPath=(path:string)=>{
+  const parts:string[]=[]
+  for(const part of path.replace(/\\/g,'/').split('/')){
+    if(!part||part==='.')continue
+    if(part==='..')parts.pop()
+    else parts.push(part)
+  }
+  return parts.join('/')
+}
+const readXlsxRows=async(file:File):Promise<string[][]>=>{
+  const bytes=new Uint8Array(await file.arrayBuffer())
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  const decoder=new TextDecoder()
+  let end=-1
+  for(let index=bytes.length-22;index>=Math.max(0,bytes.length-65557);index--){
+    if(view.getUint32(index,true)===0x06054b50){end=index;break}
+  }
+  if(end<0)throw new Error('ملف Excel غير صالح أو لا يحتوي على فهرس ZIP')
+  const entryCount=view.getUint16(end+10,true)
+  let cursor=view.getUint32(end+16,true)
+  const entries=new Map<string,{method:number;compressedSize:number;size:number;localOffset:number}>()
+  for(let index=0;index<entryCount;index++){
+    if(cursor+46>bytes.length||view.getUint32(cursor,true)!==0x02014b50)throw new Error('تعذر قراءة فهرس ملف Excel')
+    const method=view.getUint16(cursor+10,true),compressedSize=view.getUint32(cursor+20,true),size=view.getUint32(cursor+24,true)
+    const nameLength=view.getUint16(cursor+28,true),extraLength=view.getUint16(cursor+30,true),commentLength=view.getUint16(cursor+32,true)
+    const localOffset=view.getUint32(cursor+42,true)
+    const name=decoder.decode(bytes.slice(cursor+46,cursor+46+nameLength))
+    entries.set(name,{method,compressedSize,size,localOffset})
+    cursor+=46+nameLength+extraLength+commentLength
+  }
+  const readEntry=async(path:string)=>{
+    const entry=entries.get(path)
+    if(!entry)throw new Error('ملف Excel لا يحتوي على '+path)
+    if(entry.size>20*1024*1024)throw new Error('أحد مكونات ملف Excel أكبر من الحد المسموح')
+    const offset=entry.localOffset
+    if(offset+30>bytes.length||view.getUint32(offset,true)!==0x04034b50)throw new Error('بيانات ملف Excel الداخلي غير صالحة')
+    const nameLength=view.getUint16(offset+26,true),extraLength=view.getUint16(offset+28,true)
+    const start=offset+30+nameLength+extraLength,end=start+entry.compressedSize
+    if(end>bytes.length)throw new Error('ملف Excel منقوص أو تالف')
+    const compressed=bytes.slice(start,end)
+    if(entry.method===0)return compressed
+    if(entry.method!==8)throw new Error('طريقة ضغط ملف Excel غير مدعومة')
+    if(typeof DecompressionStream==='undefined')throw new Error('المتصفح لا يدعم فك ضغط ملفات Excel؛ افتح المنصة بمتصفح Chrome حديث')
+    const stream=new Blob([compressed.buffer.slice(compressed.byteOffset,compressed.byteOffset+compressed.byteLength) as ArrayBuffer]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
+    const output=new Uint8Array(await new Response(stream).arrayBuffer())
+    if(output.length!==entry.size)throw new Error('تعذر التحقق من حجم بيانات Excel بعد فك الضغط')
+    return output
+  }
+  const xml=async(path:string)=>{
+    const content=decoder.decode(await readEntry(path))
+    const document=new DOMParser().parseFromString(content,'application/xml')
+    if(document.getElementsByTagName('parsererror').length)throw new Error('تعذر قراءة بنية Excel XML')
+    return document
+  }
+  const workbook=await xml('xl/workbook.xml')
+  const relationshipId=workbook.getElementsByTagName('sheet')[0]?.getAttribute('r:id')
+  if(!relationshipId)throw new Error('لم يتم العثور على ورقة بيانات في ملف Excel')
+  const relationships=await xml('xl/_rels/workbook.xml.rels')
+  const relation=Array.from(relationships.getElementsByTagName('Relationship')).find(item=>item.getAttribute('Id')===relationshipId)
+  const target=relation?.getAttribute('Target')
+  if(!target)throw new Error('تعذر تحديد ورقة البيانات الأولى في Excel')
+  const sheetPath=normalizeZipPath(target.startsWith('/')?target.slice(1):'xl/'+target)
+  const sharedStrings=entries.has('xl/sharedStrings.xml')?await xml('xl/sharedStrings.xml'):null
+  const shared=sharedStrings?Array.from(sharedStrings.getElementsByTagName('si')).map(item=>Array.from(item.getElementsByTagName('t')).map(part=>part.textContent||'').join('')):[]
+  const sheet=await xml(sheetPath)
+  const rows:string[][]=[]
+  for(const rowNode of Array.from(sheet.getElementsByTagName('sheetData')[0]?.getElementsByTagName('row')||[])){
+    const row:string[]=[]
+    for(const cell of Array.from(rowNode.getElementsByTagName('c'))){
+      const reference=cell.getAttribute('r')||''
+      const letters=reference.match(/^[A-Z]+/)?.[0]||''
+      let column=0
+      for(const letter of letters)column=column*26+letter.charCodeAt(0)-64
+      column=Math.max(0,column-1)
+      const type=cell.getAttribute('t')
+      const value=cell.getElementsByTagName('v')[0]?.textContent||''
+      let textValue=value
+      if(type==='s')textValue=shared[Number(value)]??''
+      else if(type==='inlineStr')textValue=Array.from(cell.getElementsByTagName('t')).map(part=>part.textContent||'').join('')
+      row[column]=textValue
+    }
+    rows.push(row.map(value=>value||''))
+  }
+  return rows.filter(row=>row.some(value=>value.trim()))
+}
+const createXlsxBlob=(rows:Array<Array<string|number|null>>)=>{
+  const encoder=new TextEncoder()
+  const escapeXml=(value:unknown)=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')
+  const columnName=(number:number)=>{
+    let result='',value=number
+    while(value>0){const remainder=(value-1)%26;result=String.fromCharCode(65+remainder)+result;value=Math.floor((value-1)/26)}
+    return result
+  }
+  const sheetRows=rows.map((row,rowIndex)=>'<row r="'+(rowIndex+1)+'">'+row.map((value,columnIndex)=>{
+    const reference=columnName(columnIndex+1)+(rowIndex+1)
+    if(typeof value==='number'&&Number.isFinite(value))return '<c r="'+reference+'"><v>'+value+'</v></c>'
+    return '<c r="'+reference+'" t="inlineStr"><is><t xml:space="preserve">'+escapeXml(value)+'</t></is></c>'
+  }).join('')+'</row>').join('')
+  const files:Array<[string,string]>=[
+    ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Products" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+    ['xl/worksheets/sheet1.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+sheetRows+'</sheetData></worksheet>']
+  ]
+  const crc32=(data:Uint8Array)=>{
+    let crc=0xffffffff
+    for(const byte of data){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+    return (crc^0xffffffff)>>>0
+  }
+  const put16=(view:DataView,offset:number,value:number)=>view.setUint16(offset,value,true)
+  const put32=(view:DataView,offset:number,value:number)=>view.setUint32(offset,value>>>0,true)
+  const localParts:Uint8Array[]=[],centralParts:Uint8Array[]=[]
+  let offset=0
+  for(const [name,content] of files){
+    const nameBytes=encoder.encode(name),data=encoder.encode(content),crc=crc32(data)
+    const local=new Uint8Array(30),localView=new DataView(local.buffer)
+    put32(localView,0,0x04034b50);put16(localView,4,20);put16(localView,8,0);put16(localView,10,0);put16(localView,12,0x21)
+    put32(localView,14,crc);put32(localView,18,data.length);put32(localView,22,data.length);put16(localView,26,nameBytes.length);put16(localView,28,0)
+    localParts.push(local,nameBytes,data)
+    const central=new Uint8Array(46),centralView=new DataView(central.buffer)
+    put32(centralView,0,0x02014b50);put16(centralView,4,20);put16(centralView,6,20);put16(centralView,10,0);put16(centralView,12,0);put16(centralView,14,0x21)
+    put32(centralView,16,crc);put32(centralView,20,data.length);put32(centralView,24,data.length);put16(centralView,28,nameBytes.length);put16(centralView,30,0);put16(centralView,32,0);put16(centralView,34,0);put16(centralView,36,0);put32(centralView,38,0);put32(centralView,42,offset)
+    centralParts.push(central,nameBytes)
+    offset+=local.length+nameBytes.length+data.length
+  }
+  const centralSize=centralParts.reduce((sum,part)=>sum+part.length,0)
+  const end=new Uint8Array(22),endView=new DataView(end.buffer)
+  put32(endView,0,0x06054b50);put16(endView,8,files.length);put16(endView,10,files.length);put32(endView,12,centralSize);put32(endView,16,offset);put16(endView,20,0)
+  const all=new Uint8Array(offset+centralSize+end.length)
+  let position=0
+  for(const part of [...localParts,...centralParts,end]){all.set(part,position);position+=part.length}
+  return new Blob([all.buffer as ArrayBuffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+
 export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:Props){
   const [busy,setBusy]=useState(false)
   const [notice,setNotice]=useState('')
@@ -409,25 +545,29 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
   const prepareProductsCsv=async(file:File)=>{
     if(file.size>5*1024*1024){notify('حجم ملف CSV يجب ألا يتجاوز 5 ميجابايت');return}
     try{
-      const source=(await file.text()).replace(/^\uFEFF/,'')
-      const records:string[][]=[]
-      let row:string[]=[],cell='',quoted=false
-      for(let index=0;index<source.length;index++){
-        const char=source[index]
-        if(quoted){
-          if(char==='"'&&source[index+1]==='"'){cell+='"';index++}
-          else if(char==='"')quoted=false
-          else cell+=char
-        }else if(char==='"'&&cell==='')quoted=true
-        else if(char===','){row.push(cell);cell=''}
-        else if(char==='\n'||char==='\r'){
-          row.push(cell);cell=''
-          if(row.some(value=>value.trim()))records.push(row)
-          row=[]
-          if(char==='\r'&&source[index+1]==='\n')index++
-        }else cell+=char
+      const isXlsx=/\.xlsx$/i.test(file.name)
+      const records:string[][]=isXlsx?await readXlsxRows(file):[]
+      if(!isXlsx){
+        const source=(await file.text()).replace(/^\uFEFF/,'')
+        const records:string[][]=[]
+        let row:string[]=[],cell='',quoted=false
+        for(let index=0;index<source.length;index++){
+          const char=source[index]
+          if(quoted){
+            if(char==='"'&&source[index+1]==='"'){cell+='"';index++}
+            else if(char==='"')quoted=false
+            else cell+=char
+          }else if(char==='"'&&cell==='')quoted=true
+          else if(char===','){row.push(cell);cell=''}
+          else if(char==='\n'||char==='\r'){
+            row.push(cell);cell=''
+            if(row.some(value=>value.trim()))records.push(row)
+            row=[]
+            if(char==='\r'&&source[index+1]==='\n')index++
+          }else cell+=char
+        }
+        if(cell.length||row.length){row.push(cell);if(row.some(value=>value.trim()))records.push(row)}
       }
-      if(cell.length||row.length){row.push(cell);if(row.some(value=>value.trim()))records.push(row)}
       if(records.length<2)throw new Error('الملف لا يحتوي على صفوف منتجات')
       const headers=records[0].map(value=>value.trim().toLowerCase())
       const required=['name','price_jod','stock_quantity','category_id']
@@ -486,6 +626,14 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
     const link=document.createElement('a');link.href=url;link.download='toor-be-products-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url)
     notify('تم تجهيز ملف CSV لمنتجات متجرك')
+  }
+  const exportProductsXlsx=()=>{
+    const columns=['id','name','sku','price_jod','compare_at_price_jod','stock_quantity','status','category_id','description']
+    const rows:Array<Array<string|number|null>>=[columns,...products.map(product=>[product.id,product.name,product.sku,product.price_jod,product.compare_at_price_jod,product.stock_quantity,product.status,product.category_id,product.description])]
+    const blob=createXlsxBlob(rows)
+    const url=URL.createObjectURL(blob)
+    const link=document.createElement('a');link.href=url;link.download='toor-be-products-'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url)
+    notify('تم تجهيز ملف Excel لمنتجات متجرك')
   }
   const toggleProductVisibility=async(product:ProductRow)=>{
     if(!['active','hidden'].includes(product.status)){notify('يمكن إيقاف أو إعادة نشر المنتجات المعتمدة فقط');return}
@@ -830,7 +978,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
 <div className="tb-dashboard-ad-gallery">{mediaBanners.map(item=><article key={item.id}><img src={item.image_url} alt={item.title||'إعلان مصور'}/><button type="button" className="danger" onClick={()=>void removeAdImage(item)}><Trash2 size={14}/> إزالة</button></article>)}</div>{!mediaBanners.length&&<p className="tb-dashboard-empty">لا توجد إعلانات صور حالياً.</p>}</div>
 </section>
 </>}
-      {role==='merchant'&&<><section className="tb-dashboard-panel tb-dashboard-store"><h2><Store size={17}/> {store?.name||'متجرك'}</h2>{store?<div className="tb-dashboard-store-meta"><span>حالة المتجر: {store.status}</span><span>العمولة: {Number(store.commission_percent).toFixed(1)}%</span><span>عدد المنتجات: {products.length}</span><span>بانتظار مراجعة الإدارة: {products.filter(item=>item.status==='draft').length}</span></div>:<p>لا يوجد متجر معتمد مرتبط بهذا الحساب بعد.</p>}</section>{tab==='orders'&&<section className="tb-dashboard-panel"><h2><ClipboardList size={17}/> طلبات متجرك</h2>{merchantOrders.map(item=><article className="tb-dashboard-order-item" key={item.id}><div><strong>{item.product_name} × {item.quantity}</strong><small>طلب #{item.orders?.order_number||item.order_id.slice(0,8)} · {money(item.line_total_jod)}</small><small>حالة الطلب: {statusText[item.orders?.status||'']||item.orders?.status||'—'} · التجهيز: {statusText[item.merchant_status]||item.merchant_status||'جديد'}</small><small>التوصيل: {item.orders?.shipments?.[0]?statusText[item.orders.shipments[0].status]||item.orders.shipments[0].status:'بانتظار إسناد المندوب'}</small></div><div className="tb-dashboard-actions compact">{item.merchant_status==='new'&&<><button type="button" onClick={()=>void updateMerchantStatus(item,'accepted')}>قبول</button><button type="button" className="danger" onClick={()=>void updateMerchantStatus(item,'rejected')}>تعذر التوفير</button></>}{item.merchant_status==='accepted'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'preparing')}>بدء التجهيز</button>}{item.merchant_status==='preparing'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'ready_for_pickup')}>جاهز للاستلام</button>}</div></article>)}{!merchantOrders.length&&<p className="tb-dashboard-empty">لا توجد طلبات لمنتجات متجرك.</p>}</section>}{tab==='products'&&<section className="tb-dashboard-panel"><div className="tb-dashboard-panel-title"><h2><Boxes size={17}/> منتجات المتجر</h2><div className="tb-dashboard-actions compact"><button type="button" onClick={exportProductsCsv}>تصدير CSV</button><button type="button" onClick={()=>setShowProductForm(value=>!value)}><Plus size={16}/> إضافة منتج</button></div></div><div className="tb-dashboard-product-form"><strong>استيراد منتجات من CSV</strong><small className="tb-dashboard-help">يدعم المنتجات البسيطة فقط. الأعمدة المطلوبة: name, price_jod, stock_quantity, category_id. الأعمدة الاختيارية: sku, description. المنتجات المستوردة تُحفظ كمسودات للمراجعة.</small><label className="tb-dashboard-upload"><span>اختيار ملف CSV من الهاتف</span><input type="file" accept=".csv,text/csv" onChange={e=>{const file=e.target.files?.[0];if(file)void prepareProductsCsv(file)}}/><small>{csvImportRows.length} منتج صالح للاستيراد</small></label>{csvImportErrors.length>0&&<div className="tb-dashboard-help">{csvImportErrors.slice(0,8).map((error,index)=><p key={index}>{error}</p>)}{csvImportErrors.length>8&&<p>وأخطاء أخرى: {csvImportErrors.length-8}</p>}</div>}{csvImportRows.length>0&&<button type="button" disabled={csvImportBusy} onClick={()=>void importProductsCsv()}>{csvImportBusy?'جارٍ استيراد المنتجات...':'استيراد المنتجات الصالحة كمسودات'}</button>}</div><div className="tb-dashboard-store-logo"><div className="tb-dashboard-store-logo-preview">{store?.logo_url?<img src={store.logo_url} alt="شعار المتجر" loading="lazy" decoding="async"/>:<Store size={22}/>}</div><div className="tb-dashboard-store-logo-copy"><strong>شعار المتجر</strong><small>اختر الصورة مباشرة من هاتفك · JPG أو PNG أو WEBP · حتى 5 ميجابايت</small><label className="tb-dashboard-logo-picker"><ImagePlus size={15}/> {storeLogoFile?storeLogoFile.name:'اختيار صورة من الهاتف'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setStoreLogoFile(e.target.files?.[0]||null)}/></label>{storeLogoFile&&<button type="button" disabled={storeLogoBusy} onClick={()=>void uploadStoreLogo()}>{storeLogoBusy?'جارٍ الرفع...':'حفظ شعار المتجر'}</button>}</div></div>{showProductForm&&<div className="tb-dashboard-product-form">
+      {role==='merchant'&&<><section className="tb-dashboard-panel tb-dashboard-store"><h2><Store size={17}/> {store?.name||'متجرك'}</h2>{store?<div className="tb-dashboard-store-meta"><span>حالة المتجر: {store.status}</span><span>العمولة: {Number(store.commission_percent).toFixed(1)}%</span><span>عدد المنتجات: {products.length}</span><span>بانتظار مراجعة الإدارة: {products.filter(item=>item.status==='draft').length}</span></div>:<p>لا يوجد متجر معتمد مرتبط بهذا الحساب بعد.</p>}</section>{tab==='orders'&&<section className="tb-dashboard-panel"><h2><ClipboardList size={17}/> طلبات متجرك</h2>{merchantOrders.map(item=><article className="tb-dashboard-order-item" key={item.id}><div><strong>{item.product_name} × {item.quantity}</strong><small>طلب #{item.orders?.order_number||item.order_id.slice(0,8)} · {money(item.line_total_jod)}</small><small>حالة الطلب: {statusText[item.orders?.status||'']||item.orders?.status||'—'} · التجهيز: {statusText[item.merchant_status]||item.merchant_status||'جديد'}</small><small>التوصيل: {item.orders?.shipments?.[0]?statusText[item.orders.shipments[0].status]||item.orders.shipments[0].status:'بانتظار إسناد المندوب'}</small></div><div className="tb-dashboard-actions compact">{item.merchant_status==='new'&&<><button type="button" onClick={()=>void updateMerchantStatus(item,'accepted')}>قبول</button><button type="button" className="danger" onClick={()=>void updateMerchantStatus(item,'rejected')}>تعذر التوفير</button></>}{item.merchant_status==='accepted'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'preparing')}>بدء التجهيز</button>}{item.merchant_status==='preparing'&&<button type="button" onClick={()=>void updateMerchantStatus(item,'ready_for_pickup')}>جاهز للاستلام</button>}</div></article>)}{!merchantOrders.length&&<p className="tb-dashboard-empty">لا توجد طلبات لمنتجات متجرك.</p>}</section>}{tab==='products'&&<section className="tb-dashboard-panel"><div className="tb-dashboard-panel-title"><h2><Boxes size={17}/> منتجات المتجر</h2><div className="tb-dashboard-actions compact"><button type="button" onClick={exportProductsCsv}>تصدير CSV</button><button type="button" onClick={exportProductsXlsx}>تصدير Excel</button><button type="button" onClick={()=>setShowProductForm(value=>!value)}><Plus size={16}/> إضافة منتج</button></div></div><div className="tb-dashboard-product-form"><strong>استيراد منتجات من Excel أو CSV</strong><small className="tb-dashboard-help">يدعم ملفات XLSX وCSV. الأعمدة المطلوبة: name, price_jod, stock_quantity, category_id. الأعمدة الاختيارية: sku, description. الاستيراد للمنتجات البسيطة فقط، وتُحفظ كمسودات للمراجعة.</small><label className="tb-dashboard-upload"><span>اختيار ملف CSV من الهاتف</span><input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={e=>{const file=e.target.files?.[0];if(file)void prepareProductsCsv(file)}}/><small>{csvImportRows.length} منتج صالح للاستيراد</small></label>{csvImportErrors.length>0&&<div className="tb-dashboard-help">{csvImportErrors.slice(0,8).map((error,index)=><p key={index}>{error}</p>)}{csvImportErrors.length>8&&<p>وأخطاء أخرى: {csvImportErrors.length-8}</p>}</div>}{csvImportRows.length>0&&<button type="button" disabled={csvImportBusy} onClick={()=>void importProductsCsv()}>{csvImportBusy?'جارٍ استيراد المنتجات...':'استيراد المنتجات الصالحة كمسودات'}</button>}</div><div className="tb-dashboard-store-logo"><div className="tb-dashboard-store-logo-preview">{store?.logo_url?<img src={store.logo_url} alt="شعار المتجر" loading="lazy" decoding="async"/>:<Store size={22}/>}</div><div className="tb-dashboard-store-logo-copy"><strong>شعار المتجر</strong><small>اختر الصورة مباشرة من هاتفك · JPG أو PNG أو WEBP · حتى 5 ميجابايت</small><label className="tb-dashboard-logo-picker"><ImagePlus size={15}/> {storeLogoFile?storeLogoFile.name:'اختيار صورة من الهاتف'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setStoreLogoFile(e.target.files?.[0]||null)}/></label>{storeLogoFile&&<button type="button" disabled={storeLogoBusy} onClick={()=>void uploadStoreLogo()}>{storeLogoBusy?'جارٍ الرفع...':'حفظ شعار المتجر'}</button>}</div></div>{showProductForm&&<div className="tb-dashboard-product-form">
         <label>اسم المنتج<input placeholder="مثال: بنطال جينز" value={productDraft.name} onChange={e=>setProductDraft(v=>({...v,name:e.target.value}))}/></label>
         <label>رمز المنتج (اختياري)<input placeholder="SKU" value={productDraft.sku} onChange={e=>setProductDraft(v=>({...v,sku:e.target.value}))}/></label>
         <label>وصف المنتج<textarea rows={3} placeholder="تفاصيل المنتج" value={productDraft.description} onChange={e=>setProductDraft(v=>({...v,description:e.target.value}))}/></label>
