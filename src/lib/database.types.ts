@@ -1407,7 +1407,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          barcode: string | null
+          barcode?: string | null
           category_id?: string | null
           compare_at_price_jod?: number | null
           created_at?: string
@@ -1427,7 +1427,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          barcode: string | null
+          barcode?: string | null
           category_id?: string | null
           compare_at_price_jod?: number | null
           created_at?: string
