@@ -439,18 +439,18 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     if(!store)return
     const [{data:images,error:imageLoadError},{data:variants,error:variantLoadError}]=await Promise.all([
       client.from('product_images').select('image_url,alt_text,sort_order').eq('product_id',product.id).order('sort_order'),
-      client.from('product_variants').select('option_name,option_value,color,size').eq('product_id',product.id)
+      client.from('product_variants').select('option_name,option_value,color,size,color_hex,price_override_jod,image_url').eq('product_id',product.id)
     ])
     if(imageLoadError||variantLoadError){notify('تعذر تحميل صور أو خيارات المنتج لنسخه: '+(imageLoadError?.message||variantLoadError?.message));return}
     const {data:created,error}=await client.from('products').insert({
       store_id:store.id,category_id:product.category_id,name:product.name+' (نسخة)',
       slug:(product.name.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').slice(0,38)||'product')+'-'+Date.now().toString().slice(-7),
-      description:(product as any).description||null,sku:null,price_jod:product.price_jod,stock_quantity:0,
+      description:product.description||null,sku:null,price_jod:product.price_jod,compare_at_price_jod:product.compare_at_price_jod,merchant_metadata:product.merchant_metadata||{},stock_quantity:0,
       target_gender:(product as any).target_gender||'unisex',status:'draft'
     }).select('id').single()
     if(error||!created){notify('تعذر نسخ المنتج: '+(error?.message||'خطأ'));return}
     if(images?.length){const {error:imageError}=await client.from('product_images').insert(images.map((image,index)=>({product_id:created.id,image_url:image.image_url,alt_text:image.alt_text,sort_order:index})));if(imageError){notify('تم إنشاء النسخة لكن تعذر نسخ الصور: '+imageError.message);void load();return}}
-    if(variants?.length){const {error:variantError}=await client.from('product_variants').insert(variants.map(variant=>({...variant,product_id:created.id,stock_quantity:0,sku:null})));if(variantError){notify('تم نسخ المنتج والصور لكن تعذر نسخ الخيارات: '+variantError.message);void load();return}}
+    if(variants?.length){const {error:variantError}=await client.from('product_variants').insert(variants.map(variant=>({...variant,product_id:created.id,stock_quantity:0,sku:null,barcode:null})));if(variantError){notify('تم نسخ المنتج والصور لكن تعذر نسخ الخيارات: '+variantError.message);void load();return}}
     notify('تم إنشاء نسخة كمسودة بمخزون صفر، أضف مخزونها ثم أرسلها للمراجعة')
     void load()
   }
