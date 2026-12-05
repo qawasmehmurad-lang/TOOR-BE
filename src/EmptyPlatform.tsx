@@ -22,17 +22,7 @@ type MerchantStoreProfile = {id:string;name:string;description:string|null;logo_
 type CourierApplicationProfile = {alternate_phone:string|null;vehicle_type:string;vehicle_plate:string;city:string;status:string}
 type MerchantApplicationProfile = {proposed_store_name:string;contact_phone:string;alternate_phone:string|null;city:string;business_description:string|null;street_address:string|null;status:string}
 
-const responsiveProductImage=(url:string,width:number)=>{
-  try{
-    const parsed=new URL(url)
-    if(!parsed.pathname.includes('/storage/v1/object/public/'))return url
-    parsed.pathname=parsed.pathname.replace('/storage/v1/object/public/','/storage/v1/render/image/public/')
-    parsed.searchParams.set('width',String(width))
-    parsed.searchParams.set('quality','78')
-    parsed.searchParams.set('resize','contain')
-    return parsed.toString()
-  }catch{return url}
-}
+const responsiveProductImage=(url:string,_width:number)=>url
 
 export default function EmptyPlatform() {
   const [banners,setBanners]=useState<Banner[]>([])
