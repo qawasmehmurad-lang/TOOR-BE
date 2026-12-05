@@ -458,13 +458,13 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     const {error:merchantNoticeError}=await client.from('notifications').insert({user_id:row.merchant_id,title:publish?'تم اعتماد طلب الخصم':'تم رفض طلب الخصم',body:publish?'اعتمدت الإدارة طلب الخصم وسيظهر للمستخدمين عبر الرسائل الداخلية.':'لم توافق الإدارة على طلب الخصم.',kind:'merchant_discount_review',data:{discount_request_id:row.id,destination:'store'}})
     if(publish){
       const {data:buyers,error:buyerError}=await client.from('profiles').select('id').eq('role','buyer')
-      if(buyerError){notify('تم اعتماد الخصم لكن تعذر تحميل مستلمي الرسائل');void load();return}
+      if(buyerError){notify('تم اعتماد الخصم لكن تعذر تحميل مستلمي الرسائل'+(merchantNoticeError?'، وتعذر إشعار التاجر: '+merchantNoticeError.message:''));void load();return}
       const label=row.discount_type==='percent'?row.discount_value+'%':money(row.discount_value)
       const body='خصم من '+(row.stores?.name||'أحد المتاجر')+': '+row.title+' — '+label+'. صالح حتى '+new Date(row.expires_at).toLocaleDateString('ar-JO')
       const messages=(buyers||[]).map(buyer=>({user_id:buyer.id,title:'عرض خصم جديد',body,kind:'merchant_discount',data:{discount_request_id:row.id,store_id:row.store_id,product_ids:row.product_ids,applies_to_all:row.applies_to_all,discount_type:row.discount_type,discount_value:row.discount_value,starts_at:row.starts_at,expires_at:row.expires_at,destination:'store'}}))
-      for(let i=0;i<messages.length;i+=400){const {error:sendError}=await client.from('notifications').insert(messages.slice(i,i+400));if(sendError){notify('تم نشر الطلب لكن تعذر إرسال جميع الرسائل');void load();return}}
-      notify('تم نشر الخصم وإرسال الرسائل الداخلية إلى '+messages.length+' مشتري')
-    }else notify('تم رفض طلب الخصم')
+      for(let i=0;i<messages.length;i+=400){const {error:sendError}=await client.from('notifications').insert(messages.slice(i,i+400));if(sendError){notify('تم نشر الطلب لكن تعذر إرسال جميع الرسائل'+(merchantNoticeError?'، وتعذر إشعار التاجر: '+merchantNoticeError.message:''));void load();return}}
+      notify('تم نشر الخصم وإرسال الرسائل الداخلية إلى '+messages.length+' مشتري'+(merchantNoticeError?'، لكن تعذر إشعار التاجر: '+merchantNoticeError.message:''))
+    }else notify('تم رفض طلب الخصم'+(merchantNoticeError?'، لكن تعذر إشعار التاجر: '+merchantNoticeError.message:''))
     void load()
   }
   const createCoupon=async()=>{
