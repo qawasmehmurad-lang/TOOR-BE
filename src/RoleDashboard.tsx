@@ -929,7 +929,7 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     notify('تم تحديث حالة الشحنة');setOtpByShipment(old=>({...old,[shipment.id]:''}));void load()
   }
 
-  const loadSalesReport=async()=>{
+  const loadSalesReport=useCallback(async()=>{
     if(role==='merchant'&&!store)return
     setReportBusy(true);setReportError('')
     const [daily,storesReport,productsReport]=await Promise.all([
@@ -943,8 +943,8 @@ export default function RoleDashboard({client,userId,role,onClose,onOpenStore}:P
     setStorePerformance((storesReport.data||[]) as StorePerformance[])
     setProductPerformance((productsReport.data||[]) as ProductPerformance[])
     setReportBusy(false)
-  }
-  useEffect(()=>{if(tab==='reports'&&(role==='admin'||store))void loadSalesReport()},[tab,reportDays,store?.id,role])
+  },[client,reportDays,role,store])
+  useEffect(()=>{if(tab==='reports'&&(role==='admin'||store))void loadSalesReport()},[tab,role,store,loadSalesReport])
   const loadProductAudit=async(product:ProductRow)=>{
     setAuditProduct(product);setAuditBusy(true)
     const {data,error}=await client.from('product_change_log' as any).select('id,product_id,actor_role,change_type,before_data,after_data,created_at').eq('product_id',product.id).order('created_at',{ascending:false}).limit(30)
