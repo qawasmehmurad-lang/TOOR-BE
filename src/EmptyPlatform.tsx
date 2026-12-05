@@ -172,7 +172,8 @@ export default function EmptyPlatform() {
     setLoading(true)
     const next=reset?0:page
     const useStoreFilters=activeView==='store'
-    const categoryId=useStoreFilters?(selectedStoreSubcategory||(selectedStoreRoot&&selectedStoreRoot!=='all'?selectedStoreRoot:null)):null
+    const useCategoryFilters=activeView==='store'||activeView==='home'
+    const categoryId=useCategoryFilters?(selectedStoreSubcategory||(selectedStoreRoot&&selectedStoreRoot!=='all'?selectedStoreRoot:null)):null
     const {data:ids,error:idError}=await supabase.rpc('get_filtered_product_ids' as any,{
       p_gender:buyerGender||'unisex',p_search:search.trim()||null,p_category_id:categoryId,
       p_min_price:useStoreFilters&&filterMinPrice.trim()?Number(filterMinPrice):null,
@@ -664,7 +665,7 @@ export default function EmptyPlatform() {
             <button type="button" className={'tb-store-main-category'+(selectedStoreRoot==='all'?' selected':'')} onClick={()=>{setSelectedStoreRoot('all');setSelectedStoreSubcategory(null)}}><span className="tb-store-category-image tb-store-all-icon"><img src={categoryPhoto('كل المنتجات',0)} alt="كل المنتجات" loading="lazy" decoding="async"/></span><strong>الكل</strong></button>
             {storeCategories.filter(category=>!category.parent_id).slice().sort((a,b)=>a.sort_order-b.sort_order||(categoryRanking[b.id]??0)-(categoryRanking[a.id]??0)).map((category,index)=><button type="button" key={category.id} className={'tb-store-main-category'+(selectedStoreRoot===category.id?' selected':'')} onClick={()=>{setSelectedStoreRoot(category.id);setSelectedStoreSubcategory(null);setSaleFirst(false)}}><span className="tb-store-category-image"><img src={categoryPhoto(category.name_ar,index)} alt={category.name_ar} loading="lazy" decoding="async"/></span><strong>{category.name_ar}</strong></button>)}
           </div>
-          {selectedStoreRoot!=='all'&&storeCategories.some(category=>category.parent_id===selectedStoreRoot)&&<div className="tb-store-subcategories tb-home-subcategories"><div className="tb-store-subcategory-strip"><button type="button" className={!selectedStoreSubcategory?'selected':''} onClick={()=>setSelectedStoreSubcategory(null)}>كل فئات القسم</button>{storeCategories.filter(category=>category.parent_id===selectedStoreRoot).map(category=><button type="button" key={category.id} className={selectedStoreSubcategory===category.id?'selected':''} onClick={()=>{setSelectedStoreSubcategory(category.id);setActiveView('store');window.scrollTo({top:0,behavior:'instant'})}}>{category.name_ar}</button>)}</div></div>}
+          {selectedStoreRoot!=='all'&&storeCategories.some(category=>category.parent_id===selectedStoreRoot)&&<div className="tb-store-subcategories tb-home-subcategories"><div className="tb-store-subcategory-strip"><button type="button" className={!selectedStoreSubcategory?'selected':''} onClick={()=>setSelectedStoreSubcategory(null)}>كل فئات القسم</button>{storeCategories.filter(category=>category.parent_id===selectedStoreRoot).map(category=><button type="button" key={category.id} className={selectedStoreSubcategory===category.id?'selected':''} onClick={()=>{setSelectedStoreSubcategory(category.id);setPage(0);setProducts([]);window.scrollTo({top:0,behavior:'smooth'})}}>{category.name_ar}</button>)}</div></div>}
         </>}
 
       </section>
