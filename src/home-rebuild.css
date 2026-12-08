@@ -4398,3 +4398,77 @@ textarea{resize:none!important;max-width:100%!important}
   .tb-account-page{padding:13px 10px!important}
   .tb-account-page .tb-account-favorites{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* Product studio: balanced image picker, consistent size chips and attribute actions */
+.tb-studio-media .tb-dashboard-upload{
+  width:100%!important;max-width:560px!important;min-height:118px!important;
+  margin:12px auto!important;padding:18px!important;display:flex!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:9px!important;text-align:center!important;
+  border:1px dashed rgba(62,190,112,.72)!important;border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(25,112,61,.22),rgba(10,48,28,.16))!important;
+  color:#d9f5e2!important;box-shadow:inset 0 0 0 1px rgba(65,190,112,.08)!important;
+}
+.tb-studio-media .tb-dashboard-upload>svg{width:25px!important;height:25px!important;color:#49c879!important}
+.tb-studio-media .tb-dashboard-upload>span{font-size:13px!important;font-weight:800!important;line-height:1.6!important}
+.tb-studio-media .tb-dashboard-upload>small{color:#8fe0aa!important;font-size:11px!important}
+.tb-studio-media .tb-dashboard-upload input[type=file]{max-width:100%!important;color:#bce8c9!important}
+.tb-studio-media .tb-dashboard-file-list{width:100%!important;max-width:560px!important;margin:10px auto!important}
+.tb-dashboard-size-list{
+  display:grid!important;grid-template-columns:repeat(auto-fill,minmax(54px,1fr))!important;
+  align-items:stretch!important;gap:8px!important;width:100%!important;
+}
+.tb-dashboard-size-list>button{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;height:43px!important;
+  min-height:43px!important;padding:5px 3px!important;display:grid!important;place-items:center!important;
+  border:1px solid rgba(255,255,255,.10)!important;border-radius:10px!important;
+  background:#141311!important;color:#d8d1c5!important;font-size:12px!important;
+  font-weight:750!important;line-height:1!important;white-space:nowrap!important;
+}
+.tb-dashboard-size-list>button.selected{
+  border-color:rgba(201,170,103,.8)!important;background:rgba(201,170,103,.16)!important;
+  color:#f0d99e!important;box-shadow:inset 0 0 0 1px rgba(201,170,103,.16)!important;
+}
+.tb-dashboard-attribute-presets{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;width:100%!important;margin-top:10px!important;
+}
+.tb-dashboard-attribute-presets>button{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:42px!important;
+  padding:9px 10px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:10px!important;
+  background:#151411!important;color:#d8d0c3!important;font-size:11px!important;font-weight:700!important;
+  line-height:1.45!important;text-align:center!important;
+}
+.tb-dashboard-attribute-presets>button:disabled{opacity:.45!important}
+.tb-dashboard-attribute-presets>.tb-dashboard-add-attribute{
+  border-color:rgba(201,170,103,.25)!important;background:rgba(201,170,103,.10)!important;
+  color:#e4cd94!important;
+}
+@media(max-width:420px){
+ .tb-studio-media .tb-dashboard-upload{min-height:108px!important;padding:14px!important}
+ .tb-dashboard-size-list{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))!important;gap:6px!important}
+ .tb-dashboard-size-list>button{height:40px!important;min-height:40px!important}
+ .tb-dashboard-attribute-presets{gap:7px!important}
+}
+
+/* Account hub and its subpages: restore natural touch scrolling without a visible scrollbar */
+html:has(.tb-account-page),body:has(.tb-account-page),#root:has(.tb-account-page),
+.tb-app:has(.tb-account-page),.tb-content:has(.tb-account-page){
+  height:auto!important;min-height:100dvh!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:visible!important;
+  touch-action:pan-y!important;
+}
+body:has(.tb-account-page){overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+.tb-app:has(.tb-account-page){position:relative!important;display:block!important}
+.tb-content:has(.tb-account-page){position:relative!important;display:flow-root!important}
+.tb-account-page{
+  flex-shrink:0!important;min-height:calc(100dvh - 24px)!important;
+  height:auto!important;max-height:none!important;overflow:visible!important;
+  touch-action:pan-y!important;overscroll-behavior-y:auto!important;
+}
+.tb-account-page *{touch-action:pan-y!important}
+@media(prefers-reduced-motion:no-preference){
+ .tb-account-page{scroll-behavior:smooth}
+}
