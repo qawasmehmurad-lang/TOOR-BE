@@ -4575,3 +4575,16 @@ html:has(.tb-account-page),body:has(.tb-account-page),#root:has(.tb-account-page
   touch-action:pan-y!important;overscroll-behavior: auto!important;
 }
 .tb-account-page *{touch-action:pan-y!important}
+
+
+/* Product Studio — guided five-step workflow */
+.tb-product-studio-stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:18px 0 10px;direction:rtl}
+.tb-product-studio-stepper button{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 10px;background:rgba(255,255,255,.025);border:1px solid rgba(190,166,112,.12);border-radius:12px;color:#c9c2b5;text-align:right;cursor:pointer;transition:background .2s,border-color .2s}
+.tb-product-studio-stepper button>span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:rgba(255,255,255,.07);color:#b9ad91;font-size:11px;font-weight:700}
+.tb-product-studio-stepper button strong{font-size:12px;font-weight:650;line-height:1.4}.tb-product-studio-stepper button small{font-size:10px;color:#888174;line-height:1.4}
+.tb-product-studio-stepper button.active{background:linear-gradient(145deg,rgba(184,154,94,.17),rgba(184,154,94,.045));border-color:rgba(194,165,105,.55);color:#f1e5c9}
+.tb-product-studio-stepper button.active>span,.tb-product-studio-stepper button.complete>span{background:#b69a61;color:#15120c}.tb-product-studio-stepper button.complete{border-color:rgba(182,154,97,.28)}
+.tb-product-studio-draft-status{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px;padding:8px 2px;color:#999184;font-size:11px}.tb-product-studio-draft-status>span:first-child{display:flex;align-items:center;gap:7px}.tb-product-studio-draft-status i{width:7px;height:7px;border-radius:50%;background:#72b58a;box-shadow:0 0 0 3px rgba(114,181,138,.12)}
+.tb-product-studio-navigation{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}.tb-product-studio-navigation button{min-width:112px;min-height:44px;padding:10px 18px;border-radius:10px}.tb-product-studio-navigation button:not(.primary){background:rgba(255,255,255,.045);color:#e0d8c8;border:1px solid rgba(255,255,255,.1)}.tb-product-studio-navigation .primary{margin-inline-start:auto}
+.tb-product-studio-submit{position:sticky;bottom:8px;z-index:5;padding:14px;margin-top:18px;background:rgba(12,12,11,.94);backdrop-filter:blur(16px);border-top:1px solid rgba(190,166,112,.16);border-radius:12px}.tb-product-studio-submit p{margin:0 0 10px}.tb-product-studio-submit .tb-product-studio-navigation button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){.tb-product-studio-stepper{grid-template-columns:repeat(5,minmax(72px,1fr));gap:5px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.tb-product-studio-stepper::-webkit-scrollbar{display:none}.tb-product-studio-stepper button{padding:9px 7px;gap:5px}.tb-product-studio-stepper button strong{font-size:10px}.tb-product-studio-stepper button small{font-size:9px}.tb-product-studio-draft-status{font-size:10px;align-items:flex-start}.tb-product-studio-navigation button{min-width:100px}.tb-product-studio-submit{bottom:5px;padding:11px}}
