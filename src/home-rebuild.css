@@ -4602,3 +4602,6 @@ html:has(.tb-account-page),body:has(.tb-account-page),#root:has(.tb-account-page
 .tb-studio-review-summary>div{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.055);font-size:12px}
 .tb-studio-review-summary>div:last-child{border-bottom:0}.tb-studio-review-summary span{color:#958d80}.tb-studio-review-summary b{color:#e7e0d2;text-align:left;font-weight:600}
 @media(max-width:700px){.tb-studio-bulk-tools{grid-template-columns:1fr 1fr}.tb-studio-bulk-tools button{grid-column:1/-1}.tb-studio-review-summary{padding:12px}}
+
+
+.tb-studio-template-picker{display:grid;gap:8px;margin:14px 0;padding:13px;background:rgba(255,255,255,.02);border:1px solid rgba(190,166,112,.12);border-radius:12px}.tb-studio-template-picker>strong{font-size:13px;color:#e6d7b9}.tb-studio-template-picker>small{font-size:11px;color:#91897d}.tb-studio-template-picker>div{display:flex;flex-wrap:wrap;gap:8px}.tb-studio-template-picker button{padding:9px 13px;border-radius:9px;background:rgba(183,155,99,.1);border:1px solid rgba(183,155,99,.22);color:#dfc99e;font-size:12px}
