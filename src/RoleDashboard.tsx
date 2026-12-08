@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Bell, Boxes, Check, ClipboardList, MapPin, Menu, Package, Plus, RefreshCw, Store, Truck, Wallet, X, ImagePlus, Trash2, UserRound } from 'lucide-react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Json } from './lib/database.types'
