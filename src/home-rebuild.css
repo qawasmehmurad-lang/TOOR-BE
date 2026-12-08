@@ -4453,25 +4453,7 @@ textarea{resize:none!important;max-width:100%!important}
  .tb-dashboard-attribute-presets{gap:7px!important}
 }
 
-/* Account hub and its subpages: restore natural touch scrolling without a visible scrollbar */
-html:has(.tb-account-page),body:has(.tb-account-page),#root:has(.tb-account-page),
-.tb-app:has(.tb-account-page),.tb-content:has(.tb-account-page){
-  height:auto!important;min-height:100dvh!important;max-height:none!important;
-  overflow-x:hidden!important;overflow-y:visible!important;
-  touch-action:pan-y!important;
-}
-body:has(.tb-account-page){overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
-.tb-app:has(.tb-account-page){position:relative!important;display:block!important}
-.tb-content:has(.tb-account-page){position:relative!important;display:flow-root!important}
-.tb-account-page{
-  flex-shrink:0!important;min-height:calc(100dvh - 24px)!important;
-  height:auto!important;max-height:none!important;overflow:visible!important;
-  touch-action:pan-y!important;overscroll-behavior-y:auto!important;
-}
-.tb-account-page *{touch-action:pan-y!important}
-@media(prefers-reduced-motion:no-preference){
- .tb-account-page{scroll-behavior:smooth}
-}
+/* Account scroll rules consolidated below. */
 
 
 /* Final product studio controls + reliable account-page touch scrolling */
@@ -4547,34 +4529,7 @@ body:has(.tb-account-page){overflow-y:auto!important;-webkit-overflow-scrolling:
   border-color:rgba(201,170,103,.85)!important;
 }
 
-/* Use the app viewport itself as the account scroll surface on touch devices. */
-html:has(.tb-account-page),body:has(.tb-account-page),#root:has(.tb-account-page){
-  width:100%!important;height:100%!important;min-height:100%!important;
-  max-height:none!important;overflow:hidden!important;
-}
-.tb-app:has(.tb-account-page){
-  position:fixed!important;inset:0!important;
-  width:100%!important;height:100vh!important;height:100dvh!important;
-  min-height:0!important;max-height:none!important;
-  margin:0!important;padding:0 0 env(safe-area-inset-bottom)!important;
-  display:block!important;overflow-x:hidden!important;overflow-y:auto!important;
-  overscroll-behavior-y:contain!important;
-  -webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;
-  scrollbar-width:none!important;-ms-overflow-style:none!important;
-}
-.tb-app:has(.tb-account-page)::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
-.tb-content:has(.tb-account-page){
-  display:flow-root!important;width:100%!important;
-  height:auto!important;min-height:100%!important;max-height:none!important;
-  margin:0!important;padding:0 0 28px!important;
-  overflow:visible!important;touch-action:pan-y!important;
-}
-.tb-account-page{
-  height:auto!important;min-height:calc(100dvh - env(safe-area-inset-top))!important;
-  max-height:none!important;overflow:visible!important;
-  touch-action:pan-y!important;overscroll-behavior: auto!important;
-}
-.tb-account-page *{touch-action:pan-y!important}
+/* Legacy fixed-app scroll override removed; document owns vertical scrolling. */
 
 
 /* Product Studio — guided five-step workflow */
@@ -4614,3 +4569,41 @@ html:has(.tb-account-page),body:has(.tb-account-page),#root:has(.tb-account-page
 
 
 .tb-product-image-previews>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0}.tb-product-image-previews>div>img{width:58px;height:58px;object-fit:cover;border-radius:9px;background:#181715;border:1px solid rgba(183,155,99,.2)}.tb-product-image-previews>div>span{flex:1;min-width:120px;font-size:11px;color:#d7cfbf}
+
+
+/* Account pages: one native document scroll surface; no nested/fixed scroll containers. */
+html:has(.tb-account-page){
+  height:auto!important;min-height:100%!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+}
+body:has(.tb-account-page){
+  height:auto!important;min-height:100dvh!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#root:has(.tb-account-page){
+  height:auto!important;min-height:100dvh!important;max-height:none!important;
+  overflow:visible!important;
+}
+.tb-app:has(.tb-account-page){
+  position:relative!important;inset:auto!important;
+  display:block!important;width:100%!important;
+  height:auto!important;min-height:100dvh!important;max-height:none!important;
+  margin:0!important;overflow:visible!important;
+  overscroll-behavior-y:auto!important;
+  touch-action:pan-y!important;
+}
+.tb-content:has(.tb-account-page){
+  position:relative!important;display:flow-root!important;
+  width:100%!important;height:auto!important;
+  min-height:0!important;max-height:none!important;
+  margin:0!important;overflow:visible!important;
+  padding:0 0 calc(28px + env(safe-area-inset-bottom))!important;
+}
+.tb-account-page{
+  display:block!important;position:relative!important;
+  width:100%!important;height:auto!important;
+  min-height:100dvh!important;max-height:none!important;
+  overflow:visible!important;flex:none!important;
+  touch-action:pan-y!important;overscroll-behavior: auto!important;
+}
