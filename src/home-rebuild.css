@@ -3905,6 +3905,7 @@ textarea{resize:none!important;max-width:100%!important}
 }
 
 
+:root{--ws-line:rgba(201,170,103,.10)}
 /* TOOR BE — unified workspace redesign: clean alignment, lighter surfaces, calmer hierarchy */
 .tb-dashboard{
   --ws-gold:#c9aa67;--ws-gold-soft:rgba(201,170,103,.14);--ws-line:rgba(201,170,103,.10);
