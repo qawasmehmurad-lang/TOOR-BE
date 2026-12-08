@@ -4611,3 +4611,6 @@ html:has(.tb-account-page),body:has(.tb-account-page),#root:has(.tb-account-page
 .tb-studio-template-picker{display:grid;gap:9px;margin:0 0 15px;padding:14px;background:rgba(183,155,99,.055);border:1px solid rgba(183,155,99,.16);border-radius:12px}
 .tb-studio-template-picker>strong{color:#e9d8b5;font-size:13px}.tb-studio-template-picker>small{color:#968d7d;font-size:11px}
 .tb-studio-template-picker>div{display:flex;flex-wrap:wrap;gap:8px}.tb-studio-template-picker button{padding:9px 13px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(183,155,99,.2);color:#e3d6bd;font-size:11px}
+
+
+.tb-product-image-previews>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0}.tb-product-image-previews>div>img{width:58px;height:58px;object-fit:cover;border-radius:9px;background:#181715;border:1px solid rgba(183,155,99,.2)}.tb-product-image-previews>div>span{flex:1;min-width:120px;font-size:11px;color:#d7cfbf}
