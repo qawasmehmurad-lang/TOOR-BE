@@ -4472,3 +4472,106 @@ body:has(.tb-account-page){overflow-y:auto!important;-webkit-overflow-scrolling:
 @media(prefers-reduced-motion:no-preference){
  .tb-account-page{scroll-behavior:smooth}
 }
+
+
+/* Final product studio controls + reliable account-page touch scrolling */
+.tb-studio-media .tb-dashboard-upload{
+  min-height:112px!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:8px!important;text-align:center!important;
+  background:#171613!important;
+  border:1px dashed rgba(201,170,103,.24)!important;
+  box-shadow:none!important;color:#54c878!important;
+}
+.tb-studio-media .tb-dashboard-upload>svg{
+  display:block!important;flex:0 0 auto!important;
+  width:25px!important;height:25px!important;
+  color:#42c873!important;stroke:#42c873!important;
+}
+.tb-studio-media .tb-dashboard-upload>span{
+  display:block!important;width:100%!important;
+  color:#54c878!important;text-align:center!important;
+  font-size:13px!important;font-weight:800!important;
+}
+.tb-studio-media .tb-dashboard-upload>small{
+  color:#54c878!important;text-align:center!important;font-size:11px!important;
+}
+.tb-studio-media .tb-dashboard-upload input[type=file]{
+  display:none!important;
+}
+.tb-studio-variants .tb-dashboard-color-list{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  justify-content:flex-start!important;gap:7px!important;width:100%!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  padding:6px 4px 9px!important;scrollbar-width:none!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+.tb-studio-variants .tb-dashboard-color-list::-webkit-scrollbar{display:none!important}
+.tb-studio-variants .tb-dashboard-color-list>button{
+  position:relative!important;flex:0 0 30px!important;
+  width:30px!important;height:30px!important;min-width:30px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  border:0!important;border-radius:50%!important;background:transparent!important;
+  outline:0!important;box-shadow:none!important;
+}
+.tb-studio-variants .tb-dashboard-color-list>button i{
+  display:block!important;width:21px!important;height:21px!important;
+  margin:0!important;border-radius:50%!important;
+  border:1px solid rgba(255,255,255,.38)!important;
+}
+.tb-studio-variants .tb-dashboard-color-list>button.selected{
+  outline:2px solid #dfc276!important;outline-offset:1px!important;
+}
+.tb-studio-variants .tb-dashboard-color-list>button svg{
+  position:absolute!important;inset:0!important;
+  width:13px!important;height:13px!important;margin:auto!important;
+  color:#fff!important;stroke:#fff!important;
+  filter:drop-shadow(0 1px 2px #000)!important;
+}
+.tb-studio-variants .tb-dashboard-size-list{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  justify-content:flex-start!important;gap:6px!important;width:100%!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  padding:5px 2px 9px!important;scrollbar-width:none!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+.tb-studio-variants .tb-dashboard-size-list::-webkit-scrollbar{display:none!important}
+.tb-studio-variants .tb-dashboard-size-list>button{
+  flex:0 0 auto!important;width:auto!important;min-width:36px!important;
+  height:32px!important;min-height:32px!important;padding:0 8px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:8px!important;font-size:10px!important;line-height:1!important;
+}
+.tb-studio-variants .tb-dashboard-size-list>button.selected{
+  border-color:rgba(201,170,103,.85)!important;
+}
+
+/* Use the app viewport itself as the account scroll surface on touch devices. */
+html:has(.tb-account-page),body:has(.tb-account-page),#root:has(.tb-account-page){
+  width:100%!important;height:100%!important;min-height:100%!important;
+  max-height:none!important;overflow:hidden!important;
+}
+.tb-app:has(.tb-account-page){
+  position:fixed!important;inset:0!important;
+  width:100%!important;height:100vh!important;height:100dvh!important;
+  min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0 0 env(safe-area-inset-bottom)!important;
+  display:block!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;
+  scrollbar-width:none!important;-ms-overflow-style:none!important;
+}
+.tb-app:has(.tb-account-page)::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.tb-content:has(.tb-account-page){
+  display:flow-root!important;width:100%!important;
+  height:auto!important;min-height:100%!important;max-height:none!important;
+  margin:0!important;padding:0 0 28px!important;
+  overflow:visible!important;touch-action:pan-y!important;
+}
+.tb-account-page{
+  height:auto!important;min-height:calc(100dvh - env(safe-area-inset-top))!important;
+  max-height:none!important;overflow:visible!important;
+  touch-action:pan-y!important;overscroll-behavior: auto!important;
+}
+.tb-account-page *{touch-action:pan-y!important}
