@@ -4644,104 +4644,7 @@ body:has(.tb-account-page){
 }
 
 
-/* BLACK DIAMOND — matte-black canvas with deep red-black containers only. */
-:root{
-  --tb-black:#080808;
-  --tb-container:#1B1012;
-  --tb-container-inner:#241316;
-  --tb-container-feature:#30191D;
-  --tb-container-border:#48252B;
-}
-/* Storefront and shared content cards */
-.tb-product,
-.tb-modal,
-.tb-admin-text,
-.tb-video-empty,
-.tb-join-card,
-.tb-join-card:nth-child(2){
-  background:linear-gradient(145deg,#241316,#1B1012 72%,#120D0E)!important;
-  border-color:rgba(72,37,43,.72)!important;
-}
-/* Dashboard surfaces */
-.tb-dashboard-sidebar,
-.tb-dashboard-panel,
-.tb-dashboard-drawer,
-.tb-dashboard-stats article,
-.tb-dashboard-report-stats article,
-.tb-dashboard-order-item,
-.tb-dashboard-application,
-.tb-dashboard-settlement,
-.tb-dashboard-product-row,
-.tb-dashboard-empty,
-.tb-dashboard-stock-alerts>article,
-.tb-dashboard-review-product,
-.tb-dashboard-dispatch-card,
-.tb-dashboard-shipment,
-.tb-dashboard-product-form:not(.tb-product-studio),
-.tb-dashboard-report-chart,
-.tb-dashboard-ad-media-block,
-.tb-dashboard-ad-gallery>article,
-.tb-dashboard-location-share,
-.tb-dashboard-otp,
-.tb-dashboard-next,
-.tb-dashboard-order-person,
-.tb-dashboard-address,
-.tb-studio-card,
-.tb-product-studio-overview>div,
-.tb-studio-review-summary,
-.tb-studio-template-picker{
-  background:linear-gradient(145deg,#241316,#1B1012 74%,#120D0E)!important;
-  border-color:rgba(72,37,43,.68)!important;
-}
-/* Account hub and every account subpage content container */
-.tb-account-panel,
-.tb-account-link-group,
-.tb-account-orders,
-.tb-account-addresses,
-.tb-account-favorites,
-.tb-account-notifications,
-.tb-role-profile,
-.tb-account-link-grid>button,
-.tb-account-dashboard-feature,
-.tb-account-stats article,
-.tb-account-summary article,
-.tb-account-overview article,
-.tb-account-order,
-.tb-account-address,
-.tb-account-favorites>article,
-.tb-account-empty,
-.tb-account-page .tb-order-delivery-code,
-.tb-account-page .tb-order-detail-summary,
-.tb-account-page .tb-order-detail-items,
-.tb-account-page .tb-order-detail-totals,
-.tb-account-page .tb-address-management>article,
-.tb-account-page .tb-address-delete-dialog{
-  background:linear-gradient(145deg,#241316,#1B1012 74%,#120D0E)!important;
-  border-color:rgba(72,37,43,.68)!important;
-}
-/* Nested cards: one shade deeper, preserving existing button and text colors */
-.tb-dashboard-main .tb-dashboard-row,
-.tb-dashboard-main .tb-dashboard-application,
-.tb-dashboard-main .tb-dashboard-shipment,
-.tb-dashboard-main .tb-dashboard-settlement,
-.tb-dashboard-main .tb-dashboard-review-product,
-.tb-dashboard-main .tb-dashboard-product-row,
-.tb-dashboard-size-list>button,
-.tb-dashboard-attribute-presets>button,
-.tb-product-studio-stepper button,
-.tb-studio-bulk-tools input,
-.tb-studio-template-picker button,
-.tb-account-link-grid>button,
-.tb-account-page .tb-account-order-item{
-  background-color:#1B1012!important;
-}
-.tb-account-link-grid>button:hover,
-.tb-account-dashboard-feature:hover{
-  background-color:#30191D!important;
-}
 
-
-/* BLACK DIAMOND — complete application-wide visual tokens and content-sized account surfaces. */
 :root{
   --tb-bg:#080808!important;
   --tb-surface:#1B1012!important;
@@ -4829,4 +4732,106 @@ html:has(.tb-dashboard),body:has(.tb-dashboard),#root:has(.tb-dashboard){
 }
 @media(max-width:700px){
   .tb-account-page,.tb-dashboard{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+}
+
+/* TOOR BE — restore the original black and champagne-gold palette. */
+:root{
+  --tb-black:#080808;
+  --tb-bg:#080808;
+  --tb-surface:#171613;
+  --tb-surface-2:#211e19;
+  --tb-surface-3:#29251f;
+  --tb-border:rgba(188,177,158,.18);
+  --tb-text:#f1ece4;
+  --tb-muted:#aaa196;
+  --tb-accent:#b99a55;
+  --tb-accent-hover:#d2b66e;
+}
+
+/* Content-sized account routes: the document, not a viewport-sized panel, owns vertical scrolling. */
+html:has(.tb-account-page),body:has(.tb-account-page),#root:has(.tb-account-page){
+  height:auto!important;min-height:100%!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+}
+.tb-app:has(.tb-account-page),.tb-app:has(.tb-dashboard){
+  position:relative!important;inset:auto!important;display:block!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;padding-bottom:0!important;
+}
+.tb-content:has(.tb-account-page),.tb-content:has(.tb-dashboard){
+  position:relative!important;display:flow-root!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;padding:0 0 calc(24px + env(safe-area-inset-bottom))!important;
+}
+.tb-account-page,.tb-shortcut-page,.tb-order-detail-page{
+  position:relative!important;inset:auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;flex:none!important;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;
+}
+.tb-dashboard{
+  position:relative!important;inset:auto!important;z-index:145!important;
+  display:block!important;width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;overscroll-behavior:auto!important;
+  padding:calc(10px + env(safe-area-inset-top)) clamp(12px,2.5vw,30px) calc(24px + env(safe-area-inset-bottom))!important;
+  touch-action:pan-y!important;
+}
+.tb-dashboard-layout{
+  display:grid!important;grid-template-columns:minmax(220px,270px) minmax(0,1fr)!important;
+  align-items:start!important;gap:clamp(14px,2vw,24px)!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  flex:none!important;overflow:visible!important;
+}
+.tb-dashboard-sidebar{
+  position:sticky!important;top:14px!important;align-self:start!important;
+  max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;
+}
+.tb-dashboard-main{
+  display:flex!important;flex-direction:column!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;overscroll-behavior:auto!important;
+  padding:0 2px 20px!important;
+}
+.tb-dashboard-header,.tb-dashboard-page-intro,.tb-dashboard-panel,
+.tb-dashboard-main>*{flex-shrink:0!important}
+@media(max-width:850px){
+  .tb-dashboard-layout{grid-template-columns:minmax(0,1fr)!important}
+  .tb-dashboard-sidebar{display:none!important}
+  .tb-dashboard-main{width:100%!important;min-width:0!important}
+}
+@media(max-width:700px){
+  .tb-account-page,.tb-shortcut-page,.tb-order-detail-page{
+    padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;
+  }
+  .tb-dashboard{padding-inline:10px!important}
+  .tb-dashboard-layout{gap:10px!important}
+  .tb-dashboard-main{overflow:visible!important}
+}
+
+/* Animated garment identity shared by welcome and authentication screens. */
+.tb-garment-mark{width:min(100%,300px);height:auto;display:block;overflow:visible}
+.tb-garment-mark .tb-hanger-line{fill:none;stroke:#c6aa70;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.tb-garment-mark .tb-garment{transform-box:fill-box;transform-origin:50% 0;animation:tb-garment-sway 3.2s ease-in-out infinite}
+.tb-garment-mark .tb-garment:nth-of-type(2){animation-delay:-1.05s}
+.tb-garment-mark .tb-garment:nth-of-type(3){animation-delay:-2.1s}
+.tb-garment-mark .tb-cloth-fill{fill:url(#tb-garment-gold);stroke:#c6aa70;stroke-width:1.7;stroke-linejoin:round}
+.tb-garment-mark .tb-cloth-detail{fill:none;stroke:#080808;stroke-opacity:.5;stroke-width:1.2;stroke-linecap:round}
+.tb-welcome-screen{
+  position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;padding:28px;
+  background:radial-gradient(ellipse at 50% 42%,rgba(185,154,85,.11),transparent 42%),#080808;
+  animation:tb-welcome-in .55s ease both;
+}
+.tb-welcome-screen .tb-garment-mark{width:min(76vw,370px);margin-bottom:3px}
+.tb-welcome-brand{font-size:clamp(28px,7vw,42px);font-weight:850;letter-spacing:5px;color:#f1ece4}
+.tb-welcome-caption{font-size:10px;letter-spacing:3.2px;color:#b99a55}
+.tb-auth-garment{display:flex;justify-content:center;align-items:center;margin:-4px auto 12px}
+.tb-auth-garment .tb-garment-mark{width:min(190px,58%);height:auto}
+.tb-auth-modal{border-color:rgba(188,177,158,.22)!important;background:linear-gradient(155deg,#29251f 0%,#171613 58%,#090909 100%)!important}
+@keyframes tb-garment-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes tb-welcome-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .tb-welcome-screen{animation:none}
+  .tb-garment-mark .tb-garment{animation:none}
 }
