@@ -25,25 +25,46 @@ type MerchantApplicationProfile = {proposed_store_name:string;contact_phone:stri
 const responsiveProductImage=(url:string,_width:number)=>url
 
 function ToorGarmentMark(){
-  return <svg className="tb-garment-mark" viewBox="0 0 360 230" role="img" aria-label="علاقة ملابس معلّق عليها أزياء">
-    <defs><linearGradient id="tb-garment-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e4d2a5"/><stop offset=".52" stopColor="#b99a55"/><stop offset="1" stopColor="#80683b"/></linearGradient></defs>
-    <path className="tb-hanger-line" d="M180 20c0-10 16-10 16 0 0 7-8 8-12 14l-5 8M42 43h276" opacity=".85"/>
-    <g className="tb-garment" transform="translate(58 0)">
-      <path className="tb-hanger-line" d="M0 43l42 25 42-25M42 68v5"/>
-      <path className="tb-cloth-fill" d="M24 76l18-7 18 7 15 15-10 12-8-6 5 77H0l5-77-8 6-10-12z"/>
-      <path className="tb-cloth-detail" d="M42 72v91M24 78l-7 22M60 78l7 22"/>
+  return <svg className="tb-garment-mark" viewBox="0 0 420 300" role="img" aria-label="مجسم ثلاثي الأبعاد لعلاقة ملابس وأزياء معلقة">
+    <defs>
+      <linearGradient id="tb-rail" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f3e5c4"/><stop offset=".32" stopColor="#b99a55"/><stop offset=".7" stopColor="#72572d"/><stop offset="1" stopColor="#d9bd7c"/></linearGradient>
+      <linearGradient id="tb-hanger" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f8e8bd"/><stop offset=".45" stopColor="#b99a55"/><stop offset="1" stopColor="#5e4728"/></linearGradient>
+      <linearGradient id="tb-coat" x1="0" y1="0" x2="1" y2=".2"><stop stopColor="#080909"/><stop offset=".22" stopColor="#333536"/><stop offset=".48" stopColor="#111314"/><stop offset=".76" stopColor="#292b2c"/><stop offset="1" stopColor="#080909"/></linearGradient>
+      <linearGradient id="tb-shirt" x1="0" y1="0" x2="1" y2=".2"><stop stopColor="#eee9df"/><stop offset=".28" stopColor="#c9c2b5"/><stop offset=".52" stopColor="#f8f4eb"/><stop offset=".8" stopColor="#b5ad9e"/><stop offset="1" stopColor="#777064"/></linearGradient>
+      <linearGradient id="tb-dress" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#30291f"/><stop offset=".22" stopColor="#776448"/><stop offset=".5" stopColor="#b59a6a"/><stop offset=".78" stopColor="#6c5739"/><stop offset="1" stopColor="#211b14"/></linearGradient>
+      <linearGradient id="tb-fold" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#fff" stopOpacity=".02"/><stop offset=".48" stopColor="#fff" stopOpacity=".24"/><stop offset="1" stopColor="#000" stopOpacity=".24"/></linearGradient>
+      <filter id="tb-shadow" x="-40%" y="-30%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+    </defs>
+    <ellipse cx="210" cy="272" rx="145" ry="11" fill="#000" opacity=".62" filter="url(#tb-shadow)"/>
+    <path d="M210 15c-2-12 18-15 23-4 4 9-7 13-13 20l-8 10" fill="none" stroke="url(#tb-rail)" strokeWidth="6" strokeLinecap="round"/>
+    <path d="M45 43Q210 31 375 43" fill="none" stroke="#000" strokeOpacity=".65" strokeWidth="12" strokeLinecap="round" transform="translate(0 4)"/>
+    <path d="M45 40Q210 28 375 40" fill="none" stroke="url(#tb-rail)" strokeWidth="8" strokeLinecap="round"/>
+    <g className="tb-garment tb-garment-back" transform="translate(68 0)">
+      <path d="M42 48Q42 35 56 35Q70 35 70 48L70 53" fill="none" stroke="url(#tb-hanger)" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M56 51L8 78L25 91L33 84L29 235Q56 250 84 235L80 84L88 91L105 78Z" fill="none" stroke="#090909" strokeOpacity=".7" strokeWidth="8" strokeLinejoin="round"/>
+      <path d="M56 51L8 78L25 91L33 84L29 235Q56 250 84 235L80 84L88 91L105 78Z" fill="url(#tb-dress)" stroke="#c0a16b" strokeOpacity=".7" strokeWidth="1.2" strokeLinejoin="round"/>
+      <path d="M56 58L48 91L56 235M56 58L65 91L57 235M34 88L43 113M79 88L69 113" fill="none" stroke="url(#tb-fold)" strokeWidth="5"/>
+      <path d="M34 91Q56 101 79 91" fill="none" stroke="#e1c18a" strokeOpacity=".45" strokeWidth="1.5"/>
     </g>
-    <g className="tb-garment" transform="translate(138 0)">
-      <path className="tb-hanger-line" d="M0 43l42 25 42-25M42 68v5"/>
-      <path className="tb-cloth-fill" d="M28 76l14-7 14 7 17 17-10 11-8-7-2 67H31l-2-67-8 7-10-11z"/>
-      <path className="tb-cloth-detail" d="M42 72v92M28 79l-8 22M56 79l8 22"/>
+    <g className="tb-garment tb-garment-front" transform="translate(164 0)">
+      <path d="M42 48Q42 35 56 35Q70 35 70 48L70 53" fill="none" stroke="url(#tb-hanger)" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M56 51L10 78L24 94L33 86L30 225L82 225L79 86L88 94L102 78Z" fill="url(#tb-coat)" stroke="#050606" strokeWidth="4" strokeLinejoin="round"/>
+      <path d="M56 55L43 91L56 111L69 91Z" fill="#080909" stroke="#9b8b6b" strokeOpacity=".65" strokeWidth="1.5"/>
+      <path d="M43 91L56 111L49 225M69 91L56 111L63 225" fill="none" stroke="#8d7957" strokeOpacity=".72" strokeWidth="2"/>
+      <path d="M20 87L34 111L31 210M91 87L78 111L81 210" fill="none" stroke="#fff" strokeOpacity=".14" strokeWidth="5"/>
+      <path d="M56 113L56 220" stroke="#d0b17a" strokeOpacity=".42" strokeWidth="1.4" strokeDasharray="2 9"/>
+      <circle cx="60" cy="146" r="2.5" fill="#c5a66b"/><circle cx="60" cy="174" r="2.5" fill="#c5a66b"/>
+      <path d="M37 177Q56 185 75 177" fill="none" stroke="#d1b37d" strokeOpacity=".42" strokeWidth="1.5"/>
     </g>
-    <g className="tb-garment" transform="translate(218 0)">
-      <path className="tb-hanger-line" d="M0 43l42 25 42-25M42 68v5"/>
-      <path className="tb-cloth-fill" d="M25 76l17-7 17 7 13 15-9 11-8-7 5 67H0l5-67-8 7-9-11z"/>
-      <path className="tb-cloth-detail" d="M42 72v92M25 79l-7 22M59 79l7 22"/>
+    <g className="tb-garment tb-garment-side" transform="translate(260 0)">
+      <path d="M42 48Q42 35 56 35Q70 35 70 48L70 53" fill="none" stroke="url(#tb-hanger)" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M56 51L13 78L27 93L35 86L31 226Q56 235 81 226L77 86L85 93L99 78Z" fill="url(#tb-shirt)" stroke="#80796e" strokeWidth="1.4" strokeLinejoin="round"/>
+      <path d="M56 55L44 89L56 106L68 89Z" fill="#a39b8e" stroke="#6e675c" strokeWidth="1.2"/>
+      <path d="M44 89L56 106L51 226M68 89L56 106L61 226" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="3"/>
+      <path d="M35 92L42 124M77 92L70 124" fill="none" stroke="#777064" strokeOpacity=".55" strokeWidth="2"/>
+      <path d="M36 190Q56 198 76 190" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="2"/>
     </g>
-    <path d="M54 190h252" stroke="#b99a55" strokeOpacity=".25" strokeWidth="1"/>
+    <path d="M47 257Q210 267 373 257" fill="none" stroke="#b99a55" strokeOpacity=".35" strokeWidth="1"/>
   </svg>
 }
 
