@@ -24,6 +24,29 @@ type MerchantApplicationProfile = {proposed_store_name:string;contact_phone:stri
 
 const responsiveProductImage=(url:string,_width:number)=>url
 
+function ToorGarmentMark(){
+  return <svg className="tb-garment-mark" viewBox="0 0 360 230" role="img" aria-label="علاقة ملابس معلّق عليها أزياء">
+    <defs><linearGradient id="tb-garment-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e4d2a5"/><stop offset=".52" stopColor="#b99a55"/><stop offset="1" stopColor="#80683b"/></linearGradient></defs>
+    <path className="tb-hanger-line" d="M180 20c0-10 16-10 16 0 0 7-8 8-12 14l-5 8M42 43h276" opacity=".85"/>
+    <g className="tb-garment" transform="translate(58 0)">
+      <path className="tb-hanger-line" d="M0 43l42 25 42-25M42 68v5"/>
+      <path className="tb-cloth-fill" d="M24 76l18-7 18 7 15 15-10 12-8-6 5 77H0l5-77-8 6-10-12z"/>
+      <path className="tb-cloth-detail" d="M42 72v91M24 78l-7 22M60 78l7 22"/>
+    </g>
+    <g className="tb-garment" transform="translate(138 0)">
+      <path className="tb-hanger-line" d="M0 43l42 25 42-25M42 68v5"/>
+      <path className="tb-cloth-fill" d="M28 76l14-7 14 7 17 17-10 11-8-7-2 67H31l-2-67-8 7-10-11z"/>
+      <path className="tb-cloth-detail" d="M42 72v92M28 79l-8 22M56 79l8 22"/>
+    </g>
+    <g className="tb-garment" transform="translate(218 0)">
+      <path className="tb-hanger-line" d="M0 43l42 25 42-25M42 68v5"/>
+      <path className="tb-cloth-fill" d="M25 76l17-7 17 7 13 15-9 11-8-7 5 67H0l5-67-8 7-9-11z"/>
+      <path className="tb-cloth-detail" d="M42 72v92M25 79l-7 22M59 79l7 22"/>
+    </g>
+    <path d="M54 190h252" stroke="#b99a55" strokeOpacity=".25" strokeWidth="1"/>
+  </svg>
+}
+
 export default function EmptyPlatform() {
   const [banners,setBanners]=useState<Banner[]>([])
   const [saleFirst,setSaleFirst]=useState(false)
@@ -113,6 +136,8 @@ export default function EmptyPlatform() {
   const [actionNotice,setActionNotice]=useState('')
   const [searchDraft,setSearchDraft]=useState('')
   const [authOpen,setAuthOpen]=useState(false)
+  const [welcomeVisible,setWelcomeVisible]=useState(true)
+  useEffect(()=>{const timer=window.setTimeout(()=>setWelcomeVisible(false),2800);return()=>window.clearTimeout(timer)},[])
   const [authMode,setAuthMode]=useState<'signin'|'signup'>('signin')
   const [email,setEmail]=useState('')
   const [password,setPassword]=useState('')
@@ -635,7 +660,7 @@ export default function EmptyPlatform() {
   const storeHeroTheme={image:activeStoreHeroCategory?categoryPhoto(activeStoreHeroCategory.name_ar,0):categoryPhoto('كل المنتجات',0)}
   const homeBackgroundCategory=selectedStoreRoot&&selectedStoreRoot!=='all'?storeCategories.find(category=>category.id===selectedStoreRoot):null
   const homeCategoryBackground=categoryPhoto(homeBackgroundCategory?.name_ar||'كل المنتجات',0)
-  return <main className="tb-app" dir="rtl">{cartFlyImage&&<div className="tb-cart-fly"><img src={cartFlyImage} alt=""/></div>}
+  return <main className="tb-app" dir="rtl">{welcomeVisible&&<div className="tb-welcome-screen" role="status" aria-label="مرحباً بك في TOOR BE"><ToorGarmentMark/><strong className="tb-welcome-brand">TOOR BE</strong><span className="tb-welcome-caption">STYLE · ELEGANCE · YOU</span></div>}{cartFlyImage&&<div className="tb-cart-fly"><img src={cartFlyImage} alt=""/></div>}
     {(['home','store','trends'] as string[]).includes(activeView)&&<header className={`tb-top ${scrolled?'scrolled':''} ${headerHidden?'is-hidden':''}`}>
       <div className="tb-header-actions">
         <button className="tb-icon tb-header-badged" aria-label="الإشعارات" onClick={openNotificationsPage}><Bell size={19}/>{accountNotifications.some(item=>!item.read_at)&&<i/>}</button>
@@ -861,6 +886,7 @@ export default function EmptyPlatform() {
     {ratingOpen&&detailProduct&&<div className="tb-rating-backdrop" onClick={()=>setRatingOpen(false)}><section className="tb-rating-dialog" role="dialog" aria-modal="true" aria-label="تقييم المنتج" onClick={e=>e.stopPropagation()}><button type="button" className="tb-rating-close" onClick={()=>setRatingOpen(false)} aria-label="إغلاق"><X size={19}/></button><div className="tb-rating-mark">★</div><h2>قيّم هذا المنتج</h2><div className="tb-rating-stars">{[1,2,3,4,5].map(n=><button type="button" key={n} className={n<=selectedRating?"selected":""} onClick={()=>setSelectedRating(n)} aria-label={`${n} نجوم`}>★</button>)}</div><textarea className="tb-review-input" value={reviewText} onChange={e=>setReviewText(e.target.value)} placeholder="اكتب تعليقك على المنتج (اختياري)" rows={3}/><p>التقييم متاح للمشترين بعد استلام الطلب.</p><button type="button" className="tb-rating-submit" onClick={()=>void submitReview()}>إرسال التقييم</button></section></div>}
     {couponCardOpen&&<div className="tb-coupon-backdrop" onClick={()=>setCouponCardOpen(false)}><section className="tb-coupon-dialog" onClick={e=>e.stopPropagation()}><button className="tb-coupon-close" onClick={()=>setCouponCardOpen(false)} aria-label="إغلاق"><X size={18}/></button><div className="tb-coupon-dialog-icon"><Gift size={30}/></div><h2>هديتك من TOOR BE</h2><p>اختر كوبونك واستمتع بالخصم عند التسوق.</p>{activeCoupons.map(coupon=><button type="button" className="tb-coupon-ticket" key={coupon.id} onClick={()=>applyCoupon(coupon)}><span className="tb-coupon-ticket-label">قسيمة خصم</span><strong>{coupon.title||'عرض خاص'}</strong><b>{coupon.discount_type==='percent'?`${Number(coupon.discount_value)}%`:`${Number(coupon.discount_value).toFixed(2)} د.أ`}</b><small>{coupon.description||`رمز الخصم: ${coupon.code}`}</small><em>استخدم الكوبون <span>{coupon.code}</span></em></button>)}</section></div>}
     {authOpen&&<div className="tb-modal-backdrop" onClick={()=>setAuthOpen(false)}><section className="tb-modal tb-auth-modal" onClick={e=>e.stopPropagation()} dir="rtl">
+      <div className="tb-auth-garment"><ToorGarmentMark/></div>
       <button className="tb-icon tb-auth-close" onClick={()=>setAuthOpen(false)} aria-label="إغلاق"><X/></button>
       {authStep==='choice'?<>
         <h2>مرحباً بك في TOOR BE</h2>
