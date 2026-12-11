@@ -4739,3 +4739,94 @@ body:has(.tb-account-page){
 .tb-account-dashboard-feature:hover{
   background-color:#30191D!important;
 }
+
+
+/* BLACK DIAMOND — complete application-wide visual tokens and content-sized account surfaces. */
+:root{
+  --tb-bg:#080808!important;
+  --tb-surface:#1B1012!important;
+  --tb-surface-2:#241316!important;
+  --tb-surface-3:#30191D!important;
+  --tb-border:#48252B!important;
+  --tb-text:#F1E9E4!important;
+  --tb-muted:#A99B98!important;
+  --tb-accent:#762F38!important;
+  --tb-accent-hover:#98434C!important;
+}
+.tb-app{
+  color:#F1E9E4!important;
+  background:#080808!important;
+}
+/* Normalize typography on every app route, including drawers, overlays and nested dashboard pages. */
+.tb-app :is(h1,h2,h3,h4,h5,h6,p,label,legend,dt,dd,li,th,td,small,strong,b,em,span:not([class*="status"]):not([class*="badge"])){
+  color:inherit;
+}
+.tb-app :is(h1,h2,h3,h4,h5,h6,p,label,legend,dt,dd,li,th,td){
+  color:#F1E9E4!important;
+}
+.tb-app :is(.muted,.secondary,.description,.hint,.subtitle,[class*="muted"],[class*="secondary"],[class*="description"],[class*="hint"]){
+  color:#A99B98!important;
+}
+/* Every reusable surface family used by storefront, account, dialogs and role dashboards. */
+.tb-app :is(
+  [class*="card"],[class*="panel"],[class*="surface"],[class*="section"],
+  [class*="group"],[class*="summary"],[class*="stat"],[class*="empty"],
+  [class*="drawer"],[class*="modal"],[class*="dialog"],[class*="widget"],
+  [class*="tile"],[class*="item"],[class*="row"],[class*="feature"],
+  [class*="studio"],[class*="account"],[class*="dashboard"]
+):not(button):not(input):not(textarea):not(select):not(option):not(svg):not(path){
+  border-color:rgba(72,37,43,.72);
+}
+.tb-app :is(
+  .tb-product,.tb-modal,.tb-dashboard-sidebar,.tb-dashboard-panel,
+  .tb-dashboard-drawer,.tb-dashboard-stats article,.tb-dashboard-report-stats article,
+  .tb-dashboard-order-item,.tb-dashboard-application,.tb-dashboard-settlement,
+  .tb-dashboard-product-row,.tb-dashboard-empty,.tb-dashboard-stock-alerts>article,
+  .tb-dashboard-review-product,.tb-dashboard-dispatch-card,.tb-dashboard-shipment,
+  .tb-dashboard-product-form,.tb-dashboard-report-chart,.tb-dashboard-ad-media-block,
+  .tb-dashboard-ad-gallery>article,.tb-dashboard-location-share,.tb-dashboard-otp,
+  .tb-dashboard-next,.tb-dashboard-order-person,.tb-dashboard-address,
+  .tb-studio-card,.tb-account-panel,.tb-account-link-group,.tb-account-orders,
+  .tb-account-addresses,.tb-account-favorites,.tb-account-notifications,
+  .tb-role-profile,.tb-account-link-grid>button,.tb-account-dashboard-feature,
+  .tb-account-stats article,.tb-account-summary article,.tb-account-overview article,
+  .tb-account-order,.tb-account-address,.tb-account-favorites>article,
+  .tb-account-empty,.tb-dashboard-variant-editor,.tb-studio-review-summary,
+  .tb-studio-template-picker
+){
+  background:linear-gradient(145deg,#241316 0%,#1B1012 72%,#120D0E 100%)!important;
+  border-color:rgba(72,37,43,.72)!important;
+}
+.tb-app :is(input,textarea,select){
+  color:#F1E9E4!important;
+  background-color:#120D0E!important;
+  border-color:#48252B!important;
+}
+.tb-app :is(input,textarea,select)::placeholder{color:#A99B98!important;opacity:1}
+.tb-app :is(button,.gold-btn,.primary-btn,.secondary-btn){
+  border-color:rgba(72,37,43,.85);
+}
+.tb-app :is(.tb-account-page,.tb-dashboard,.tb-dashboard-layout,.tb-dashboard-main,
+  .tb-account-panel,.tb-account-orders,.tb-account-addresses,.tb-account-favorites){
+  box-sizing:border-box!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+}
+html:has(.tb-account-page),body:has(.tb-account-page),#root:has(.tb-account-page),
+html:has(.tb-dashboard),body:has(.tb-dashboard),#root:has(.tb-dashboard){
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+}
+.tb-app:has(.tb-account-page),.tb-app:has(.tb-dashboard),
+.tb-content:has(.tb-account-page),.tb-content:has(.tb-dashboard){
+  position:relative!important;inset:auto!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;padding-bottom:0!important;
+}
+.tb-account-page,.tb-dashboard,.tb-dashboard-layout,.tb-dashboard-main{
+  position:relative!important;inset:auto!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;flex:none!important;
+}
+@media(max-width:700px){
+  .tb-account-page,.tb-dashboard{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+}
