@@ -4607,3 +4607,38 @@ body:has(.tb-account-page){
   overflow:visible!important;flex:none!important;
   touch-action:pan-y!important;overscroll-behavior: auto!important;
 }
+
+/* Content-sized account and dashboard pages: keep document scrolling, remove viewport-sized black tails. */
+.tb-account-page{
+  box-sizing:border-box!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+}
+.tb-dashboard{
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  overscroll-behavior:auto!important;
+  touch-action:pan-y!important;
+}
+.tb-app:has(.tb-dashboard){
+  min-height:0!important;
+  height:auto!important;
+  padding-bottom:0!important;
+  overflow:visible!important;
+}
+.tb-dashboard-layout,
+.tb-dashboard-main{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+@media(max-width:700px){
+  .tb-dashboard{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+}
