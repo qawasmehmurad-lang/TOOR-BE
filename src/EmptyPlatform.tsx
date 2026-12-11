@@ -137,7 +137,7 @@ export default function EmptyPlatform() {
   const [searchDraft,setSearchDraft]=useState('')
   const [authOpen,setAuthOpen]=useState(false)
   const [welcomeVisible,setWelcomeVisible]=useState(true)
-  useEffect(()=>{const timer=window.setTimeout(()=>setWelcomeVisible(false),2800);return()=>window.clearTimeout(timer)},[])
+  useEffect(()=>{const timer=window.setTimeout(()=>setWelcomeVisible(false),4500);return()=>window.clearTimeout(timer)},[])
   const [authMode,setAuthMode]=useState<'signin'|'signup'>('signin')
   const [email,setEmail]=useState('')
   const [password,setPassword]=useState('')
