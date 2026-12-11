@@ -4642,3 +4642,100 @@ body:has(.tb-account-page){
 @media(max-width:700px){
   .tb-dashboard{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 }
+
+
+/* BLACK DIAMOND — matte-black canvas with deep red-black containers only. */
+:root{
+  --tb-black:#080808;
+  --tb-container:#1B1012;
+  --tb-container-inner:#241316;
+  --tb-container-feature:#30191D;
+  --tb-container-border:#48252B;
+}
+/* Storefront and shared content cards */
+.tb-product,
+.tb-modal,
+.tb-admin-text,
+.tb-video-empty,
+.tb-join-card,
+.tb-join-card:nth-child(2){
+  background:linear-gradient(145deg,#241316,#1B1012 72%,#120D0E)!important;
+  border-color:rgba(72,37,43,.72)!important;
+}
+/* Dashboard surfaces */
+.tb-dashboard-sidebar,
+.tb-dashboard-panel,
+.tb-dashboard-drawer,
+.tb-dashboard-stats article,
+.tb-dashboard-report-stats article,
+.tb-dashboard-order-item,
+.tb-dashboard-application,
+.tb-dashboard-settlement,
+.tb-dashboard-product-row,
+.tb-dashboard-empty,
+.tb-dashboard-stock-alerts>article,
+.tb-dashboard-review-product,
+.tb-dashboard-dispatch-card,
+.tb-dashboard-shipment,
+.tb-dashboard-product-form:not(.tb-product-studio),
+.tb-dashboard-report-chart,
+.tb-dashboard-ad-media-block,
+.tb-dashboard-ad-gallery>article,
+.tb-dashboard-location-share,
+.tb-dashboard-otp,
+.tb-dashboard-next,
+.tb-dashboard-order-person,
+.tb-dashboard-address,
+.tb-studio-card,
+.tb-product-studio-overview>div,
+.tb-studio-review-summary,
+.tb-studio-template-picker{
+  background:linear-gradient(145deg,#241316,#1B1012 74%,#120D0E)!important;
+  border-color:rgba(72,37,43,.68)!important;
+}
+/* Account hub and every account subpage content container */
+.tb-account-panel,
+.tb-account-link-group,
+.tb-account-orders,
+.tb-account-addresses,
+.tb-account-favorites,
+.tb-account-notifications,
+.tb-role-profile,
+.tb-account-link-grid>button,
+.tb-account-dashboard-feature,
+.tb-account-stats article,
+.tb-account-summary article,
+.tb-account-overview article,
+.tb-account-order,
+.tb-account-address,
+.tb-account-favorites>article,
+.tb-account-empty,
+.tb-account-page .tb-order-delivery-code,
+.tb-account-page .tb-order-detail-summary,
+.tb-account-page .tb-order-detail-items,
+.tb-account-page .tb-order-detail-totals,
+.tb-account-page .tb-address-management>article,
+.tb-account-page .tb-address-delete-dialog{
+  background:linear-gradient(145deg,#241316,#1B1012 74%,#120D0E)!important;
+  border-color:rgba(72,37,43,.68)!important;
+}
+/* Nested cards: one shade deeper, preserving existing button and text colors */
+.tb-dashboard-main .tb-dashboard-row,
+.tb-dashboard-main .tb-dashboard-application,
+.tb-dashboard-main .tb-dashboard-shipment,
+.tb-dashboard-main .tb-dashboard-settlement,
+.tb-dashboard-main .tb-dashboard-review-product,
+.tb-dashboard-main .tb-dashboard-product-row,
+.tb-dashboard-size-list>button,
+.tb-dashboard-attribute-presets>button,
+.tb-product-studio-stepper button,
+.tb-studio-bulk-tools input,
+.tb-studio-template-picker button,
+.tb-account-link-grid>button,
+.tb-account-page .tb-account-order-item{
+  background-color:#1B1012!important;
+}
+.tb-account-link-grid>button:hover,
+.tb-account-dashboard-feature:hover{
+  background-color:#30191D!important;
+}
