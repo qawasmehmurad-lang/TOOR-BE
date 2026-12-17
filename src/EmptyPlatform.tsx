@@ -157,8 +157,6 @@ export default function EmptyPlatform() {
   const [actionNotice,setActionNotice]=useState('')
   const [searchDraft,setSearchDraft]=useState('')
   const [authOpen,setAuthOpen]=useState(false)
-  const [welcomeVisible,setWelcomeVisible]=useState(true)
-  useEffect(()=>{const timer=window.setTimeout(()=>setWelcomeVisible(false),4500);return()=>window.clearTimeout(timer)},[])
   const [authMode,setAuthMode]=useState<'signin'|'signup'>('signin')
   const [email,setEmail]=useState('')
   const [password,setPassword]=useState('')
@@ -681,7 +679,7 @@ export default function EmptyPlatform() {
   const storeHeroTheme={image:activeStoreHeroCategory?categoryPhoto(activeStoreHeroCategory.name_ar,0):categoryPhoto('كل المنتجات',0)}
   const homeBackgroundCategory=selectedStoreRoot&&selectedStoreRoot!=='all'?storeCategories.find(category=>category.id===selectedStoreRoot):null
   const homeCategoryBackground=categoryPhoto(homeBackgroundCategory?.name_ar||'كل المنتجات',0)
-  return <main className="tb-app" dir="rtl">{welcomeVisible&&<div className="tb-welcome-screen" role="status" aria-label="مرحباً بك في TOOR BE"><ToorGarmentMark/><strong className="tb-welcome-brand">TOOR BE</strong><span className="tb-welcome-caption">STYLE · ELEGANCE · YOU</span></div>}{cartFlyImage&&<div className="tb-cart-fly"><img src={cartFlyImage} alt=""/></div>}
+  return <main className="tb-app" dir="rtl">{cartFlyImage&&<div className="tb-cart-fly"><img src={cartFlyImage} alt=""/></div>}
     {(['home','store','trends'] as string[]).includes(activeView)&&<header className={`tb-top ${scrolled?'scrolled':''} ${headerHidden?'is-hidden':''}`}>
       <div className="tb-header-actions">
         <button className="tb-icon tb-header-badged" aria-label="الإشعارات" onClick={openNotificationsPage}><Bell size={19}/>{accountNotifications.some(item=>!item.read_at)&&<i/>}</button>
