@@ -4858,3 +4858,61 @@ body:has(.tb-account-page){min-height:100dvh!important;-webkit-overflow-scrollin
   .tb-content:has(.tb-account-page),
   .tb-content:has(.tb-dashboard){padding:0!important}
 }
+
+
+/* Unified dark-charcoal 3D surfaces — frameless platform-wide treatment. */
+:root{
+  --tb-surface:#292929;
+  --tb-surface-2:#242424;
+  --tb-surface-3:#303030;
+  --tb-container-texture:linear-gradient(155deg,#343434 0%,#292929 48%,#222 100%);
+  --tb-container-shadow:0 12px 26px rgba(0,0,0,.42),0 3px 7px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.055),inset 0 -2px 5px rgba(0,0,0,.24);
+}
+/* Common content containers and dashboard/account surfaces */
+.tb-product,.tb-modal,.tb-admin-text,.tb-dashboard-panel,
+.tb-account-overview,.tb-account-link-group,.tb-account-link-grid,
+.tb-join-card,.tb-product-studio-stepper button,
+.tb-studio-review-summary,.tb-studio-template-picker,
+.tb-product-studio-submit,.tb-video-empty,
+.tb-cart-page .tb-cart-item,.tb-cart-page .tb-cart-summary,
+.tb-store-page .tb-category,.tb-store-page .tb-store-card,
+.tb-account-page .tb-account-card,.tb-shortcut-page .tb-shortcut-card,
+.tb-order-detail-page .tb-order-card,.tb-address-list-page .tb-address-card{
+  background:var(--tb-container-texture)!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:var(--tb-container-shadow)!important;
+  border-radius:16px!important;
+  transform:translateZ(0);
+}
+/* Catch reusable cards/panels/tiles across role dashboards and sub-pages. */
+.tb-app [class*="card"],
+.tb-app [class*="panel"],
+.tb-app [class*="tile"],
+.tb-app [class*="surface"],
+.tb-app [class*="container"]:not(.tb-content),
+.tb-modal-backdrop [class*="card"],
+.tb-modal-backdrop [class*="panel"]{
+  background:var(--tb-container-texture)!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:var(--tb-container-shadow)!important;
+}
+/* Keep photographic/media areas natural; do not apply a grey overlay to images. */
+.tb-app [class*="card"] img,
+.tb-app [class*="panel"] img,
+.tb-app [class*="tile"] img,
+.tb-app [class*="surface"] img{
+  filter:none;
+}
+.tb-banner,.tb-media-section,.tb-media-section .tb-banner,
+.tb-media-section .tb-video,.tb-product-image,.tb-product-image img,
+.tb-bottom,.tb-top{
+  box-shadow:none!important;
+}
+/* Remove decorative outlines from the main container family. */
+.tb-app [class*="card"],.tb-app [class*="panel"],
+.tb-app [class*="tile"],.tb-app [class*="surface"],
+.tb-app [class*="container"]:not(.tb-content){
+  border-color:transparent!important;
+}
