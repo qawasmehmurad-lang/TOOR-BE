@@ -4799,3 +4799,62 @@ body:has(.tb-account-page){min-height:100dvh!important;-webkit-overflow-scrollin
   }
   .tb-modal-backdrop:has(.tb-auth-modal) .tb-auth-modal{width:100%!important}
 }
+
+
+/* Final page-footprint audit: remove stacked viewport padding and redundant blank tails. */
+.tb-app:has(.tb-store-page),
+.tb-app:has(.tb-trends-page),
+.tb-app:has(.tb-cart-page),
+.tb-app:has(.tb-search-page),
+.tb-app:has(.tb-product-page),
+.tb-app:has(.tb-account-page),
+.tb-app:has(.tb-dashboard){
+  padding-bottom:0!important;
+}
+.tb-content:has(.tb-store-page),
+.tb-content:has(.tb-trends-page),
+.tb-content:has(.tb-cart-page),
+.tb-content:has(.tb-account-page),
+.tb-content:has(.tb-dashboard){
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+.tb-store-page{
+  box-sizing:border-box!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+}
+.tb-account-page,.tb-shortcut-page,.tb-order-detail-page,.tb-address-list-page{
+  box-sizing:border-box!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+}
+.tb-dashboard{
+  box-sizing:border-box!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+}
+.tb-dashboard-layout,.tb-dashboard-main,.tb-dashboard-panel,
+.tb-account-overview,.tb-account-link-group,.tb-account-link-grid{
+  min-height:0!important;
+  max-height:none!important;
+}
+@media(max-width:700px){
+  .tb-content:has(.tb-store-page),
+  .tb-content:has(.tb-trends-page),
+  .tb-content:has(.tb-cart-page),
+  .tb-content:has(.tb-account-page),
+  .tb-content:has(.tb-dashboard){padding:0!important}
+}
